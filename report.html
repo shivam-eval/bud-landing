@@ -113,8 +113,6 @@
   .sig p { margin: 14px 0 0; color: var(--ink-2); font-size: 15px; line-height: 1.55; }
   .sig .care { margin-top: 10px; color: #8a3b28; font-size: 14px; }
   .nothing { margin-top: 32px; max-width: 60ch; color: var(--ink-2); font-size: 17px; }
-  .note { display: flex; gap: 12px; margin-top: 18px; max-width: 72ch; color: var(--ink-2); font-size: 15px; }
-  .note svg { color: var(--green); margin-top: 2px; }
 
   /* ---------- the plan ---------- */
   .band { margin-top: 104px; padding: 88px 0; background: var(--band); color: var(--band-ink); }
@@ -184,9 +182,6 @@
   .cb-row .btn { flex: 0 0 auto; min-height: 46px; margin-top: 0; padding: 0 18px; font-size: 14.5px; }
   .callme.sent { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--ink-2); }
   .callme.sent svg { flex: 0 0 auto; width: 16px; height: 16px; color: var(--green); }
-  .talk h3 { margin: 0; font: 400 30px/1.1 var(--serif); }
-  .talk p { margin: 12px 0 0; color: var(--ink-2); font-size: 15px; }
-  .talk .btn { margin-top: 22px; }
 
   /* ---------- questions ---------- */
   .faq { max-width: 760px; margin-top: 28px; border-top: 1px solid var(--hair); }
@@ -398,35 +393,39 @@
 
   // ======================================================================
   // Answers. In a local preview with no finished assessment a sample person
-  // stands in; ?sample=1|2|3 picks one.
+  // stands in; ?sample=1|2|3|4 picks one.
   // ======================================================================
 
   var SAMPLES = {
-    '1': { name: 'Nikita Sharma', phone_code: '+91', phone: '98765 43210', country: 'india', dob: { d: '14', m: '3', y: '1997' }, sex: 'female', pregnancy: 'none',
+    '1': { name: 'Nikita Sharma', phone_code: '+91', phone: '98765 43210', country: 'india', dob: { d: '14', m: '3', y: '1997' }, sex: 'female',
       height: { unit: 'cm', cm: '162' }, weight: { unit: 'kg', v: '58' }, goals: ['energy', 'sleep'],
-      symptoms: ['tired', 'hair', 'sleep', 'focus'], symptom_duration: 'gt3m', symptom_impact: 'moderate',
-      diet: 'veg_dairy_eggs', fruit_veg: 'few_week', activity: 'lt60', sleep_hours: '5to6', rested: 'sometimes', tobacco: 'never', alcohol: 'lt1',
-      conditions: ['none'], family: ['t2d'], gi_surgery: 'no', menstruation: 'regular', heavy_periods: 'yes',
-      medicines: 'no', supplements: ['none'], allergies: 'no', prior_tests: 'no', deficiencies: ['not_sure'] },
+      symptoms: ['tired', 'hair', 'sleep', 'focus'],
+      diet: 'ovo_veg', meals_per_day: 'irregular', meal_source: ['home', 'delivery'], food_allergies: ['none'],
+      activity: 'lt60', sleep_hours: '5to6', tobacco: 'never', alcohol: 'lt1',
+      conditions: ['none'], gi_surgery: 'no',
+      medicines: 'no', supplements: ['none'], allergies: 'no', deficiencies: ['not_sure'] },
     '2': { name: 'Rohan Mehta', phone_code: '+91', phone: '99876 54321', country: 'india', dob: { d: '2', m: '8', y: '1985' }, sex: 'male',
       height: { unit: 'cm', cm: '175' }, weight: { unit: 'kg', v: '86' }, goals: ['weight', 'energy'],
-      symptoms: ['tired', 'muscle', 'bloating'], symptom_duration: '2w3m', symptom_impact: 'moderate',
-      diet: 'omnivore', animal_freq: '1to2', fruit_veg: 'daily_one', activity: 'sedentary', sleep_hours: '5to6', rested: 'sometimes', tobacco: 'quit', alcohol: '1to3',
-      conditions: ['cholesterol'], family: ['heart', 't2d'], gi_surgery: 'no',
+      symptoms: ['tired', 'muscle', 'bloating'],
+      diet: 'omnivore', meals_per_day: 'two_main', meal_source: ['canteen', 'restaurants'], food_allergies: ['none'],
+      activity: 'sedentary', sleep_hours: '5to6', tobacco: 'quit', alcohol: '1to3',
+      conditions: ['cholesterol'], gi_surgery: 'no',
       medicines: 'yes', medicines_details: 'Atorvastatin 10 mg once a day; pantoprazole 40 mg before breakfast',
-      supplements: ['none'], allergies: 'no', prior_tests: 'lt3m', deficiencies: ['none_known'] },
-    '3': { name: 'Aditi Rao', phone_code: '+91', phone: '91234 56789', country: 'india', dob: { d: '9', m: '1', y: '1994' }, sex: 'female', pregnancy: 'pregnant',
+      supplements: ['none'], allergies: 'no', deficiencies: ['none_known'] },
+    '3': { name: 'Aditi Rao', phone_code: '+91', phone: '91234 56789', country: 'india', dob: { d: '9', m: '1', y: '1994' }, sex: 'female',
       height: { unit: 'cm', cm: '158' }, weight: { unit: 'kg', v: '61' }, goals: ['energy'],
-      symptoms: ['tired', 'bloating'], symptom_duration: '2w3m', symptom_impact: 'mild',
-      diet: 'veg_no_eggs', fruit_veg: 'daily_multi', activity: '60to149', sleep_hours: '7to9', rested: 'sometimes', tobacco: 'never', alcohol: 'never',
-      conditions: ['thyroid'], family: ['none_known'], gi_surgery: 'no', menstruation: 'other_reason',
-      medicines: 'yes', medicines_details: 'Thyronorm 50 mcg', supplements: ['multivitamin'], allergies: 'no', prior_tests: '3to12m', deficiencies: ['none_known'] },
-    '4': { name: 'Maya Iyer', phone_code: '+1', phone: '415 555 0100', country: 'us', dob: { d: '21', m: '6', y: '1990' }, sex: 'female', pregnancy: 'none',
+      symptoms: ['tired', 'bloating'],
+      diet: 'veg_no_eggs', meals_per_day: 'three_main', meal_source: ['home'], food_allergies: ['dairy'],
+      activity: '60to149', sleep_hours: '7to9', tobacco: 'never', alcohol: 'never',
+      conditions: ['thyroid'], gi_surgery: 'no',
+      medicines: 'yes', medicines_details: 'Thyronorm 50 mcg', supplements: ['multivitamin'], allergies: 'no', deficiencies: ['none_known'] },
+    '4': { name: 'Maya Iyer', phone_code: '+1', phone: '415 555 0100', country: 'us', dob: { d: '21', m: '6', y: '1990' }, sex: 'female',
       height: { unit: 'ft', ft: '5', in: '5' }, weight: { unit: 'lb', v: '138' }, goals: ['energy', 'strength'],
-      symptoms: ['tired', 'hair', 'cramps'], symptom_duration: 'gt3m', symptom_impact: 'mild',
-      diet: 'vegan', fruit_veg: 'daily_one', activity: '60to149', sleep_hours: '7to9', rested: 'sometimes', tobacco: 'never', alcohol: 'lt1',
-      conditions: ['none'], family: ['none_known'], gi_surgery: 'no', menstruation: 'regular', heavy_periods: 'no',
-      medicines: 'no', supplements: ['none'], allergies: 'no', prior_tests: 'gt12m', deficiencies: ['not_sure'] }
+      symptoms: ['tired', 'hair', 'cramps'],
+      diet: 'vegan', meals_per_day: 'three_snacks', meal_source: ['home', 'restaurants'], food_allergies: ['nuts'],
+      activity: '60to149', sleep_hours: '7to9', tobacco: 'never', alcohol: 'lt1',
+      conditions: ['none'], gi_surgery: 'no',
+      medicines: 'no', supplements: ['none'], allergies: 'no', deficiencies: ['not_sure'] }
   };
 
   function load(key) { try { return JSON.parse(sessionStorage.getItem(key)); } catch (e) { return null; } }
@@ -524,38 +523,37 @@
   function buildReport() {
     var sym = function (v) { return has('symptoms', v); };
     var age = ageOf(), bmi = bmiOf();
-    var isVeg = anyOf('diet', ['veg_dairy_eggs', 'veg_no_eggs', 'vegan']);
-    var eatsAnimal = anyOf('diet', ['pescatarian', 'omnivore']);
-    var lowAnimal = eatsAnimal && anyOf('animal_freq', ['occasionally', 'never']);
+    // `veg_dairy_eggs` is an answer the page stopped offering on 2026-12-05;
+    // an assessment taken before still reads.
+    var isVeg = anyOf('diet', ['veg_no_eggs', 'ovo_veg', 'veg_dairy_eggs', 'vegan']);
     var femaleish = a.sex === 'female' || a.sex === 'prefer_not';
-    var menstruating = femaleish && anyOf('menstruation', ['regular', 'irregular']);
-    var menopause = femaleish && a.menstruation === 'menopause';
+    // The period question went on 2026-12-05. Women under 50 still get the
+    // small step towards iron it gave anybody who menstruates.
+    var menstrualAge = femaleish && age !== null && age < 50;
     var meds = a.medicines === 'yes' ? String(a.medicines_details || '').toLowerCase() : '';
     var onMetformin = /metformin|glycomet|gluconorm|obimet/.test(meds);
     var onPpi = /pantoprazole|\bpan[\s-]?(40|d)\b|omeprazole|\bomez\b|esomeprazole|rabeprazole|lansoprazole|ranitidine|famotidine/.test(meds);
     var onThinner = /warfarin|acitrom|clopidogrel|ecosprin|aspirin|apixaban|rivaroxaban|dabigatran/.test(meds);
     var kidney = has('conditions', 'kidney');
-    var poorSleep = sym('sleep') || a.rested === 'rarely' || anyOf('sleep_hours', ['lt5', '5to6']);
+    var poorSleep = sym('sleep') || anyOf('sleep_hours', ['lt5', '5to6']);
     var known = function (k) { return has('deficiencies', k); };
+    // WHO Asian BMI bands (owner, 2026-12-05), as the assessment shows them:
+    // overweight from 23, obese from 25.
+    var overweight = bmi !== null && bmi >= 23 && bmi < 25;
+    var obese = bmi !== null && bmi >= 25;
 
     // ---------- areas ----------
-    var impact = { significant: 10, moderate: 5 }[a.symptom_impact] || 0;
     var energy = 100
       - (sym('tired') ? 30 : 0) - (sym('focus') ? 15 : 0) - (sym('muscle') ? 8 : 0) - (sym('appetite') ? 5 : 0)
       - ({ lt5: 15, '5to6': 8, varies: 6, gt9: 4 }[a.sleep_hours] || 0)
-      - ({ rarely: 10, sometimes: 4 }[a.rested] || 0)
-      - (sym('tired') || sym('focus') ? impact : 0)
       - (has('conditions', 'anaemia') ? 5 : 0) - (a.activity === 'sedentary' ? 5 : 0);
     var sleep = 100
       - ({ lt5: 40, '5to6': 22, varies: 18, gt9: 10 }[a.sleep_hours] || 0)
-      - ({ rarely: 30, sometimes: 12 }[a.rested] || 0)
-      - (sym('sleep') ? 15 : 0) - (sym('sleep') ? Math.round(impact * 0.8) : 0)
+      - (sym('sleep') ? 15 : 0)
       - ({ '4plus': 8, '1to3': 3 }[a.alcohol] || 0) - (a.tobacco === 'current' ? 5 : 0);
     var gut = 100
       - (sym('bloating') ? 25 : 0) - (sym('bowel') ? 25 : 0)
       - (has('conditions', 'digestive') ? 15 : 0) - (a.gi_surgery === 'yes' ? 10 : 0)
-      - ({ rarely: 20, few_week: 10, daily_one: 4 }[a.fruit_veg] || 0)
-      - (a.symptom_duration === 'gt3m' && (sym('bloating') || sym('bowel')) ? 5 : 0)
       - (has('conditions', 'liver') ? 5 : 0);
     var gaps = {};
     ['b12', 'vitd', 'iron', 'folate', 'calcium', 'other'].forEach(function (k) { if (known(k)) gaps[k] = 1; });
@@ -563,20 +561,17 @@
     if (has('conditions', 'b12')) gaps.b12 = 1;
     if (has('conditions', 'vitd')) gaps.vitd = 1;
     var nutrition = 100
-      - ({ rarely: 25, few_week: 15, daily_one: 6 }[a.fruit_veg] || 0)
-      - ({ vegan: 12, veg_no_eggs: 8, veg_dairy_eggs: 4, restricted: 10 }[a.diet] || 0)
-      - (lowAnimal ? 8 : eatsAnimal && a.animal_freq === '1to2' ? 4 : 0)
+      - ({ vegan: 12, veg_no_eggs: 8, ovo_veg: 4, veg_dairy_eggs: 4, restricted: 10 }[a.diet] || 0)
       - Math.min(24, Object.keys(gaps).length * 8)
       - ({ '4plus': 8, '1to3': 3 }[a.alcohol] || 0) - (a.tobacco === 'current' ? 8 : 0)
       - (sym('appetite') ? 5 : 0);
     var activity = ({ sedentary: 30, lt60: 45, '60to149': 65, '150to300': 85, gt300: 95, not_sure: 55 }[a.activity] || 55)
       - (sym('muscle') ? 8 : 0);
     var metabolic = 100
-      - (bmi === null ? 0 : bmi < 18.5 ? 15 : bmi >= 30 ? 30 : bmi >= 25 ? 15 : 0)
+      - (bmi === null ? 0 : bmi < 18.5 ? 15 : bmi >= 30 ? 30 : obese ? 15 : overweight ? 8 : 0)
       - (has('conditions', 'diabetes') ? 20 : 0) - (has('conditions', 'bp') ? 12 : 0) - (has('conditions', 'cholesterol') ? 12 : 0)
       - (has('conditions', 'liver') ? 10 : 0) - (has('conditions', 'heart') ? 12 : 0) - (has('conditions', 'pcos') ? 8 : 0)
       - (has('conditions', 'thyroid') ? 6 : 0) - (kidney ? 8 : 0)
-      - (has('family', 't2d') ? 6 : 0) - (has('family', 'heart') ? 6 : 0)
       - ({ sedentary: 8, lt60: 4 }[a.activity] || 0) - (a.tobacco === 'current' ? 10 : 0) - (a.alcohol === '4plus' ? 8 : 0);
 
     var areas = [['Energy', energy], ['Sleep', sleep], ['Gut', gut], ['Nutrition', nutrition], ['Activity', activity], ['Metabolic', metabolic]]
@@ -587,7 +582,7 @@
 
     // ---------- signals ----------
     // One reason per card: the most personal one the answers support. A
-    // caution (a blood disorder in the family, kidneys, a blood thinner) is
+    // caution (a kidney condition, a blood thinner) is
     // the one second line a card may carry, because it changes what a doctor
     // may prescribe.
     var sigs = [];
@@ -602,9 +597,8 @@
       if (sym('tired')) { pts += 1; frag.push('frequent tiredness'); }
       if (sym('muscle')) { pts += 2; frag.push('muscle weakness or cramps'); }
       if (has('conditions', 'bone')) { pts += 3; frag.push('low bone density'); }
-      if (menopause) pts += 1;
       if (age !== null && age >= 50) pts += 1;
-      if (bmi !== null && bmi >= 30) pts += 1;
+      if (obese) pts += 1;
       if (frag.length) lines.push(cap(list(frag)) + (frag.length > 1 ? ' are' : ' is') + ' often linked to low Vitamin D.');
       if (has('supplements', 'vitd')) lines.push('You take Vitamin D already — your test shows if the dose is right.');
       if (a.country === 'india') { pts += 3; lines.push('It’s one of the most common gaps blood tests find in India.'); }
@@ -617,8 +611,8 @@
       if (sym('tingling')) { pts += 3; lines.push('Numbness or tingling in your hands or feet can be a sign of low B12.'); }
       if (a.diet === 'vegan') { pts += 4; lines.push('A vegan diet has almost no natural B12.'); }
       else if (a.diet === 'veg_no_eggs') { pts += 3; lines.push('A vegetarian diet without eggs gives very little B12.'); }
+      else if (a.diet === 'ovo_veg') { pts += 2; lines.push('Eggs give some B12, but a vegetarian diet still carries little.'); }
       else if (a.diet === 'veg_dairy_eggs') { pts += 2; lines.push('Vegetarian meals carry little B12 beyond milk and eggs.'); }
-      else if (lowAnimal) { pts += 2; lines.push('You rarely eat eggs, fish or meat, the main sources of B12.'); }
       if (onMetformin || onPpi) { pts += 2; lines.push((onMetformin && onPpi ? 'Metformin and acid-reducing medicines' : onMetformin ? 'Metformin' : 'Acid-reducing medicines') + ' can lower B12 over time.'); }
       if (a.gi_surgery === 'yes') { pts += 3; lines.push('Stomach or bowel surgery can cut how much B12 you absorb.'); }
       if (sym('tired') || sym('focus')) { pts += 1; lines.push(cap(list([sym('tired') && 'tiredness', sym('focus') && 'poor focus'].filter(Boolean))) + ' are often linked to low B12.'); }
@@ -634,13 +628,12 @@
       if (known('iron') || has('conditions', 'anaemia')) { pts += 5; lines.push('You’ve been told you had low iron or anaemia before.'); }
       if (a.gi_surgery === 'yes') { pts += 2; lines.push('Stomach or bowel surgery can cut how much iron you absorb.'); }
       if (femaleish) {
-        if (menstruating) pts += 1;
-        if (menstruating && a.heavy_periods === 'yes') { pts += 4; lines.push('Heavy or long periods are one of the most common reasons women run low on iron.'); }
+        if (menstrualAge) pts += 1;
         var f = [sym('tired') && 'tiredness', sym('hair') && 'hair fall'].filter(Boolean);
         if (f.length) { pts += f.length; lines.push(cap(list(f)) + (f.length > 1 ? ' are' : ' is') + ' often linked to low iron stores.'); }
         if (isVeg) { pts += 1; lines.push('Iron from plant foods is harder for the body to absorb.'); }
       }
-      sig('Iron', 'drop', pts, lines, has('family', 'blood') ? 'With a blood disorder in your family, your doctor checks this before any iron.' : '');
+      sig('Iron', 'drop', pts, lines);
     })();
 
     (function () {
@@ -659,19 +652,15 @@
     (function () {
       var pts = 0, lines = [];
       if (isVeg) { pts += 3; lines.push('Your diet has no fish, the main source of the Omega-3s EPA and DHA.'); }
-      else if (lowAnimal) { pts += 2; lines.push('You rarely eat fish, the main source of Omega-3s.'); }
       if (has('conditions', 'cholesterol')) pts += 2;
       if (has('conditions', 'heart')) pts += 2;
-      if (has('family', 'heart')) pts += 1;
       if (has('conditions', 'cholesterol') || has('conditions', 'heart')) lines.push('Your doctor will weigh Omega-3s alongside your cholesterol and heart health.');
-      else if (has('family', 'heart')) lines.push('Heart disease in your family makes Omega-3s worth a look.');
       sig('Omega-3', 'fish', pts, lines, onThinner ? 'You take a blood thinner, so your doctor checks this carefully.' : '');
     })();
 
     (function () {
       var pts = 0, lines = [];
       if (isVeg) { pts += 2; lines.push('Vegetarian meals often fall short of the protein you need.'); }
-      else if (lowAnimal) pts += 1;
       if (has('goals', 'strength')) { pts += 2; lines.push('Building strength takes more protein than most people eat.'); }
       else if (has('goals', 'weight')) { pts += 1; lines.push('Enough protein protects your muscle while you lose weight.'); }
       if (sym('muscle')) { pts += 2; lines.push('Muscle weakness can mean too little protein.'); }
@@ -686,10 +675,7 @@
       if (sym('bowel')) { pts += 3; frag.push('constipation or loose stools'); }
       if (frag.length) lines.push(cap(list(frag)) + (frag.length > 1 ? ' are' : ' is') + ' worth working through with your nutritionist.');
       if (has('conditions', 'digestive')) { pts += 2; lines.push('Your digestive condition shapes what’s safe to add.'); }
-      if (a.fruit_veg === 'rarely') { pts += 2; lines.push('Eating fruit and vegetables rarely means very little fibre.'); }
-      else if (a.fruit_veg === 'few_week') { pts += 1; lines.push('Fruit and vegetables a few times a week means little fibre.'); }
       if (a.gi_surgery === 'yes') pts += 1;
-      if (a.symptom_duration === 'gt3m' && frag.length) pts += 1;
       sig('Gut health', 'leaf', pts, lines);
     })();
 
@@ -698,7 +684,7 @@
       if (known('calcium')) { pts += 5; lines.push('You’ve been told your calcium was low before.'); }
       if (has('conditions', 'bone')) { pts += 3; lines.push('Low bone density makes calcium a priority.'); }
       if (a.diet === 'vegan') { pts += 3; lines.push('A vegan diet has no dairy, the main source of calcium for most people.'); }
-      if (menopause) { pts += 2; lines.push('Calcium needs rise after menopause.'); }
+      else if (has('food_allergies', 'dairy')) { pts += 3; lines.push('Avoiding dairy cuts out the main source of calcium for most people.'); }
       if (femaleish && age !== null && age >= 45) pts += 1;
       sig('Calcium', 'milk', pts, lines);
     })();
@@ -706,7 +692,6 @@
     (function () {
       var pts = 0, lines = [];
       if (known('folate')) { pts += 5; lines.push('You’ve been told your folate was low before.'); }
-      if (femaleish && a.pregnancy === 'trying') { pts += 3; lines.push('Folate matters before and during pregnancy.'); }
       sig('Folate', 'leaf', pts, lines);
     })();
 
@@ -719,8 +704,6 @@
       first: firstName(a.name),
       areas: areas, score: score, scoreStatus: scoreStatus, scoreWord: scoreWord,
       signals: shown,
-      pregnant: femaleish && anyOf('pregnancy', ['pregnant', 'breastfeeding']),
-      breastfeeding: femaleish && a.pregnancy === 'breastfeeding',
       abroad: a.country && a.country !== 'india'
     };
   }
@@ -802,13 +785,10 @@
           '<p>' + esc(s.line) + '</p>' + (s.care ? '<p class="care">' + esc(s.care) + '</p>' : '') + '</article>';
       }).join('') + '</div>';
     }
-    var note = R.pregnant
-      ? '<div class="note">' + ico('info') + '<span>Because you’re ' + (R.breastfeeding ? 'breastfeeding' : 'pregnant') + ', none of this is a suggestion to take anything — your doctor should guide any supplement.</span></div>'
-      : '';
     return '<section class="wrap sec" id="signals"><div class="label">Your signals</div><h2>What stands out</h2>' +
       '<p class="lede">Each one is linked to answers you gave. ' +
         (R.abroad ? 'Your doctor reviews it with you and sets any dose.' : 'Your blood test confirms it, and your doctor sets any dose.') + '</p>' +
-      body + note + '</section>';
+      body + '</section>';
   }
 
   // The struck-through price and the price, as the option shows them: the
@@ -837,11 +817,6 @@
   }
 
   function priceCard() {
-    if (R.pregnant) {
-      return '<div class="price talk"><h3>Let’s talk first.</h3>' +
-        '<p>Our standard plan isn’t designed for pregnancy or breastfeeding. Message us and we’ll help you find the right care.</p>' +
-        '<a class="btn btn-block" href="' + waTeam('Hi, I took the Bud health assessment. I’m ' + (R.breastfeeding ? 'breastfeeding' : 'pregnant') + ' and have a question about the plan.') + '">Message the Bud team</a></div>';
-    }
     return '<div class="price" id="price">' + priceInner() + '</div>';
   }
 
@@ -977,7 +952,6 @@
   }
 
   function sticky() {
-    if (R.pregnant) { stickyEl.innerHTML = ''; return; }
     var key = chosen(), p = planOf(key);
     var name = p.monthly ? ' · 90-day plan' : ' · ' + p.title;
     stickyEl.innerHTML = '<div class="wrap"><div>' + priceHtml(key) + '<small>' + name + '</small></div>' +
