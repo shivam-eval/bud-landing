@@ -56,9 +56,18 @@
     return M.bmi_bands[M.bmi_bands.length - 1][1];
   }
 
+  // The weight range that reads "normal": from the line below that band to
+  // a tenth under its own ceiling, read off the bands rather than written in.
+  function normalBand() {
+    for (var i = 0; i < M.bmi_bands.length; i++) {
+      if (M.bmi_bands[i][1] === 'normal') return [i ? M.bmi_bands[i - 1][0] : 0, round1(M.bmi_bands[i][0] - 0.1)];
+    }
+    return [0, 0];
+  }
+
   function healthyRange(height) {
-    var m = height / 100;
-    return [pyRound(18.5 * m * m), pyRound(24.9 * m * m)];
+    var m = height / 100, b = normalBand();
+    return [pyRound(b[0] * m * m), pyRound(b[1] * m * m)];
   }
 
   function bmrFor(weight, age, sex) {
@@ -240,14 +249,14 @@
       steps.push(goalStep + ' = <span>' + fmt(t.kcal) + ' kcal</span>');
       steps.push('Protein: ' + t.perKg + ' g per kg' + (t.trained ? ' (you work out regularly)' : '') +
         ' × ' + round1(t.proteinWeight) + ' kg' +
-        (t.capped ? ' (the top of the healthy range for your height)' : '') + ' = <span>' + t.protein + ' g</span>');
+        (t.capped ? ' (the weight at a BMI of ' + M.protein_reference_bmi + ' for your height)' : '') + ' = <span>' + t.protein + ' g</span>');
       steps.push('Fat: 25% of calories ÷ 9 = <span>' + t.fat + ' g</span>. Carbs: what is left ÷ 4 = <span>' +
         t.carbs + ' g</span>. Fibre: <span>' + t.fibre + ' g</span>');
       $('r-steps').innerHTML = steps.map(function (s) { return '<li>' + s + '</li>'; }).join('');
 
       var range = healthyRange(height);
       $('r-bmi').innerHTML = 'Your BMI is <b>' + t.bmi.toFixed(1) + '</b> (' + band(t.bmi) +
-        ', WHO). Healthy for your height is <b>' + range[0] + '–' + range[1] + ' kg</b>. ' +
+        ', WHO Asian). Healthy for your height is <b>' + range[0] + '–' + range[1] + ' kg</b>. ' +
         '<a href="/blog/bmi-calculator">How BMI is worked out</a>.';
     }
 
@@ -279,8 +288,9 @@
       var range = healthyRange(height);
       $('bmi-value').textContent = value.toFixed(1);
       $('bmi-band').textContent = name;
-      $('bmi-band').style.color = name === 'healthy' ? 'var(--healthy)' : (name === 'obese' ? 'var(--warn)' : 'var(--caution)');
-      $('bmi-range').innerHTML = 'Healthy for your height: <b>' + range[0] + '–' + range[1] + ' kg</b> (a BMI of 18.5 to 24.9).';
+      $('bmi-band').style.color = name === 'normal' ? 'var(--healthy)' : (name.indexOf('obese') === 0 ? 'var(--warn)' : 'var(--caution)');
+      var nb = normalBand();
+      $('bmi-range').innerHTML = 'Healthy for your height: <b>' + range[0] + '–' + range[1] + ' kg</b> (a BMI of ' + nb[0] + ' to ' + nb[1] + ').';
       var pos = (Math.max(lo, Math.min(hi, value)) - lo) / (hi - lo) * 100;
       $('bmi-marker').style.left = pos + '%';
     }

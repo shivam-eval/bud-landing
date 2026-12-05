@@ -86,8 +86,8 @@ journey is Assess, Understand, Personalise, Act, Track and Improve.
   source, and a free calculator that gives the same numbers as the WhatsApp
   service.
 - [BMI calculator](https://mybud.life/blog/bmi-calculator): how BMI is
-  calculated, the WHO categories, the healthy weight range for a height, and
-  the lower cut-offs suggested for South Asians.
+  calculated, the WHO Asian categories Bud uses, the healthy weight range for
+  a height, and why Asians use lower cut-offs.
 - [Privacy Policy](https://mybud.life/privacy)
 - [Terms of Service](https://mybud.life/terms)
 
@@ -106,12 +106,13 @@ journey is Assess, Understand, Personalise, Act, Track and Improve.
   is targeted below 1,200 kcal (women) or 1,500 (men).
 - Protein: 1.0 g per kg (ICMR-NIN, cereal-based diets), 1.2 for weight loss,
   1.4 on GLP-1 medication, 1.6 for muscle building or for anyone who works
-  out regularly - on body weight, or on the top of the healthy weight range
-  for the person's height if above it.
+  out regularly - on body weight, or on the weight at a BMI of 24.9 for the
+  person's height if above it.
 - Fat 25% of calories (WHO 2023: 30% or less); fibre 25 g a day (WHO 2023
   minimum); carbohydrate is the remainder.
-- BMI uses the WHO categories: under 18.5 underweight, 18.5-24.9 healthy,
-  25-29.9 overweight, 30 and over obese.
+- BMI uses the WHO Asian (Asia-Pacific) categories: under 18.5 underweight,
+  18.5-22.9 normal, 23-24.9 overweight, 25-29.9 obese class 1, 30-34.9 obese
+  class 2, 35 and over obese class 3.
 
 ## Partnering with Bud
 
