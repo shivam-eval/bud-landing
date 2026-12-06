@@ -398,11 +398,14 @@
   // Bud's server on mybud.life. Anywhere else it is empty, and the checkout
   // shows what comes after paying without taking any money - unless a local
   // test names its own server with ?api= (ignored on mybud.life).
+  // LIVE first: it is read on the next line. Declared after it (as it was
+  // from 2026-11-24 to 2026-12-06) it was still undefined there, so API was
+  // empty on mybud.life itself and every Pay went down the preview path.
+  var LIVE = /(^|\.)mybud\.life$/.test(location.hostname);
   var API = LIVE ? 'https://api.mybud.life' : '';
   var WA_TEAM = 'https://wa.me/919041926882';
   var STORE = 'bud-assessment-v1';
   var RSTORE = 'bud-report-v2';
-  var LIVE = /(^|\.)mybud\.life$/.test(location.hostname);
 
   // ======================================================================
   // Answers. In a local preview with no finished assessment a sample person
@@ -445,6 +448,32 @@
   function store(key, val) { try { sessionStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
 
   var params = new URLSearchParams(location.search);
+
+  // A Bud user's own link from WhatsApp (2026-12-06): /report?t=<token>. Bud's
+  // server says whose report it is - their finished assessment, stored here
+  // the way finishing it in this tab would have - or that they have not taken
+  // it yet, and the same link goes on to the assessment. A forged or expired
+  // link opens the page as it would for anybody.
+  var linkToken = (params.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
+  if (linkToken && API) {
+    var opening = document.getElementById('report');
+    if (opening) opening.innerHTML = '<section class="wrap empty"><p>Opening your report…</p></section>';
+    fetch(API + '/plan/report', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ t: linkToken }) })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .catch(function () { return null; })
+      .then(function (data) {
+        if (data && data.needs_assessment) { location.replace('/assessment?t=' + encodeURIComponent(linkToken)); return; }
+        if (data && data.aid && data.answers) {
+          var mine = load(STORE);
+          // Somebody else's checkout in this tab must not follow them in.
+          if (!(mine && mine.aid === data.aid)) try { sessionStorage.removeItem(RSTORE); } catch (e) {}
+          store(STORE, { answers: data.answers, aid: data.aid, done: true, at: 'done', started: true, t: linkToken });
+        }
+        location.replace(location.pathname);
+      });
+    return;
+  }
   var saved = load(STORE);
   var a = null, sample = '';
   if (!LIVE && params.get('sample')) { sample = SAMPLES[params.get('sample')] ? params.get('sample') : '1'; a = SAMPLES[sample]; }
@@ -838,12 +867,12 @@
     var key = chosen(), own = ownTest();
     var head = R.abroad
       ? '<h3>Your plan</h3>' +
-        '<p class="incl">Includes clinical nutritionist, supplements, nutrition tracking and activity sync.</p>' +
+        '<p class="incl">Includes clinical nutritionist, supplements delivered for the whole plan, nutrition tracking and activity sync.</p>' +
         '<div class="opts">' + option('abroad', true) + '</div>'
       : '<h3>Choose your plan</h3>' +
         // With their own report nothing says what is left out - the line just
         // stops naming our blood test (owner, 2026-11-26).
-        '<p class="incl two">Both include ' + (own ? '' : 'a home blood test, ') + 'clinical nutritionist, supplements, nutrition tracking and activity sync.</p>' +
+        '<p class="incl two">Both include ' + (own ? '' : 'a home blood test, ') + 'clinical nutritionist, supplements delivered for the whole plan, nutrition tracking and activity sync.</p>' +
         '<div class="opts" role="radiogroup" aria-label="Plan">' + option(keyFor(1, own)) + option(keyFor(3, own)) + '</div>' +
         // A line to tap, not a checkbox (owner, 2026-11-26): it switches both
         // prices, and once on it says so with a way back.
@@ -920,7 +949,7 @@
     var steps = (R.abroad ? [] : [['Blood test at home', 'Or use a report from the last 3 months.']]).concat([
       one ? ['Clinical nutritionist at day 0', set + '.']
           : ['Clinical nutritionist at day 0 and day 45', set + ', then a check-in on how it’s going.'],
-      [one ? '1 month of supplements' : '3 months of supplements', R.abroad ? 'Prescribed for you, delivered to you.' : 'Prescribed for you.'],
+      [one ? '1 month of supplements' : '3 months of supplements', 'Prescribed for you, delivered to you.'],
       ['Bud on WhatsApp, every day', 'Food, supplements and workouts tracked, with reminders.']
     ]);
     return steps.map(function (s) {
@@ -946,12 +975,12 @@
   function questions() {
     var safe = ['Is it safe with my medicines?', 'Your clinical nutritionist reads the medicines and supplements you listed before prescribing anything, and checks every supplement against them.'];
     var qs = R.abroad ? [
-      ['What happens after I pay?', 'We message you on WhatsApp to set up your day 0 consultation with your clinical nutritionist, and your supplements start after it.'],
+      ['What happens after I pay?', 'We message you on WhatsApp to set up your day 0 consultation with your clinical nutritionist, and we deliver your supplements for the whole plan.'],
       ['Do I need a blood test?', 'No. Your nutritionist works from your answers and your consultation.'],
       ['Do you deliver outside India?', 'Yes. Your supplements are delivered to the address you give us.'],
       safe
     ] : [
-      ['What happens after I pay?', 'We confirm your home blood test on WhatsApp. Once your report is in you see your clinical nutritionist, and your supplements start.'],
+      ['What happens after I pay?', 'We confirm your home blood test on WhatsApp. Once your report is in you see your clinical nutritionist, and we deliver your supplements for the whole plan.'],
       ['Why do I need a blood test?', 'Your answers show signals; only your blood shows levels. Your nutritionist can’t set a safe dose of Vitamin D or iron without knowing where you start.'],
       ['Can I use a report I already have?', 'Yes, if it’s from the last 3 months. Tick the box above and send it to us after you pay — we check it has the markers your nutritionist needs.'],
       safe
@@ -1278,10 +1307,10 @@
         '<a class="btn" style="margin-top:18px" href="' + waTeam('Hi, here’s my blood report for my ' + what + '.') + '">Send my report on WhatsApp</a></div>';
     }
     var steps = blood === 'test'
-      ? ['We confirm your blood test slot on WhatsApp.', 'Day 0: your clinical nutritionist reads your report, prescribes your supplements and sets your food plan.', 'Bud starts with you on WhatsApp, every day.']
+      ? ['We confirm your blood test slot on WhatsApp.', 'Day 0: your clinical nutritionist reads your report, prescribes your supplements and sets your food plan, and we deliver them.', 'Bud starts with you on WhatsApp, every day.']
       : key === 'abroad'
         ? ['We set up your consultation with your clinical nutritionist on WhatsApp.', 'Day 0: they prescribe your supplements, and we deliver them.', 'Bud starts with you on WhatsApp, every day.']
-        : ['We check your report has what your nutritionist needs.', 'Day 0: your clinical nutritionist reads it, prescribes your supplements and sets your food plan.', 'Bud starts with you on WhatsApp, every day.'];
+        : ['We check your report has what your nutritionist needs.', 'Day 0: your clinical nutritionist reads it, prescribes your supplements and sets your food plan, and we deliver them.', 'Bud starts with you on WhatsApp, every day.'];
     main.innerHTML = '<section class="wrap done">' +
       '<span class="done-ico">' + ico('check') + '</span>' +
       '<h1>You’re in' + (name ? ', ' + esc(name) : '') + '.</h1>' +

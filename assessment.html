@@ -210,6 +210,17 @@
     cursor: pointer;
   }
   .phone-row .select { flex: 0 0 132px; padding-left: 14px; }
+  /* A Bud user's own link from WhatsApp: their name and number are filled in
+     and not edited here, so the answers always reach the right Bud user. */
+  .locked {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-height: 54px; padding: 14px 16px;
+    border: 1.5px solid var(--line); border-radius: 14px;
+    background: var(--brand-50); color: var(--ink);
+    font: 500 16px/1.4 var(--sans);
+  }
+  .locked small { color: var(--muted); font: 600 12px/1 var(--sans); letter-spacing: .02em; }
+  .lock-hint { margin: 10px 0 0; color: var(--muted); font: 500 14px/1.5 var(--sans); }
   .dob-row .input { text-align: center; }
   .dob-row .y { flex: 1.5; }
   .follow {
@@ -470,8 +481,17 @@
   'use strict';
 
   var WA = 'https://wa.me/+15672352765?text=Hi%20bud%2C%20lets%20get%20started%21';
+  // Back to the chat they came from, with nothing typed (a WhatsApp link).
+  var WA_BACK = 'https://wa.me/15672352765';
   var STORE = 'bud-assessment-v1';
   var REPORT = '/report';
+  // On mybud.life the answers go to Bud's server. Anywhere else (a local
+  // preview, a deploy preview) the server would refuse the origin, so nothing
+  // is sent and the flow carries on as if it had been.
+  var LIVE = /(^|\.)mybud\.life$/.test(location.hostname);
+  var API = 'https://api.mybud.life/assessment';
+  // A Bud user's own link from WhatsApp (2026-12-06): /assessment?t=<token>.
+  var LINK = (/[?&]t=([A-Za-z0-9_-]{10,64})/.exec(location.search) || [])[1] || '';
 
   var SECTIONS = [
     'Your profile',
@@ -758,6 +778,21 @@
     return f;
   }
 
+  function lockedField(label, value) {
+    var f = el('div', { class: 'field' });
+    f.appendChild(el('span', { class: 'flabel' }, esc(label)));
+    f.appendChild(el('div', { class: 'locked' }, '<span>' + esc(value) + '</span><small>Locked</small>'));
+    return f;
+  }
+
+  // "+91 ••••• ••210": enough to recognise, not the whole number on a screen.
+  function maskedPhone() {
+    var digits = String(a.phone || '').replace(/\D/g, '');
+    var hidden = digits.slice(0, -3).replace(/\d/g, '•') + digits.slice(-3);
+    if (hidden.length === 10) hidden = hidden.slice(0, 5) + ' ' + hidden.slice(5);
+    return (a.phone_code && a.phone_code !== 'other' ? a.phone_code + ' ' : '+') + hidden;
+  }
+
   // ---------- Screens ----------
   function render(dir) {
     clearTimeout(autoTimer);
@@ -801,7 +836,15 @@
     actions.appendChild(start);
     if (resume) {
       var fresh = el('button', { type: 'button', class: 'btn btn-text' }, 'Start over');
-      fresh.addEventListener('click', function () { state = { answers: {}, at: 'intro', started: false, done: false }; a = state.answers; save(); render(); });
+      fresh.addEventListener('click', function () {
+        var linked = state.t ? { t: state.t, aid: state.aid, lock: state.lock, name: a.name, phone_code: a.phone_code, phone: a.phone } : null;
+        state = { answers: {}, at: 'intro', started: false, done: false }; a = state.answers;
+        if (linked) {
+          state.t = linked.t; state.aid = linked.aid; state.lock = linked.lock;
+          a.name = linked.name; a.phone_code = linked.phone_code; a.phone = linked.phone;
+        }
+        save(); render();
+      });
       actions.appendChild(fresh);
     }
     return w;
@@ -830,8 +873,10 @@
       '<p>Your personalised recommendations, if appropriate, will be developed after clinical review.</p>' +
       '<p class="sign">Bud — Your personal health companion.</p>' +
       '<div class="actions">' +
-        '<a class="btn btn-primary btn-plain" href="' + REPORT + '">See your report</a>' +
-        '<a class="btn btn-ghost" href="' + WA + '">Chat with Bud on WhatsApp</a>' +
+        '<a class="btn btn-primary btn-plain" href="' + (state.t ? REPORT + '?t=' + encodeURIComponent(state.t) : REPORT) + '">See your report</a>' +
+        (state.t
+          ? '<a class="btn btn-ghost" href="' + WA_BACK + '">Back to WhatsApp</a>'
+          : '<a class="btn btn-ghost" href="' + WA + '">Chat with Bud on WhatsApp</a>') +
       '</div>';
     return w;
   }
@@ -872,6 +917,11 @@
           sub.appendChild(singleGroup(p.key, p.options, function () { rebuild(); }));
           body.appendChild(sub);
         });
+      } else if (step.type === 'contact' && state.lock) {
+        if (state.lock.name && filled(a.name)) body.appendChild(lockedField('Your name', a.name));
+        else body.appendChild(textField('name', 'Full name', { autocomplete: 'name', maxlength: 80 }));
+        body.appendChild(lockedField('WhatsApp number', maskedPhone()));
+        body.appendChild(el('p', { class: 'lock-hint' }, 'Filled in from your WhatsApp.'));
       } else if (step.type === 'contact') {
         body.appendChild(textField('name', 'Full name', { autocomplete: 'name', maxlength: 80 }));
         var f = el('div', { class: 'field' });
@@ -1078,6 +1128,9 @@
       }
       state.done = true;
       save();
+      // From WhatsApp their BMI and targets are on their way there: the last
+      // screen offers the report and the way back to the chat (2026-12-06).
+      if (state.t) { render(); return; }
       // The report is worked out in the browser from these same answers, so
       // it is ready the moment the server has them.
       location.href = REPORT;
@@ -1085,11 +1138,7 @@
   }
 
   // ---------- Saving to Bud ----------
-  // On mybud.life the answers go to Bud's server. Anywhere else (a local
-  // preview, a deploy preview) the server would refuse the origin, so nothing
-  // is sent and the flow carries on as if it had been.
-  var LIVE = /(^|\.)mybud\.life$/.test(location.hostname);
-  var API = 'https://api.mybud.life/assessment';
+  // (LIVE and API are set at the top.)
 
   function newId() {
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
@@ -1116,7 +1165,8 @@
       answers: buildAnswers(),
       step: completed ? 'submitted' : (s && s.id) || '',
       progress: { n: n, total: qs.length },
-      completed: !!completed
+      completed: !!completed,
+      t: state.t || undefined
     });
     if (!LIVE) return Promise.resolve(true);
     return fetch(API, {
@@ -1163,7 +1213,43 @@
     next();
   });
 
-  render();
+  // A link from WhatsApp is read before the first screen: Bud's server says
+  // whose it is, fills in the name and number, ticks the goals they picked
+  // there, and hands back answers saved under it, so it carries on in any
+  // browser. A forged or expired link opens the page as it would for anybody.
+  function useLink(p) {
+    // The server could not be reached: keep the link, so every save still
+    // carries it and the server ties the answers to the right number anyway.
+    if (p && p.keep) { state.t = state.t || LINK; save(); return; }
+    if (!p || !p.aid) { delete state.t; delete state.lock; save(); return; }
+    if (state.aid && state.aid !== p.aid) {
+      state = { answers: {}, at: 'intro', started: false, done: false };
+      a = state.answers;
+    }
+    state.aid = p.aid;
+    state.t = LINK;
+    state.lock = { name: !!p.name };
+    if (p.name) a.name = p.name;
+    a.phone_code = p.phone_code || '+91';
+    a.phone = p.phone || '';
+    Object.keys(p.answers || {}).forEach(function (k) { if (a[k] === undefined) a[k] = p.answers[k]; });
+    if (!(a.goals && a.goals.length) && p.goals && p.goals.length) {
+      a.goals = p.goals.filter(function (g) { return ['energy', 'sleep', 'strength', 'weight'].indexOf(g) > -1; }).slice(0, 2);
+    }
+    if (p.done) state.done = true;
+    save();
+  }
+
+  if (LINK && window.history && history.replaceState) history.replaceState(null, '', location.pathname + location.hash);
+  if (LINK && LIVE) {
+    stage.innerHTML = '<section class="intro step"><p class="lead">Opening your assessment…</p></section>';
+    fetch(API + '/link', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: LINK }) })
+      .then(function (res) { return res.ok ? res.json() : (res.status === 404 ? null : { keep: true }); })
+      .catch(function () { return { keep: true }; })
+      .then(function (p) { useLink(p); render(); });
+  } else {
+    render();
+  }
 })();
 </script>
 </body>
