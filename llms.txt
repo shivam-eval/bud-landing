@@ -26,8 +26,8 @@ journey is Assess, Understand, Personalise, Act, Track and Improve.
      reports the person already has.
   3. Personalised plan - the assessment and test results are used to create
      an individual nutrition and wellness plan.
-  4. Expert support - doctor or dietitian consultation and supplement
-     recommendations.
+  4. Expert support - a clinical nutritionist consultation, which includes
+     supplement prescriptions.
   5. Daily tracking - food and macros, supplement adherence, physical
      activity through wearables, nudges and reminders, through Bud.
   6. 45-day check-in and 90-day retesting - a nutritionist reviews progress,

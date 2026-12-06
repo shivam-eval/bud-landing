@@ -125,11 +125,14 @@
   .steps li::before { content: counter(s); width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(238, 244, 241, 0.3); font: 600 12.5px/1 var(--sans); color: var(--band-ink); }
   .steps b { display: block; font: 600 16.5px/1.35 var(--sans); }
   .steps span { display: block; margin-top: 3px; color: var(--band-muted); font-size: 14.5px; }
-  .doc { display: flex; align-items: center; gap: 16px; margin-top: 32px; }
-  .doc img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; background: rgba(238, 244, 241, 0.1); box-shadow: 0 0 0 1px var(--band-hair); }
-  .doc b { display: block; color: var(--band-ink); font: 600 16.5px/1.3 var(--sans); }
-  .doc small { display: block; margin-top: 2px; color: var(--band-muted); font-size: 13.5px; }
-  .doc span { display: block; margin-top: 6px; color: var(--band-muted); font-size: 14.5px; line-height: 1.45; }
+  .expert { display: flex; align-items: flex-start; gap: 16px; margin-top: 32px; }
+  .expert img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; background: rgba(238, 244, 241, 0.1); box-shadow: 0 0 0 1px var(--band-hair); }
+  .expert b { display: block; color: var(--band-ink); font: 600 16.5px/1.3 var(--sans); }
+  .expert small { display: block; margin-top: 2px; color: var(--band-muted); font-size: 13.5px; }
+  .expert span { display: block; margin-top: 6px; color: var(--band-muted); font-size: 14.5px; line-height: 1.45; }
+  .expert ul { margin: 10px 0 0; padding: 0; list-style: none; }
+  .expert li { position: relative; padding-left: 14px; color: var(--band-muted); font-size: 13.5px; line-height: 1.6; }
+  .expert li::before { content: ''; position: absolute; left: 0; top: 0.68em; width: 4px; height: 4px; border-radius: 50%; background: rgba(238, 244, 241, 0.5); }
 
   .price { padding: 30px; border-radius: 24px; background: var(--surface); color: var(--ink); box-shadow: 0 30px 60px -40px rgba(0, 0, 0, 0.6); }
   .price h3 { margin: 0; font: 600 17px/1.3 var(--sans); }
@@ -364,7 +367,7 @@
     },
     abroad: {
       months: 3, blood: '', title: '3-month plan', monthly: true,
-      sub: 'No blood test needed. It starts with your doctor.',
+      sub: 'No blood test needed. It starts with your clinical nutritionist.',
       order: '90-day plan',
       price: 237, regular: 297, cur: 'USD'
     }
@@ -378,9 +381,19 @@
   // Keep it true: update it as it grows.
   var PURCHASED = '130+';
 
-  // The doctor who reads every blood report and prescribes the supplements
-  // (owner, 2026-11-24).
-  var DOCTOR = { name: 'Dr. Arjun Mehta', creds: 'MBBS, MD (General Medicine)', photo: '/img/doctor-arjun-mehta.jpg' };
+  // The clinical nutritionist who reads every blood report, prescribes the
+  // supplements and sets the food plan, at day 0 and day 45. There is no
+  // doctor in the plan any more (owner, 2026-12-05). A few pointers from her
+  // profile, never the whole bio.
+  var EXPERT = {
+    name: 'Ms. Konanki Amala', creds: 'MSc in Nutrition and Dietetics · Clinical Nutritionist',
+    photo: '/img/nutritionist-konanki-amala.jpg',
+    points: [
+      'Gold Medalist, Mother Teresa Women’s University',
+      'Ex-Clinical Nutritionist, Sakra World Hospital',
+      'Ex-Clinical Dietician, Vydehi Institute of Medical Sciences'
+    ]
+  };
 
   // Bud's server on mybud.life. Anywhere else it is empty, and the checkout
   // shows what comes after paying without taking any money - unless a local
@@ -583,8 +596,8 @@
     // ---------- signals ----------
     // One reason per card: the most personal one the answers support. A
     // caution (a kidney condition, a blood thinner) is
-    // the one second line a card may carry, because it changes what a doctor
-    // may prescribe.
+    // the one second line a card may carry, because it changes what the
+    // nutritionist may prescribe.
     var sigs = [];
     function sig(name, icon, pts, lines, care) {
       lines = lines.filter(Boolean);
@@ -646,7 +659,7 @@
       else if (a.alcohol === '1to3') pts += 1;
       if (has('conditions', 'diabetes')) { pts += 1; lines.push('Diabetes is linked to lower magnesium.'); }
       if (onPpi) { pts += 1; lines.push('Acid-reducing medicines can lower magnesium.'); }
-      sig('Magnesium', 'moon', pts, lines, kidney ? 'With a kidney condition, your doctor decides this one carefully.' : '');
+      sig('Magnesium', 'moon', pts, lines, kidney ? 'With a kidney condition, your nutritionist decides this one carefully.' : '');
     })();
 
     (function () {
@@ -654,8 +667,8 @@
       if (isVeg) { pts += 3; lines.push('Your diet has no fish, the main source of the Omega-3s EPA and DHA.'); }
       if (has('conditions', 'cholesterol')) pts += 2;
       if (has('conditions', 'heart')) pts += 2;
-      if (has('conditions', 'cholesterol') || has('conditions', 'heart')) lines.push('Your doctor will weigh Omega-3s alongside your cholesterol and heart health.');
-      sig('Omega-3', 'fish', pts, lines, onThinner ? 'You take a blood thinner, so your doctor checks this carefully.' : '');
+      if (has('conditions', 'cholesterol') || has('conditions', 'heart')) lines.push('Your nutritionist will weigh Omega-3s alongside your cholesterol and heart health.');
+      sig('Omega-3', 'fish', pts, lines, onThinner ? 'You take a blood thinner, so your nutritionist checks this carefully.' : '');
     })();
 
     (function () {
@@ -745,9 +758,9 @@
     var who = R.first ? esc(R.first) + ', here’s' : 'Here’s';
     // Outside India the plan has no blood test, so nothing here promises one.
     var lede = R.signals.length
-      ? (R.abroad ? 'A few likely gaps stand out. Your doctor goes through them with you and prescribes what you need.'
-                  : 'A few likely gaps stand out. A blood test confirms them, and a doctor prescribes what you need.')
-      : (R.abroad ? 'Nothing stands out strongly. Your doctor goes through your answers with you.'
+      ? (R.abroad ? 'A few likely gaps stand out. Your clinical nutritionist goes through them with you and prescribes what you need.'
+                  : 'A few likely gaps stand out. A blood test confirms them, and a clinical nutritionist prescribes what you need.')
+      : (R.abroad ? 'Nothing stands out strongly. Your clinical nutritionist goes through your answers with you.'
                   : 'Nothing stands out strongly. A blood test shows what answers can’t.');
     var C = 2 * Math.PI * 52;
     var st = R.scoreStatus;
@@ -777,7 +790,7 @@
     var body;
     if (!R.signals.length) {
       body = '<p class="nothing">Many gaps, like low Vitamin D or B12, show no signs at first — ' +
-        (R.abroad ? 'your doctor looks at these with you.' : 'which is why your plan starts with a blood test.') + '</p>';
+        (R.abroad ? 'your nutritionist looks at these with you.' : 'which is why your plan starts with a blood test.') + '</p>';
     } else {
       body = '<div class="sigs">' + R.signals.map(function (s) {
         return '<article class="sig"><div class="sig-top">' + ico(s.icon) + '<h3>' + esc(s.name) + '</h3>' +
@@ -787,7 +800,7 @@
     }
     return '<section class="wrap sec" id="signals"><div class="label">Your signals</div><h2>What stands out</h2>' +
       '<p class="lede">Each one is linked to answers you gave. ' +
-        (R.abroad ? 'Your doctor reviews it with you and sets any dose.' : 'Your blood test confirms it, and your doctor sets any dose.') + '</p>' +
+        (R.abroad ? 'Your nutritionist reviews it with you and sets any dose.' : 'Your blood test confirms it, and your nutritionist sets any dose.') + '</p>' +
       body + '</section>';
   }
 
@@ -825,12 +838,12 @@
     var key = chosen(), own = ownTest();
     var head = R.abroad
       ? '<h3>Your plan</h3>' +
-        '<p class="incl">Includes doctor, supplements, nutritionist, nutrition tracking and activity sync.</p>' +
+        '<p class="incl">Includes clinical nutritionist, supplements, nutrition tracking and activity sync.</p>' +
         '<div class="opts">' + option('abroad', true) + '</div>'
       : '<h3>Choose your plan</h3>' +
         // With their own report nothing says what is left out - the line just
         // stops naming our blood test (owner, 2026-11-26).
-        '<p class="incl two">Both include ' + (own ? '' : 'a home blood test, ') + 'doctor, supplements, nutritionist, nutrition tracking and activity sync.</p>' +
+        '<p class="incl two">Both include ' + (own ? '' : 'a home blood test, ') + 'clinical nutritionist, supplements, nutrition tracking and activity sync.</p>' +
         '<div class="opts" role="radiogroup" aria-label="Plan">' + option(keyFor(1, own)) + option(keyFor(3, own)) + '</div>' +
         // A line to tap, not a checkbox (owner, 2026-11-26): it switches both
         // prices, and once on it says so with a way back.
@@ -900,12 +913,14 @@
   // What the plan holds, for the length they have picked.
   function stepsHtml() {
     var one = !R.abroad && months() === 1;
-    // Outside India there is no blood test: the plan starts with the doctor.
+    // Outside India there is no blood test: the plan starts with the
+    // clinical nutritionist, who also prescribes the supplements. The 1-month
+    // plan ends before day 45, so it has day 0 only.
+    var set = R.abroad ? 'Your supplements and food plan, set with you' : 'Your supplements and food plan, set from your report';
     var steps = (R.abroad ? [] : [['Blood test at home', 'Or use a report from the last 3 months.']]).concat([
-      ['Doctor consultation', R.abroad ? 'Your supplements and their doses, set with you.' : 'Your supplements and their doses, set from your report.'],
+      one ? ['Clinical nutritionist at day 0', set + '.']
+          : ['Clinical nutritionist at day 0 and day 45', set + ', then a check-in on how it’s going.'],
       [one ? '1 month of supplements' : '3 months of supplements', R.abroad ? 'Prescribed for you, delivered to you.' : 'Prescribed for you.'],
-      one ? ['Nutritionist at day 0', 'Your food plan, set with you.']
-          : ['Nutritionist at day 0 and day 45', 'Your food plan, then a check-in on how it’s going.'],
       ['Bud on WhatsApp, every day', 'Food, supplements and workouts tracked, with reminders.']
     ]);
     return steps.map(function (s) {
@@ -914,30 +929,31 @@
   }
 
   function plan() {
-    var doc = '<div class="doc"><img src="' + DOCTOR.photo + '" alt="' + esc(DOCTOR.name) + '" width="64" height="64" loading="lazy" decoding="async">' +
-      '<div><b>' + esc(DOCTOR.name) + '</b><small>' + esc(DOCTOR.creds) + '</small>' +
-      '<span>' + (R.abroad ? 'Goes through your answers with you and prescribes your supplements.'
-                           : 'Reads your blood report and prescribes your supplements.') + '</span></div></div>';
+    var expert = '<div class="expert"><img src="' + EXPERT.photo + '" alt="' + esc(EXPERT.name) + '" width="64" height="64" loading="lazy" decoding="async">' +
+      '<div><b>' + esc(EXPERT.name) + '</b><small>' + esc(EXPERT.creds) + '</small>' +
+      '<span>' + (R.abroad ? 'Goes through your answers with you, prescribes your supplements and sets your food plan.'
+                           : 'Reads your blood report, prescribes your supplements and sets your food plan.') + '</span>' +
+      '<ul>' + EXPERT.points.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div></div>';
     return '<section class="band" id="plan"><div class="wrap plan">' +
       '<div>' +
         '<div class="label">Your next step</div>' +
         '<h2>' + (R.abroad ? 'A 90‑day plan built around you.' : 'A plan built on your blood work.') + '</h2>' +
-        '<ol class="steps" id="steps">' + stepsHtml() + '</ol>' + doc +
+        '<ol class="steps" id="steps">' + stepsHtml() + '</ol>' + expert +
       '</div>' + priceCard() +
     '</div></section>';
   }
 
   function questions() {
-    var safe = ['Is it safe with my medicines?', 'Your doctor reads the medicines and supplements you listed before prescribing anything, and checks every supplement against them.'];
+    var safe = ['Is it safe with my medicines?', 'Your clinical nutritionist reads the medicines and supplements you listed before prescribing anything, and checks every supplement against them.'];
     var qs = R.abroad ? [
-      ['What happens after I pay?', 'We message you on WhatsApp to set up your consultation with the doctor. Then you see your nutritionist, and your supplements start.'],
-      ['Do I need a blood test?', 'No. Your doctor works from your answers and your consultation.'],
+      ['What happens after I pay?', 'We message you on WhatsApp to set up your day 0 consultation with your clinical nutritionist, and your supplements start after it.'],
+      ['Do I need a blood test?', 'No. Your nutritionist works from your answers and your consultation.'],
       ['Do you deliver outside India?', 'Yes. Your supplements are delivered to the address you give us.'],
       safe
     ] : [
-      ['What happens after I pay?', 'We confirm your home blood test on WhatsApp. Once your report is in you see your doctor, then your nutritionist, and your supplements start.'],
-      ['Why do I need a blood test?', 'Your answers show signals; only your blood shows levels. A doctor can’t set a safe dose of Vitamin D or iron without knowing where you start.'],
-      ['Can I use a report I already have?', 'Yes, if it’s from the last 3 months. Tick the box above and send it to us after you pay — we check it has the markers your doctor needs.'],
+      ['What happens after I pay?', 'We confirm your home blood test on WhatsApp. Once your report is in you see your clinical nutritionist, and your supplements start.'],
+      ['Why do I need a blood test?', 'Your answers show signals; only your blood shows levels. Your nutritionist can’t set a safe dose of Vitamin D or iron without knowing where you start.'],
+      ['Can I use a report I already have?', 'Yes, if it’s from the last 3 months. Tick the box above and send it to us after you pay — we check it has the markers your nutritionist needs.'],
       safe
     ];
     return '<section class="wrap sec" id="faq"><div class="label">Questions</div><h2>Before you decide</h2>' +
@@ -1254,18 +1270,18 @@
         '<div id="slot-err"></div>' +
         '<button type="button" class="btn btn-block" data-act="slot" style="margin-top:18px">Request this slot</button></div>';
     } else if (key === 'abroad') {
-      // No blood test outside India: the doctor comes first.
-      book = '<div class="book"><h2>Next: your doctor</h2><p>We’ll message you on WhatsApp to set up your consultation.</p>' +
-        '<a class="btn" style="margin-top:18px" href="' + waTeam('Hi, I’ve paid for my ' + what + '. When can I see the doctor?') + '">Message us on WhatsApp</a></div>';
+      // No blood test outside India: the clinical nutritionist comes first.
+      book = '<div class="book"><h2>Next: your clinical nutritionist</h2><p>We’ll message you on WhatsApp to set up your consultation.</p>' +
+        '<a class="btn" style="margin-top:18px" href="' + waTeam('Hi, I’ve paid for my ' + what + '. When can I see the nutritionist?') + '">Message us on WhatsApp</a></div>';
     } else {
-      book = '<div class="book"><h2>Send us your blood report</h2><p>It must be from the last 3 months. Send the PDF or clear photos on WhatsApp and we’ll check it has the markers your doctor needs.</p>' +
+      book = '<div class="book"><h2>Send us your blood report</h2><p>It must be from the last 3 months. Send the PDF or clear photos on WhatsApp and we’ll check it has the markers your nutritionist needs.</p>' +
         '<a class="btn" style="margin-top:18px" href="' + waTeam('Hi, here’s my blood report for my ' + what + '.') + '">Send my report on WhatsApp</a></div>';
     }
     var steps = blood === 'test'
-      ? ['We confirm your blood test slot on WhatsApp.', 'Your doctor reads your report and prescribes your supplements.', 'Day 0 with your nutritionist, and Bud starts with you on WhatsApp.']
+      ? ['We confirm your blood test slot on WhatsApp.', 'Day 0: your clinical nutritionist reads your report, prescribes your supplements and sets your food plan.', 'Bud starts with you on WhatsApp, every day.']
       : key === 'abroad'
-        ? ['We set up your consultation with the doctor on WhatsApp.', 'Your doctor prescribes your supplements, and we deliver them.', 'Day 0 with your nutritionist, and Bud starts with you on WhatsApp.']
-        : ['We check your report has what your doctor needs.', 'Your doctor reads it and prescribes your supplements.', 'Day 0 with your nutritionist, and Bud starts with you on WhatsApp.'];
+        ? ['We set up your consultation with your clinical nutritionist on WhatsApp.', 'Day 0: they prescribe your supplements, and we deliver them.', 'Bud starts with you on WhatsApp, every day.']
+        : ['We check your report has what your nutritionist needs.', 'Day 0: your clinical nutritionist reads it, prescribes your supplements and sets your food plan.', 'Bud starts with you on WhatsApp, every day.'];
     main.innerHTML = '<section class="wrap done">' +
       '<span class="done-ico">' + ico('check') + '</span>' +
       '<h1>You’re in' + (name ? ', ' + esc(name) : '') + '.</h1>' +
