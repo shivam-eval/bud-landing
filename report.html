@@ -1421,8 +1421,8 @@
       { state: 'done', title: 'Plan paid', detail: esc(plan.title + ' · ' + money(p.amount || total(key), key)) + (p.preview ? ' (preview: no payment was taken)' : '') }
     ];
     var nutri = { title: 'Clinical nutritionist', detail: plan.blood
-      ? 'Reads your report, prescribes your supplements and sets your food plan.'
-      : 'Goes through your answers with you, prescribes your supplements and sets your food plan.' };
+      ? 'Reads your blood report and your wellness assessment, and prescribes your supplements.'
+      : 'Goes through your wellness assessment with you and prescribes your supplements.' };
     if (plan.blood === 'test') {
       steps.push(p.slot
         ? { state: 'now', title: 'Blood test booked', detail: esc(dayShort(p.slot.day) + ', ' + windowWords(p.slot.window)) +
