@@ -187,6 +187,9 @@
   .callme.sent svg { flex: 0 0 auto; width: 16px; height: 16px; color: var(--green); }
 
   /* ---------- questions ---------- */
+  .wa-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; max-width: 760px; padding-top: 28px; border-top: 1px solid var(--hair); }
+  .wa-alt h2 { margin: 0; font-size: clamp(28px, 3.4vw, 36px); }
+  .wa-alt p { margin: 8px 0 0; color: var(--ink-2); font-size: 16px; }
   .faq { max-width: 760px; margin-top: 28px; border-top: 1px solid var(--hair); }
   .faq details { border-bottom: 1px solid var(--hair); }
   .faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 0; cursor: pointer; list-style: none; font: 600 17px/1.4 var(--sans); }
@@ -1041,6 +1044,16 @@
       }).join('') + '</div></section>';
   }
 
+  // WhatsApp is only shown after the assessment (owner, 2026-12-07): here,
+  // below the plan, as the other way to carry on if they don't buy.
+  function onWhatsApp() {
+    return '<section class="wrap sec wa-alt"><div class="wa-row"><div>' +
+      '<h2>Not ready yet?</h2>' +
+      '<p>You can track your nutrition and activity with Bud on WhatsApp.</p></div>' +
+      '<a class="btn btn-quiet" href="' + (fromChat ? WA_BUD : WA_START) + '">' +
+        (fromChat ? 'Back to WhatsApp' : 'Chat with Bud on WhatsApp') + '</a></div></section>';
+  }
+
   function footer() {
     return '<footer class="foot"><div class="wrap"><span>Based on your answers only — not a diagnosis. © 2026 Bud</span>' +
       '<nav><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav></div></footer>';
@@ -1054,7 +1067,7 @@
   }
 
   function renderReport() {
-    main.innerHTML = hero() + signals() + plan() + questions() + footer() + previewPill();
+    main.innerHTML = hero() + signals() + plan() + questions() + onWhatsApp() + footer() + previewPill();
     sticky();
     animate();
     watchSticky();

@@ -36,6 +36,7 @@
   img/goal-sleep.jpg        https://unsplash.com/photos/photo-1686828752370-c0398d724e82
   img/goal-strength.jpg     https://unsplash.com/photos/photo-1744551154623-4b5336e95c28
   img/goal-weight.jpg       https://unsplash.com/photos/photo-1477332552946-cfb384aeaf1c
+  img/feat-supplements.jpg  https://unsplash.com/photos/beige-capsules-and-pine-needles-UTPZnnEVW4E
 -->
 <script type="application/ld+json">
 {
@@ -128,7 +129,7 @@
           "name": "How do I get started?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Tap \"Start the wellness assessment\" on this page, or message Bud on WhatsApp at wa.me/15672352765 and say hi. No signup needed."
+            "text": "Tap \"Start the wellness assessment\" on this page. It takes a few minutes and needs no signup."
           }
         },
         {
@@ -1549,10 +1550,6 @@
               Start the wellness assessment
               <span class="btn-arrow"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             </a>
-            <a class="btn btn-light" href="https://wa.me/+15672352765?text=Hi%20bud%2C%20lets%20get%20started%21">
-              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="2" y="3" width="16" height="11" rx="5.5"/><path d="M6 14 L5 17.5 L9.5 14.5 Z"/></svg>
-              Chat with Bud on WhatsApp
-            </a>
           </div>
         </div>
       </div>
@@ -1730,10 +1727,10 @@
           </ol>
         </article>
         <article class="f-card f-split reveal" style="--d:0">
-          <img src="/img/feat-connect.jpg" alt="A dietitian talking a client through a plan across a desk" width="900" height="620" loading="lazy">
+          <img src="/img/feat-supplements.jpg" alt="Supplement capsules beside a white bottle" width="900" height="620" loading="lazy">
           <div class="f-body">
             <h3>Connect</h3>
-            <p>Matches you with the right dietitians, nutritionists and fitness trainers.</p>
+            <p>A clinical nutritionist studies your blood test and lifestyle, then recommends your supplements. We deliver them to your doorstep.</p>
           </div>
         </article>
         <article class="f-card f-plain reveal" style="--d:1">
@@ -1780,7 +1777,7 @@
           </details>
           <details>
             <summary>How do I get started?<span class="faq-ico" aria-hidden="true"></span></summary>
-            <p>Tap "Start the wellness assessment" on this page, or message Bud on WhatsApp at wa.me/15672352765 and say hi. No signup needed.</p>
+            <p>Tap "Start the wellness assessment" on this page. It takes a few minutes and needs no signup.</p>
           </details>
           <details>
             <summary>Is my data private?<span class="faq-ico" aria-hidden="true"></span></summary>
@@ -1800,7 +1797,6 @@
         <p>It takes a few minutes, and everything after it is built around you.</p>
         <div class="hero-ctas">
           <a class="btn btn-primary btn-onphoto" href="/assessment">Start the wellness assessment <span class="btn-arrow"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-          <a class="btn btn-light" href="https://wa.me/+15672352765?text=Hi%20bud%2C%20lets%20get%20started%21"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="2" y="3" width="16" height="11" rx="5.5"/><path d="M6 14 L5 17.5 L9.5 14.5 Z"/></svg>Chat with Bud on WhatsApp</a>
         </div>
       </div>
     </section>
@@ -2002,19 +1998,19 @@
       snap();
       // on a phone there is no path, just Bud lighting up between the days
       var compact = getComputedStyle(fl).getPropertyValue('--fl-compact').trim() === '1';
-      var hold = 1700, leg = compact ? 0 : 1100, pause = compact ? 700 : 650;
+      var hold = 1000, leg = compact ? 0 : 1100, pause = compact ? 700 : 650;
       fl.style.setProperty('--leg', leg + 'ms');
       var reach = hold + leg, after = reach + pause + leg;
       if (!compact) later(hold, function () { fl.classList.add('is-run'); });
       later(reach, function () { orb.classList.add('on'); });
       if (!compact) later(reach + pause, function () { fl.classList.add('is-run2'); });
       later(after, function () { fl.classList.add('is-out', 'is-after'); });
-      later(after + 5200, function () {
+      later(after + 2800, function () {
         fl.classList.add('is-fade');
         fl.classList.remove('is-after');
         orb.classList.remove('on');
       });
-      later(after + 6000, cycle);
+      later(after + 3600, cycle);
     }
     function decide() {
       if (still.matches) { stop(); snap('is-static'); }

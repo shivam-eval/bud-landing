@@ -352,21 +352,6 @@
     inset: 0;
     background: linear-gradient(180deg, rgba(246, 245, 241, 0.1), rgba(9, 34, 27, 0.35));
   }
-  .intro-banner span {
-    position: absolute;
-    left: 24px;
-    bottom: 18px;
-    z-index: 1;
-    padding: 8px 14px;
-    border-radius: 100px;
-    background: rgba(255, 255, 255, 0.75);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    font: 700 12px/1 var(--sans);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--brand);
-  }
   .intro h1 {
     margin: 30px 0 0;
     font: 600 clamp(34px, 5vw, 50px)/1.04 var(--sans);
@@ -517,21 +502,21 @@
     { id: 'contact', sec: 0, type: 'contact', req: true,
       title: 'First, what\'s your name and phone number?' },
 
-    { id: 'country', sec: 0, type: 'single', req: true, meta: 'Required · Single select',
+    { id: 'country', sec: 0, type: 'single', req: true,
       title: 'Which country do you currently live in?',
       options: [o('india', 'India'), o('us', 'United States'), o('other', 'Other')] },
 
-    { id: 'dob', sec: 0, type: 'dob', req: true, meta: 'Required · Date input',
+    { id: 'dob', sec: 0, type: 'dob', req: true,
       title: 'What is your date of birth?',
       note: 'Bud is currently designed for adults aged 18 and above.' },
 
     { id: 'stop_age', type: 'stop', show: function (a) { var g = ageOf(a); return g !== null && g < 18; } },
 
-    { id: 'sex', sec: 0, type: 'single', req: true, meta: 'Required · Single select',
+    { id: 'sex', sec: 0, type: 'single', req: true,
       title: 'For health assessment purposes, what sex were you assigned at birth?',
       options: [o('female', 'Female'), o('male', 'Male'), o('prefer_not', 'Prefer not to say')] },
 
-    { id: 'hw', sec: 0, type: 'hw', req: true, meta: 'Required where known',
+    { id: 'hw', sec: 0, type: 'hw', req: true,
       title: 'What are your current height and weight?' },
 
     { id: 'goals', sec: 1, type: 'multi', max: 2, other: 'goals_other', meta: 'Select up to two primary goals.',
@@ -545,57 +530,57 @@
     // "Vegetarian" keeps the code it had as "Vegetarian (no eggs)", so a saved
     // answer still reads right; "Vegetarian (includes dairy and/or eggs)" went
     // on 2026-12-05 and the server still reads it for older rows.
-    { id: 'diet', sec: 3, type: 'single', req: true, meta: 'Required · Single select',
+    { id: 'diet', sec: 3, type: 'single', req: true,
       title: 'Which best describes your usual diet?',
       options: [o('veg_no_eggs', 'Vegetarian'), o('ovo_veg', 'Ovo-vegetarian'), o('vegan', 'Vegan (no animal-derived foods)'), o('pescatarian', 'Pescatarian (includes fish, but not other meat)'), o('omnivore', 'Non-vegetarian / Omnivore'), o('restricted', 'Other / restricted diet')] },
 
-    { id: 'meals_per_day', sec: 3, type: 'single', req: true, meta: 'Required · Single select',
+    { id: 'meals_per_day', sec: 3, type: 'single', req: true,
       title: 'How many meals and snacks per day do you eat?',
       options: [o('two_main', '2 main (lunch + dinner)'), o('three_main', '3 main (breakfast, lunch, dinner)'), o('three_snacks', '3 main + 2 snacks'), o('irregular', 'Irregular, changes as per day')] },
 
-    { id: 'meal_source', sec: 3, type: 'multi', req: true, other: 'meal_source_other', meta: 'Required · Select all that apply',
+    { id: 'meal_source', sec: 3, type: 'multi', req: true, other: 'meal_source_other', meta: 'Select all that apply.',
       title: 'Who prepares your meals?',
       options: [o('home', 'Home made meals'), o('restaurants', 'Restaurants'), o('canteen', 'Canteen / mess'), o('delivery', 'Food delivery apps'), o('other', 'Others')] },
 
-    { id: 'food_allergies', sec: 3, type: 'multi', req: true, other: 'food_allergies_other', exclusive: ['none'], meta: 'Required · Select all that apply', cols: 2,
+    { id: 'food_allergies', sec: 3, type: 'multi', req: true, other: 'food_allergies_other', exclusive: ['none'], meta: 'Select all that apply.', cols: 2,
       title: 'Do you have any food allergies?',
       options: [o('dairy', 'Dairy / lactose'), o('gluten', 'Gluten'), o('nuts', 'Nuts'), o('soy', 'Soy'), o('egg', 'Egg'), o('seafood', 'Sea food'), o('none', 'None'), o('other', 'Others')] },
 
-    { id: 'activity', sec: 4, type: 'single', meta: 'Single select',
+    { id: 'activity', sec: 4, type: 'single',
       title: 'How physically active are you in a typical week?',
       options: [o('sedentary', 'Mostly sedentary; little structured exercise'), o('lt60', 'Less than 1 hour of exercise a week'), o('60to149', '1–2.5 hours a week'), o('150to300', '2.5–5 hours a week'), o('gt300', 'More than 5 hours a week'), o('not_sure', 'Not sure')] },
 
-    { id: 'sleep_hours', sec: 4, type: 'single', meta: 'Single select',
+    { id: 'sleep_hours', sec: 4, type: 'single',
       title: 'How much sleep do you usually get?',
       options: [o('lt5', 'Less than 5 hours'), o('5to6', '5–6 hours'), o('7to9', '7–9 hours'), o('gt9', 'More than 9 hours'), o('varies', 'My sleep schedule varies significantly')] },
 
     { id: 'habits', sec: 4, type: 'pair',
       title: 'What best describes your tobacco and alcohol use?',
       parts: [
-        { key: 'tobacco', label: 'Tobacco', meta: 'Single select', options: [o('never', 'Never'), o('quit', 'Previously used, but quit'), o('current', 'Currently use (smoking, vaping or chewing tobacco)')] },
-        { key: 'alcohol', label: 'Alcohol', meta: 'Single select', options: [o('never', 'Never'), o('lt1', 'Less than once a week'), o('1to3', '1–3 days a week'), o('4plus', '4 or more days a week'), o('prefer_not', 'Prefer not to say')] }
+        { key: 'tobacco', label: 'Tobacco', options: [o('never', 'Never'), o('quit', 'Previously used, but quit'), o('current', 'Currently use (smoking, vaping or chewing tobacco)')] },
+        { key: 'alcohol', label: 'Alcohol', options: [o('never', 'Never'), o('lt1', 'Less than once a week'), o('1to3', '1–3 days a week'), o('4plus', '4 or more days a week'), o('prefer_not', 'Prefer not to say')] }
       ] },
 
     { id: 'conditions', sec: 5, type: 'multi', other: 'conditions_other', exclusive: ['none', 'not_sure'], meta: 'Select all that apply.', cols: 2,
       title: 'Have you been diagnosed with any of the following conditions?',
       options: [o('diabetes', 'Diabetes or prediabetes'), o('bp', 'High blood pressure'), o('cholesterol', 'High cholesterol or triglycerides'), o('thyroid', 'Thyroid disorder'), o('pcos', 'PCOS or another hormonal condition'), o('anaemia', 'Iron deficiency or anaemia'), o('b12', 'Vitamin B12 deficiency'), o('vitd', 'Vitamin D deficiency'), o('kidney', 'Kidney disease'), o('liver', 'Liver disease or fatty liver'), o('heart', 'Heart disease or history of stroke'), o('digestive', 'Coeliac disease, inflammatory bowel disease or another diagnosed digestive condition'), o('autoimmune', 'Autoimmune condition'), o('bone', 'Osteoporosis or low bone density'), o('cancer', 'Cancer or currently receiving cancer treatment'), o('other', 'Other'), o('none', 'None of the above'), o('not_sure', 'Not sure')] },
 
-    { id: 'gi_surgery', sec: 5, type: 'single', meta: 'Single select',
+    { id: 'gi_surgery', sec: 5, type: 'single',
       title: 'Have you had any surgery involving your stomach or intestines, including weight-loss surgery?',
       options: [o('yes', 'Yes'), o('no', 'No'), o('not_sure', 'Not sure')],
       follow: [{ key: 'gi_surgery_details', when: function (a) { return a.gi_surgery === 'yes'; }, type: 'text', req: true, label: 'Please specify the surgery and approximate year.' }] },
 
-    { id: 'medicines', sec: 6, type: 'single', req: true, meta: 'Required · Single select',
+    { id: 'medicines', sec: 6, type: 'single', req: true,
       title: 'Are you currently taking any prescription or regular over-the-counter medicines?',
       options: [o('yes', 'Yes'), o('no', 'No'), o('not_sure', 'Not sure')],
       follow: [{ key: 'medicines_details', when: function (a) { return a.medicines === 'yes'; }, type: 'textarea', req: true, label: 'Please list the medicine name, dosage and frequency.' }] },
 
-    { id: 'supplements', sec: 6, type: 'multi', req: true, other: 'supplements_other', exclusive: ['none'], meta: 'Required · Select all that apply', cols: 2,
+    { id: 'supplements', sec: 6, type: 'multi', req: true, other: 'supplements_other', exclusive: ['none'], meta: 'Select all that apply.', cols: 2,
       title: 'Are you currently taking any supplements or wellness products?',
       options: [o('multivitamin', 'Multivitamin'), o('vitd', 'Vitamin D'), o('b12', 'Vitamin B12 / B-complex'), o('iron', 'Iron'), o('calcium', 'Calcium'), o('magnesium', 'Magnesium'), o('omega3', 'Omega-3 / Fish oil'), o('probiotics', 'Probiotics / Fibre'), o('protein', 'Protein powder'), o('creatine', 'Creatine'), o('collagen', 'Collagen'), o('herbal', 'Herbal / Ayurvedic supplements'), o('other', 'Other'), o('none', 'None')],
       follow: [{ key: 'supplements_details', when: function (a) { return Array.isArray(a.supplements) && a.supplements.length && a.supplements.indexOf('none') === -1; }, type: 'textarea', label: 'For selected products, please provide the brand, dosage and frequency.' }] },
 
-    { id: 'allergies', sec: 6, type: 'single', req: true, meta: 'Required · Single select',
+    { id: 'allergies', sec: 6, type: 'single', req: true,
       title: 'Do you have any known allergies or adverse reactions?',
       options: [o('yes', 'Yes'), o('no', 'No'), o('not_sure', 'Not sure')],
       follow: [
@@ -825,7 +810,7 @@
     var resume = state.started && state.at === 'intro' && Object.keys(a).length > 0;
     var w = el('section', { class: 'intro' });
     w.innerHTML =
-      '<div class="intro-banner"><span>Bud</span></div>' +
+      '<div class="intro-banner"></div>' +
       '<h1>Your Personal <em>Health Assessment</em></h1>' +
       '<p class="lead">Let\'s understand your health better.</p>' +
       '<p>Answer a few questions about your lifestyle, nutrition and health history. This information will help us understand your needs and will be shared with your assigned healthcare professional alongside your blood test results.</p>' +
@@ -909,7 +894,7 @@
         step.parts.forEach(function (p) {
           var sub = el('div', { class: 'sub' });
           sub.appendChild(el('h3', null, esc(p.label)));
-          sub.appendChild(el('p', { class: 'q-help', style: 'margin-top:2px' }, esc(p.meta)));
+          if (p.meta) sub.appendChild(el('p', { class: 'q-help', style: 'margin-top:2px' }, esc(p.meta)));
           sub.appendChild(singleGroup(p.key, p.options, function () { rebuild(); }));
           body.appendChild(sub);
         });
@@ -1094,7 +1079,7 @@
     bar.parentNode.style.visibility = onIntro ? 'hidden' : 'visible';
     if (s && s.sec !== undefined) secLabel.textContent = 'Section ' + (s.sec + 1) + ' of ' + SECTIONS.length + ' · ' + SECTIONS[s.sec];
     else if (state.done) secLabel.textContent = 'Complete';
-    else secLabel.textContent = onIntro ? 'Health assessment' : '';
+    else secLabel.textContent = '';
     backBtn.style.visibility = onIntro ? 'hidden' : 'visible';
     refreshNav();
   }
