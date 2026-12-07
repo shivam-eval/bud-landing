@@ -932,7 +932,7 @@
         // prices, and once on it says so with a way back.
         '<button type="button" class="own' + (own ? ' on' : '') + '" data-act="own" aria-pressed="' + own + '">' +
           (own ? ico('check') + '<span>Using your own blood test</span><u>Undo</u>'
-               : '<span>I have a blood test from the last 3 months</span>') + '</button>';
+               : '<span>Already have a blood test from last 3 months?</span>') + '</button>';
     var span = planOf(key).months === 1 ? '1 month' : planOf(key).months + ' months';
     return head +
       (offerOn() ? '<div class="offer"><span>Launch price · ends ' + OFFER_ENDS_TEXT + '</span><b id="save">You save ' + money(saving(key), key) + '</b></div>' : '') +
@@ -1013,8 +1013,8 @@
   function plan() {
     var expert = '<div class="expert"><img src="' + EXPERT.photo + '" alt="' + esc(EXPERT.name) + '" width="64" height="64" loading="lazy" decoding="async">' +
       '<div><b>' + esc(EXPERT.name) + '</b><small>' + esc(EXPERT.creds) + '</small>' +
-      '<span>' + (R.abroad ? 'Goes through your answers with you, prescribes your supplements and sets your food plan.'
-                           : 'Reads your blood report, prescribes your supplements and sets your food plan.') + '</span>' +
+      '<span>' + (R.abroad ? 'Goes through your wellness assessment with you and prescribes your supplements.'
+                           : 'Reads your blood report and your wellness assessment, and prescribes your supplements.') + '</span>' +
       '<ul>' + EXPERT.points.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div></div>';
     return '<section class="band" id="plan"><div class="wrap plan">' +
       '<div>' +
