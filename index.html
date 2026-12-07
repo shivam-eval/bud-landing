@@ -37,6 +37,7 @@
   img/goal-strength.jpg     https://unsplash.com/photos/photo-1744551154623-4b5336e95c28
   img/goal-weight.jpg       https://unsplash.com/photos/photo-1477332552946-cfb384aeaf1c
   img/feat-supplements.jpg  https://unsplash.com/photos/beige-capsules-and-pine-needles-UTPZnnEVW4E
+  img/testimonials/*.jpg    Bud users' own photos, shown with their consent (2026-12-07)
 -->
 <script type="application/ld+json">
 {
@@ -1007,6 +1008,62 @@
     color: var(--ink);
   }
 
+  /* ---------- Testimonials ---------- */
+  /* A row of cards that scrolls sideways and runs to the edge of the screen */
+  .testimonials { --edge: max(24px, calc((100% - 1192px) / 2)); padding: clamp(64px, 7vw, 96px) 0 0; }
+  .testimonials .section-head { max-width: 1240px; margin: 0 auto 26px; padding: 0 24px; }
+  .testimonials .section-head h2 { margin-top: 12px; font-size: clamp(30px, 3.2vw, 42px); }
+  .tm-arrows { display: flex; gap: 8px; }
+  .tm-arrow {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background-color .2s ease, color .2s ease, border-color .2s ease, opacity .2s ease;
+  }
+  .tm-arrow:hover:not(:disabled) { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .tm-arrow:disabled { opacity: .35; cursor: default; }
+  .tm-arrow svg { width: 16px; height: 16px; }
+  .tm-track {
+    display: flex;
+    gap: 12px;
+    padding: 0 var(--edge);
+    scroll-padding: 0 var(--edge);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .tm-track::-webkit-scrollbar { display: none; }
+  /* every card already on screen: nothing to scroll to, so no arrows and no trailing space */
+  .testimonials.tm-fits .tm-track { padding-right: 0; }
+  .tm-card {
+    flex: 0 0 272px;
+    margin: 0;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+  .tm-card > img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  .tm-text { padding: 18px 20px 0; }
+  .tm-mark { display: block; height: 16px; font: 400 44px/0.8 var(--serif); color: var(--brand); }
+  .tm-card blockquote { margin: 10px 0 0; }
+  .tm-card blockquote p { margin: 0; font: 400 18px/1.3 var(--serif); letter-spacing: -0.003em; color: var(--ink); }
+  .tm-name { margin-top: auto; padding: 14px 20px 20px; font: 700 13.5px/1.2 var(--sans); letter-spacing: -0.01em; color: var(--ink); }
+  @media (max-width: 760px) {
+    .tm-arrows { display: none; }
+    .tm-card { flex-basis: 74vw; }
+    .tm-card blockquote p { font-size: 17px; }
+  }
+
   /* ---------- FAQ ---------- */
   .faq {
     max-width: 1240px;
@@ -1604,6 +1661,61 @@
       </div>
     </section>
 
+    <section class="testimonials" id="testimonials" aria-labelledby="testimonials-title">
+      <div class="section-head reveal">
+        <div>
+          <span class="eyebrow">Testimonials</span>
+          <h2 id="testimonials-title">From <em>the people.</em></h2>
+        </div>
+        <div class="tm-arrows">
+          <button type="button" class="tm-arrow" data-dir="-1" aria-label="Previous"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="tm-arrow" data-dir="1" aria-label="Next"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+      <div class="tm-track reveal" style="--d:1">
+        <figure class="tm-card">
+          <img src="/img/testimonials/deepakshi.jpg" alt="Deepakshi" width="640" height="360" loading="lazy">
+          <div class="tm-text">
+            <span class="tm-mark" aria-hidden="true">“</span>
+            <blockquote><p>My energy and focus got better in week 3. I wasn’t expecting that. By 2nd month, my sleep improved too. Its not just the supplements but the overall personalized plan.</p></blockquote>
+          </div>
+          <figcaption class="tm-name">Deepakshi</figcaption>
+        </figure>
+        <figure class="tm-card">
+          <img src="/img/testimonials/malav.jpg" alt="Malav" width="640" height="360" loading="lazy">
+          <div class="tm-text">
+            <span class="tm-mark" aria-hidden="true">“</span>
+            <blockquote><p>It basically helped me reduce my brainfog as now i dont need to switch b/w multiple apps whether it is nutrition tracking, blood report, supplements and physical activity tracking. I can manage everything on a whatsapp chat.</p></blockquote>
+          </div>
+          <figcaption class="tm-name">Malav</figcaption>
+        </figure>
+        <figure class="tm-card">
+          <img src="/img/testimonials/mansi.jpg" alt="Mansi" width="640" height="360" loading="lazy">
+          <div class="tm-text">
+            <span class="tm-mark" aria-hidden="true">“</span>
+            <blockquote><p>I used to get random health advice from instagram and chatgpt. Having a clinical nutritionist to discuss my blood report and lifestyle with and Bud helping me stay on track every day makes the whole process feel more structured.</p></blockquote>
+          </div>
+          <figcaption class="tm-name">Mansi</figcaption>
+        </figure>
+        <figure class="tm-card">
+          <img src="/img/testimonials/anju.jpg" alt="Anju" width="640" height="360" loading="lazy">
+          <div class="tm-text">
+            <span class="tm-mark" aria-hidden="true">“</span>
+            <blockquote><p>I’ve been using Bud for 25 days and I have to say… I’m LOVING what I’ve noticed so far!<br>I have more energy throughout my day AND I’ve been sleeping better at night</p></blockquote>
+          </div>
+          <figcaption class="tm-name">Anju</figcaption>
+        </figure>
+        <figure class="tm-card">
+          <img src="/img/testimonials/jc.jpg" alt="JC" width="640" height="360" loading="lazy">
+          <div class="tm-text">
+            <span class="tm-mark" aria-hidden="true">“</span>
+            <blockquote><p>Being able to track and manage everything on whatsapp is pretty cool and the way to go. Love it!</p></blockquote>
+          </div>
+          <figcaption class="tm-name">JC</figcaption>
+        </figure>
+      </div>
+    </section>
+
     <section class="journey" id="journey" aria-labelledby="journey-title">
       <div class="journey-inner">
         <div class="section-head light reveal">
@@ -1891,6 +2003,37 @@
       entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
     items.forEach(function (el) { io.observe(el); });
+  })();
+
+  (function () {
+    var sec = document.querySelector('.testimonials');
+    if (!sec) return;
+    var track = sec.querySelector('.tm-track');
+    var arrows = sec.querySelector('.tm-arrows');
+    var prev = arrows.querySelector('[data-dir="-1"]');
+    var next = arrows.querySelector('[data-dir="1"]');
+    var cards = track.querySelectorAll('.tm-card');
+    function step() { return cards.length ? cards[0].offsetWidth + 12 : 284; }
+    // Measured from the cards, not the row: the row's right-hand padding can
+    // scroll even when all five are on screen.
+    function fits() {
+      var w = parseFloat(getComputedStyle(track).paddingLeft) || 0;
+      cards.forEach(function (c, i) { w += c.offsetWidth + (i ? 12 : 0); });
+      return w <= track.clientWidth + 1;
+    }
+    function sync() {
+      var all = fits();
+      sec.classList.toggle('tm-fits', all);
+      arrows.hidden = all;
+      if (all) return;
+      prev.disabled = track.scrollLeft < 4;
+      next.disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 4;
+    }
+    prev.addEventListener('click', function () { track.scrollBy({ left: -step(), behavior: 'smooth' }); });
+    next.addEventListener('click', function () { track.scrollBy({ left: step(), behavior: 'smooth' }); });
+    track.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    sync();
   })();
 
   (function () {
