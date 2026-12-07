@@ -241,8 +241,6 @@
   .done-ico svg { width: 24px; height: 24px; stroke-width: 2.2; }
   .done h1 { margin: 26px 0 0; font: 400 clamp(40px, 6vw, 60px)/1.02 var(--serif); letter-spacing: -0.015em; }
   .done > p { margin: 14px 0 0; color: var(--ink-2); font-size: 17px; }
-  .receipt { display: flex; justify-content: space-between; gap: 16px; margin-top: 26px; padding: 16px 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); font-size: 15px; }
-  .receipt span { color: var(--muted); }
   .book { margin-top: 30px; padding: 28px; border: 1px solid var(--hair); border-radius: 22px; background: #fff; }
   .book h2 { margin: 0; font: 600 20px/1.3 var(--sans); }
   .book > p { margin: 6px 0 0; color: var(--ink-2); font-size: 15px; }
@@ -254,11 +252,38 @@
   .chipb small { display: block; color: var(--muted); font-weight: 500; font-size: 12px; }
   .chipb[aria-pressed="true"] { border-color: var(--green); background: var(--green); color: #fff; }
   .chipb[aria-pressed="true"] small { color: rgba(255, 255, 255, 0.75); }
-  .wins { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .wins .chipb { min-height: 50px; }
-  .next { margin: 26px 0 0; padding: 0; list-style: none; }
-  .next li { display: flex; gap: 12px; padding: 10px 0; color: var(--ink-2); font-size: 15px; }
-  .next li b { width: 22px; flex: 0 0 auto; color: var(--muted); font-weight: 600; }
+  .wins { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .wins .chipb { min-height: 50px; padding: 10px 6px; }
+  /* What we already have, as one line with a way to change it (owner,
+     2026-12-07: never ask again for what they have given). */
+  .known { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; margin-top: 18px; padding: 14px 0; border-top: 1px solid var(--hair-2); border-bottom: 1px solid var(--hair-2); color: var(--ink-2); font-size: 15px; line-height: 1.45; }
+  .known span { min-width: 0; overflow-wrap: anywhere; }
+  .linkb { flex: 0 0 auto; padding: 0; border: 0; background: none; color: var(--green); font: 600 14px/1.4 var(--sans); cursor: pointer; }
+  .linkb:hover { text-decoration: underline; }
+  .linkb:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 4px; }
+  .pick .known { margin-top: 0; padding-top: 2px; border-top: 0; }
+  /* The whole journey after paying, and where they stand on it. */
+  .flow { margin: 34px 0 0; padding: 0; list-style: none; }
+  .flow li { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 14px; padding-bottom: 22px; }
+  .flow li:last-child { padding-bottom: 0; }
+  .flow li::before { content: ""; position: absolute; left: 11px; top: 28px; bottom: 4px; width: 2px; border-radius: 2px; background: var(--hair); }
+  .flow li:last-child::before { display: none; }
+  .flow li.is-done::before { background: var(--green); }
+  .flow .node { width: 24px; height: 24px; margin-top: 1px; display: grid; place-items: center; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--hair); }
+  .flow .is-done .node { background: var(--green); box-shadow: none; color: #fff; }
+  .flow .is-done .node svg { width: 14px; height: 14px; stroke-width: 2.6; }
+  .flow .is-now .node { box-shadow: inset 0 0 0 2px var(--green); }
+  .flow .is-now .node::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--green); }
+  .flow b { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font: 600 16px/1.4 var(--sans); }
+  .flow .is-later b { color: var(--ink-2); font-weight: 500; }
+  .flow .tag { font: 700 10.5px/1.4 var(--sans); font-style: normal; letter-spacing: 0.12em; text-transform: uppercase; color: var(--green); }
+  .flow .tag.soft { color: var(--muted); }
+  .flow li > div > span { display: block; margin-top: 3px; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+  .flow .linkb { margin-left: 4px; font-size: 14.5px; }
+  .done .until { margin: 30px 0 0; color: var(--ink-2); font-size: 16px; }
+  .done .until + .btn { margin-top: 16px; }
+  .done .back { margin: 22px 0 0; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .wait { display: flex; align-items: center; gap: 12px; margin-top: 24px; color: var(--ink-2); }
   .spin { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--hair); border-top-color: var(--green); animation: spin .8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
@@ -301,6 +326,7 @@
     .sheet form { padding: 26px 20px 22px; }
     .row2 { grid-template-columns: minmax(0, 1fr); gap: 0; }
     .book { padding: 22px 18px; }
+    .wins { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .sticky small { display: none; }
     .preview { top: auto; bottom: 84px; right: 12px; }
   }
@@ -468,13 +494,25 @@
           var mine = load(STORE);
           // Somebody else's checkout in this tab must not follow them in.
           if (!(mine && mine.aid === data.aid)) try { sessionStorage.removeItem(RSTORE); } catch (e) {}
-          store(STORE, { answers: data.answers, aid: data.aid, done: true, at: 'done', started: true, t: linkToken });
+          // Their name and number ride with the answers, so the checkout opens
+          // with them filled in (2026-12-07: it opened empty and asked again).
+          var given = {};
+          Object.keys(data.answers).forEach(function (k) { given[k] = data.answers[k]; });
+          if (data.name) given.name = data.name;
+          if (data.phone) { given.phone_code = data.phone_code || '+91'; given.phone = data.phone; }
+          store(STORE, { answers: given, aid: data.aid, done: true, at: 'done', started: true, t: linkToken });
         }
         location.replace(location.pathname);
       });
     return;
   }
   var saved = load(STORE);
+  // Somebody who came from their WhatsApp chat goes back to it - from Exit,
+  // and from the last screen after paying.
+  var WA_BUD = 'https://wa.me/15672352765';
+  var WA_START = WA_BUD + '?text=Hi%20bud%2C%20lets%20get%20started%21';
+  var fromChat = !!(saved && saved.t);
+  if (fromChat) { var exitLink = document.querySelector('.top .exit'); if (exitLink) exitLink.href = WA_BUD; }
   var a = null, sample = '';
   if (!LIVE && params.get('sample')) { sample = SAMPLES[params.get('sample')] ? params.get('sample') : '1'; a = SAMPLES[sample]; }
   else if (saved && saved.done && saved.answers) a = saved.answers;
@@ -758,8 +796,11 @@
   function planOf(key) { return PLANS[key] || LEGACY[key] || PLANS.m3_test; }
   function total(key) { return offerOn() ? planOf(key).price : planOf(key).regular; }
   function saving(key) { return planOf(key).regular - planOf(key).price; }
-  // What a month costs, for the plan shown per month (outside India only).
-  function monthly(n, key) { return Math.round(n / planOf(key).months); }
+  // What a month costs. Every plan is shown per month (owner, 2026-12-07:
+  // "₹2,666 per month" rather than the whole ₹7,999), rounded down as Bud
+  // says it on WhatsApp (paywall.monthly_price). The total, paid once, is
+  // still the line under the options and the Pay button.
+  function monthly(n, key) { return Math.floor(n / planOf(key).months); }
   // The 3-month plan with our blood test until they choose otherwise - the
   // blood-test box starts unticked for everybody (owner, 2026-11-26).
   function months() { return r.months === 1 ? 1 : 3; }
@@ -833,11 +874,11 @@
       body + '</section>';
   }
 
-  // The struck-through price and the price, as the option shows them: the
-  // whole plan, or a month of it for the plan shown per month (abroad).
+  // The struck-through price and the price, as the option shows them: a
+  // month of the plan.
   function priceHtml(key) {
-    var p = planOf(key), per = p.monthly ? function (n) { return monthly(n, key); } : function (n) { return n; };
-    var unit = p.monthly ? '<small> /month</small>' : '';
+    var p = planOf(key), per = function (n) { return monthly(n, key); };
+    var unit = '<small> /month</small>';
     return offerOn()
       ? '<s>' + money(per(p.regular), key) + '</s><strong>' + money(per(p.price), key) + '</strong>' + unit
       : '<strong>' + money(per(p.regular), key) + '</strong>' + unit;
@@ -1098,6 +1139,19 @@
     'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'];
 
   var lastFocus = null;
+  // "+91 ••••• ••882": enough to recognise, as the assessment shows it.
+  function maskedPhone(typed) {
+    var t = String(typed || '').trim(), d = t.replace(/\D/g, ''), code = '';
+    if (!R.abroad && d.length === 12 && d.indexOf('91') === 0) { code = '+91 '; d = d.slice(2); }
+    else if (t.charAt(0) === '+') code = '+';
+    var hidden = d.slice(0, -3).replace(/\d/g, '•') + d.slice(-3);
+    if (hidden.length === 10) hidden = hidden.slice(0, 5) + ' ' + hidden.slice(5);
+    return code + hidden;
+  }
+  function phoneOk(typed) {
+    var digits = String(typed || '').replace(/\D/g, '').length;
+    return R.abroad ? (String(typed || '').trim().charAt(0) === '+' && digits >= 8) : digits >= 10;
+  }
   function field(name, label, control) {
     return '<div class="field" data-f="' + name + '"><label for="f-' + name + '">' + label + '</label>' + control + '</div>';
   }
@@ -1106,6 +1160,8 @@
     var key = chosen(), c = r.contact || {};
     var code = a.phone_code && a.phone_code !== 'other' ? a.phone_code + ' ' : '';
     var phone = c.phone || (code + (a.phone || '')).trim();
+    var name = String(c.name || a.name || '').trim();
+    var known = name.length >= 2 && phoneOk(phone);
     var city = field('city', 'City', '<input class="input" id="f-city" name="city" autocomplete="address-level2" maxlength="60" value="' + esc(c.city || '') + '">');
     // Outside India: any postal code, a state only if there is one, and the
     // country the supplements ship to ("Other" in the assessment names none).
@@ -1132,8 +1188,14 @@
           '<h2 id="sheet-h">Almost there</h2>' +
           '<p class="lede">' + (planOf(key).blood === 'test' ? 'Where should we collect your blood sample and send your supplements?' : 'Where should we send your supplements?') + '</p>' +
           '<div class="chosen"><span>' + esc(planOf(key).order) + '</span><strong>' + money(total(key), key) + '</strong></div>' +
-          field('name', 'Full name', '<input class="input" id="f-name" name="name" autocomplete="name" maxlength="80" value="' + esc(c.name || a.name || '') + '">') +
+          // Name and number from the assessment are a line, not two boxes
+          // to fill again; Change opens the boxes.
+          (known ? '<div class="known" id="who"><span>For ' + esc(name) + ' · ' + esc(maskedPhone(phone)) + '</span>' +
+            '<button type="button" class="linkb" data-act="edit-contact">Change</button></div>' : '') +
+          '<div id="contact-fields"' + (known ? ' hidden' : '') + '>' +
+          field('name', 'Full name', '<input class="input" id="f-name" name="name" autocomplete="name" maxlength="80" value="' + esc(name) + '">') +
           field('phone', 'WhatsApp number', '<input class="input" id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" value="' + esc(phone) + '">') +
+          '</div>' +
           field('address', 'Address', '<textarea class="input" id="f-address" name="address" autocomplete="street-address" maxlength="300" placeholder="' +
             (R.abroad ? 'House or apartment number, street' : 'Flat or house number, building, street, area') + '">' + esc(c.address || '') + '</textarea>') +
           where +
@@ -1145,7 +1207,7 @@
       '</div></div>';
     document.body.classList.add('locked');
     [main, stickyEl, document.querySelector('.top')].forEach(function (el) { if (el) el.inert = true; });
-    var first = sheetRoot.querySelector('#f-address');
+    var first = sheetRoot.querySelector(known ? '#f-address' : '#f-name');
     if (first && window.matchMedia('(min-width: 641px)').matches) first.focus({ preventScroll: true });
     sheetRoot.querySelector('#checkout').addEventListener('submit', submitCheckout);
   }
@@ -1157,7 +1219,15 @@
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
 
+  // The name and number boxes, opened from their one-line summary.
+  function openContact(f) {
+    var who = f.querySelector('#who'), box = f.querySelector('#contact-fields');
+    if (who) who.hidden = true;
+    if (box) box.hidden = false;
+  }
+
   function showErrors(f, errs, general) {
+    if (errs.name || errs.phone) openContact(f);
     f.querySelectorAll('.err').forEach(function (e) { e.remove(); });
     f.querySelectorAll('.input').forEach(function (e) { e.classList.remove('bad'); e.removeAttribute('aria-invalid'); });
     var keys = Object.keys(errs);
@@ -1176,10 +1246,9 @@
     ['name', 'phone', 'address', 'pincode', 'city', 'state'].concat(abroad ? ['country'] : []).forEach(function (k) {
       v[k] = (f.elements[k].value || '').trim();
     });
-    var digits = v.phone.replace(/\D/g, '').length;
     var errs = {};
     if (v.name.length < 2) errs.name = FIELD_ERRORS.bad_name[1];
-    if (abroad ? (v.phone.charAt(0) !== '+' || digits < 8) : digits < 10) errs.phone = fieldError('bad_phone')[1];
+    if (!phoneOk(v.phone)) errs.phone = fieldError('bad_phone')[1];
     if (v.address.length < 10) errs.address = fieldError('bad_address')[1];
     if (!(abroad ? /^[A-Za-z0-9][A-Za-z0-9 -]{1,9}$/ : /^[1-9][0-9]{5}$/).test(v.pincode)) errs.pincode = fieldError('bad_pincode')[1];
     if (v.city.length < 2) errs.city = FIELD_ERRORS.bad_city[1];
@@ -1274,19 +1343,73 @@
     var p = String(v || '').split('-');
     return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }) : v;
   }
-  var WINDOWS = { '7-9': '7–9 AM', '9-11': '9–11 AM' };
+  // Hourly from 6 AM to noon (owner, 2026-12-07). Bud's server takes exactly
+  // these - a test reads both (health_plan.WINDOWS).
+  var WINDOWS = {
+    '6-7': '6–7 AM', '7-8': '7–8 AM', '8-9': '8–9 AM',
+    '9-10': '9–10 AM', '10-11': '10–11 AM', '11-12': '11 AM–12 PM'
+  };
+  // Offered until 2026-12-07: a slot already asked for still reads as a time.
+  var OLD_WINDOWS = { '7-9': '7–9 AM', '9-11': '9–11 AM' };
+  function windowWords(w) { return WINDOWS[w] || OLD_WINDOWS[w] || w; }
+  function dayShort(v) {
+    var p = String(v || '').split('-');
+    if (p.length !== 3) return v;
+    var x = new Date(+p[0], +p[1] - 1, +p[2]);
+    return x.toLocaleDateString('en-IN', { weekday: 'short' }) + ' ' + x.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  }
+
+  // The whole journey after paying, and where they stand on it (owner,
+  // 2026-12-07): every step drawn, the one they are on marked.
+  function journey(key, p) {
+    var plan = planOf(key), three = plan.months === 3;
+    var steps = [
+      { state: 'done', title: 'Health assessment' },
+      { state: 'done', title: 'Plan paid', detail: esc(plan.title + ' · ' + money(p.amount || total(key), key)) + (p.preview ? ' (preview: no payment was taken)' : '') }
+    ];
+    var nutri = { title: 'Clinical nutritionist', detail: plan.blood
+      ? 'Reads your report, prescribes your supplements and sets your food plan.'
+      : 'Goes through your answers with you, prescribes your supplements and sets your food plan.' };
+    if (plan.blood === 'test') {
+      steps.push(p.slot
+        ? { state: 'now', title: 'Blood test booked', detail: esc(dayShort(p.slot.day) + ', ' + windowWords(p.slot.window)) +
+            '. We’ll confirm the exact time on WhatsApp. <button type="button" class="linkb" data-act="change-slot">Change</button>' }
+        : { state: 'now', title: 'Book your blood test', detail: 'Pick a day and a time above.' });
+      steps.push({ state: 'next', title: 'Blood sample collection', detail: 'At your home, fasting.' });
+      steps.push(nutri);
+    } else if (plan.blood === 'report') {
+      steps.push({ state: 'now', title: 'Send your blood report', detail: 'From the last 3 months, as a PDF or clear photos.' });
+      steps.push({ state: 'next', title: 'Report check', detail: 'We check it has the markers your nutritionist needs.' });
+      steps.push(nutri);
+    } else {
+      steps.push({ state: 'now', title: 'Consultation set-up', detail: 'We’ll message you on WhatsApp to set it up.' });
+      nutri.state = 'next';
+      steps.push(nutri);
+    }
+    steps.push({ title: 'Supplements delivered', detail: 'For the whole plan.' });
+    if (three) steps.push({ title: 'Day 45 check-in', detail: 'With your clinical nutritionist.' });
+    return steps;
+  }
+  function flowHtml(steps) {
+    return '<ol class="flow" aria-label="Your plan, step by step">' + steps.map(function (s) {
+      var st = s.state || 'later';
+      var tag = st === 'now' ? '<i class="tag">You are here</i>' : st === 'next' ? '<i class="tag soft">Next</i>' : '';
+      return '<li class="is-' + st + '"' + (st === 'now' ? ' aria-current="step"' : '') + '><span class="node" aria-hidden="true">' + (st === 'done' ? ico('check') : '') + '</span>' +
+        '<div><b>' + (st === 'done' ? '<span class="sr">Done: </span>' : '') + esc(s.title) + tag + '</b>' + (s.detail ? '<span>' + s.detail + '</span>' : '') + '</div></li>';
+    }).join('') + '</ol>';
+  }
 
   function renderPaid() {
     var p = r.purchase, key = PLANS[p.plan] || LEGACY[p.plan] ? p.plan : 'm3_test';
     var blood = planOf(key).blood, what = 'Bud ' + (planOf(key).monthly || LEGACY[key] ? '90-day plan' : planOf(key).title);
     var name = firstName((r.contact || {}).name || a.name);
-    var book;
-    if (blood === 'test' && p.slot) {
-      book = '<div class="book"><h2>Your slot request is in</h2><p>' + esc(dayWords(p.slot.day)) + ', ' + esc(WINDOWS[p.slot.window] || p.slot.window) +
-        '. We’ll confirm the exact time on WhatsApp.</p>' +
-        '<p style="margin-top:16px"><button type="button" class="link" data-act="change-slot" style="border:0;background:none;padding:0;cursor:pointer;font:inherit">Change it</button></p></div>';
-    } else if (blood === 'test') {
-      var draft = r.slotDraft || {};
+    var booked = blood === 'test' && p.slot;
+    var book = '';
+    if (blood === 'test' && !p.slot) {
+      var draft = r.slotDraft || {}, c = r.contact || {};
+      // The address they gave at checkout is a line, not a box to fill again.
+      var addr = draft.address || [c.address, c.city, c.pincode].filter(Boolean).join(', ');
+      var addrKnown = addr.trim().length >= 10;
       book = '<div class="book"><h2>Book your home blood test</h2><p>Pick a day and a morning window. It’s usually done fasting.</p>' +
         '<div class="pick"><span>Day</span><div class="days" role="group" aria-label="Day">' + dayList().map(function (d) {
           return '<button type="button" class="chipb" data-act="pick-day" data-v="' + d.v + '" aria-label="' + esc(dayWords(d.v)) + '" aria-pressed="' + (draft.day === d.v) + '">' + esc(d.wd) + '<small>' + esc(d.dm) + '</small></button>';
@@ -1294,31 +1417,34 @@
         '<div class="pick"><span>Window</span><div class="wins" role="group" aria-label="Window">' + Object.keys(WINDOWS).map(function (w) {
           return '<button type="button" class="chipb" data-act="pick-win" data-v="' + w + '" aria-pressed="' + (draft.window === w) + '">' + WINDOWS[w] + '</button>';
         }).join('') + '</div></div>' +
-        '<div class="field"><label for="f-saddress">Address</label><textarea class="input" id="f-saddress" maxlength="300">' +
-          esc(draft.address || [((r.contact || {}).address), (r.contact || {}).city, (r.contact || {}).pincode].filter(Boolean).join(', ')) + '</textarea></div>' +
+        (addrKnown ? '<div class="pick" id="addr-line"><span>Address</span><div class="known"><span>' + esc(addr) + '</span>' +
+          '<button type="button" class="linkb" data-act="edit-addr">Change</button></div></div>' : '') +
+        '<div class="field" id="addr-field"' + (addrKnown ? ' hidden' : '') + '><label for="f-saddress">Address</label><textarea class="input" id="f-saddress" maxlength="300">' +
+          esc(addr) + '</textarea></div>' +
         '<div id="slot-err"></div>' +
         '<button type="button" class="btn btn-block" data-act="slot" style="margin-top:18px">Request this slot</button></div>';
     } else if (key === 'abroad') {
       // No blood test outside India: the clinical nutritionist comes first.
       book = '<div class="book"><h2>Next: your clinical nutritionist</h2><p>We’ll message you on WhatsApp to set up your consultation.</p>' +
         '<a class="btn" style="margin-top:18px" href="' + waTeam('Hi, I’ve paid for my ' + what + '. When can I see the nutritionist?') + '">Message us on WhatsApp</a></div>';
-    } else {
+    } else if (blood !== 'test') {
       book = '<div class="book"><h2>Send us your blood report</h2><p>It must be from the last 3 months. Send the PDF or clear photos on WhatsApp and we’ll check it has the markers your nutritionist needs.</p>' +
         '<a class="btn" style="margin-top:18px" href="' + waTeam('Hi, here’s my blood report for my ' + what + '.') + '">Send my report on WhatsApp</a></div>';
     }
-    var steps = blood === 'test'
-      ? ['We confirm your blood test slot on WhatsApp.', 'Day 0: your clinical nutritionist reads your report, prescribes your supplements and sets your food plan, and we deliver them.', 'Bud starts with you on WhatsApp, every day.']
-      : key === 'abroad'
-        ? ['We set up your consultation with your clinical nutritionist on WhatsApp.', 'Day 0: they prescribe your supplements, and we deliver them.', 'Bud starts with you on WhatsApp, every day.']
-        : ['We check your report has what your nutritionist needs.', 'Day 0: your clinical nutritionist reads it, prescribes your supplements and sets your food plan, and we deliver them.', 'Bud starts with you on WhatsApp, every day.'];
+    var top = booked
+      ? '<h1>You’re all set' + (name ? ', ' + esc(name) : '') + '.</h1>'
+      : '<h1>You’re in' + (name ? ', ' + esc(name) : '') + '.</h1>' +
+        '<p>Payment received for your ' + esc(what.replace(/^Bud /, '')) + '.</p>';
+    // Bud carries on in the meantime (owner, 2026-12-07) - not yet while a
+    // slot is still to be picked: that is the one thing to do on this screen.
+    var meanwhile = blood === 'test' && !p.slot ? '' :
+      '<p class="until">Until then, keep using Bud on WhatsApp to log your daily nutrition and activity.</p>' +
+      '<a class="btn' + (book ? ' btn-quiet' : '') + '" href="' + (fromChat ? WA_BUD : WA_START) + '">' +
+        (fromChat ? 'Back to WhatsApp' : 'Chat with Bud on WhatsApp') + '</a>';
     main.innerHTML = '<section class="wrap done">' +
-      '<span class="done-ico">' + ico('check') + '</span>' +
-      '<h1>You’re in' + (name ? ', ' + esc(name) : '') + '.</h1>' +
-      '<p>Payment received for your ' + esc(what.replace(/^Bud /, '')) + '.' + (p.preview ? ' (Preview: no payment was taken.)' : '') + '</p>' +
-      '<div class="receipt"><span>' + esc(planOf(key).order) + '</span><b>' + money(p.amount || total(key), key) + '</b></div>' +
-      book +
-      '<ol class="next">' + steps.map(function (t, i) { return '<li><b>' + (i + 1) + '</b><span>' + esc(t) + '</span></li>'; }).join('') + '</ol>' +
-      '<p style="margin-top:22px"><a class="link" href="#" data-act="back-to-report">Back to your report</a></p>' +
+      '<span class="done-ico">' + ico('check') + '</span>' + top + book +
+      flowHtml(journey(key, p)) + meanwhile +
+      '<p class="back"><a class="link" href="#" data-act="back-to-report">Back to your report</a></p>' +
     '</section>' + footer() + previewPill();
     stickyEl.innerHTML = '';
     stickyEl.classList.remove('show');
@@ -1331,6 +1457,7 @@
     var errBox = document.getElementById('slot-err');
     var problem = !d.day ? 'Pick a day.' : !d.window ? 'Pick a window.' : addr.trim().length < 10 ? 'Add the address for the visit.' : '';
     errBox.innerHTML = problem ? '<p class="form-err" role="alert">' + esc(problem) + '</p>' : '';
+    if (problem === 'Add the address for the visit.') openAddress();
     if (problem) return;
     d.address = addr.trim();
     if (!API || p.preview) {
@@ -1346,6 +1473,13 @@
       var code = res.data && res.data.detail;
       errBox.innerHTML = '<p class="form-err" role="alert">' + esc({ bad_day: 'Pick a day in the next week.', bad_window: 'Pick a window.', bad_address: 'Add the address for the visit.' }[code] || 'Something went wrong. Try again in a minute.') + '</p>';
     });
+  }
+
+  // The visit's address box, opened from its one-line summary.
+  function openAddress() {
+    var line = document.getElementById('addr-line'), box = document.getElementById('addr-field');
+    if (line) line.hidden = true;
+    if (box) { box.hidden = false; var ta = box.querySelector('textarea'); if (ta) ta.focus({ preventScroll: true }); }
   }
 
   // ======================================================================
@@ -1377,6 +1511,11 @@
       t.parentNode.querySelectorAll('.chipb').forEach(function (b) { b.setAttribute('aria-pressed', b === t ? 'true' : 'false'); });
     }
     else if (act === 'slot') requestSlot(t);
+    else if (act === 'edit-addr') openAddress();
+    else if (act === 'edit-contact') {
+      var form = sheetRoot.querySelector('#checkout');
+      if (form) { openContact(form); form.elements.name.focus({ preventScroll: true }); }
+    }
     else if (act === 'change-slot') { delete r.purchase.slot; keep(); renderPaid(); }
     else if (act === 'recheck') { renderConfirming(); confirmPaid(4); }
     else if (act === 'retry') { delete r.pending; keep(); renderReport(); }

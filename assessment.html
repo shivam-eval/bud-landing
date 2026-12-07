@@ -109,7 +109,8 @@
     text-transform: uppercase;
     color: var(--brand);
   }
-  .q-count span { color: var(--muted); font-weight: 600; }
+  .q-count .q-n { font-weight: 700; }
+  .q-count .q-n span { color: var(--muted); font-weight: 600; }
   .q-count .q-sec { display: none; text-transform: none; letter-spacing: 0; font-size: 12.5px; }
   .q-title {
     margin: 14px 0 0;
@@ -210,8 +211,10 @@
     cursor: pointer;
   }
   .phone-row .select { flex: 0 0 132px; padding-left: 14px; }
-  /* A Bud user's own link from WhatsApp: their name and number are filled in
-     and not edited here, so the answers always reach the right Bud user. */
+  /* A Bud user's own link from WhatsApp: their number is filled in and not
+     edited here, so the answers always reach the right Bud user. Their name
+     is filled in too, and can be changed (owner, 2026-12-07: a WhatsApp
+     profile name is often not their real one). */
   .locked {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     min-height: 54px; padding: 14px 16px;
@@ -219,7 +222,6 @@
     background: var(--brand-50); color: var(--ink);
     font: 500 16px/1.4 var(--sans);
   }
-  .locked small { color: var(--muted); font: 600 12px/1 var(--sans); letter-spacing: .02em; }
   .lock-hint { margin: 10px 0 0; color: var(--muted); font: 500 14px/1.5 var(--sans); }
   .dob-row .input { text-align: center; }
   .dob-row .y { flex: 1.5; }
@@ -371,18 +373,6 @@
   .intro h1 em { font: italic 400 1.1em/1 var(--serif); color: var(--brand); letter-spacing: -0.01em; }
   .intro .lead { margin: 16px 0 0; font: 600 19px/1.4 var(--sans); }
   .intro p { margin: 12px 0 0; color: var(--muted); font: 500 16px/1.65 var(--sans); }
-  .intro .disclaim {
-    margin-top: 22px;
-    padding: 16px 18px;
-    border-radius: 16px;
-    background: #fff;
-    border: 1px solid var(--line);
-    display: flex;
-    gap: 12px;
-    font: 500 14px/1.55 var(--sans);
-    color: var(--muted);
-  }
-  .disclaim svg { width: 20px; height: 20px; flex: 0 0 auto; color: var(--brand); margin-top: 1px; }
   .intro-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 30px; }
 
   .notice {
@@ -391,7 +381,7 @@
     background: #fff;
     border: 1px solid var(--line);
   }
-  .notice-ico, .done-ico {
+  .notice-ico {
     width: 56px;
     height: 56px;
     display: grid;
@@ -401,35 +391,19 @@
     color: var(--brand);
   }
   .notice-ico svg { width: 28px; height: 28px; }
-  .notice h2, .done h2 {
+  .notice h2 {
     margin: 22px 0 0;
     font: 600 clamp(26px, 3.6vw, 34px)/1.15 var(--sans);
     letter-spacing: -0.03em;
   }
-  .notice p, .done p { margin: 14px 0 0; color: var(--muted); font: 500 16px/1.65 var(--sans); }
-  .notice .actions, .done .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .notice p { margin: 14px 0 0; color: var(--muted); font: 500 16px/1.65 var(--sans); }
+  .notice .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 
-  .done { text-align: center; padding-top: 20px; }
-  .done-ico {
-    width: 84px;
-    height: 84px;
-    margin: 0 auto;
-    border-radius: 50%;
-    background: var(--brand);
-    color: #fff;
-    animation: pop .7s cubic-bezier(.2, .9, .3, 1.4) both;
-  }
-  .done-ico svg { width: 38px; height: 38px; }
-  .done-ico path { stroke-dasharray: 30; stroke-dashoffset: 30; animation: draw .5s ease .45s forwards; }
-  .done p { max-width: 520px; margin-left: auto; margin-right: auto; }
-  .done .sign { margin-top: 26px; font: italic 400 22px/1.3 var(--serif); color: var(--brand); }
-  .done .actions { justify-content: center; }
   @keyframes pop { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes draw { to { stroke-dashoffset: 0; } }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
-    .done-ico path { stroke-dashoffset: 0; }
   }
   @media (max-width: 640px) {
     .a-section { display: none; }
@@ -445,7 +419,6 @@
     .intro h1 { margin-top: 4px; font-size: 32px; }
     .intro .lead { margin-top: 12px; font-size: 18px; }
     .intro p { font-size: 15px; line-height: 1.55; }
-    .intro .disclaim { margin-top: 18px; padding: 14px 16px; font-size: 13.5px; }
     .intro-actions { margin-top: 22px; }
   }
 </style>
@@ -480,9 +453,6 @@
 (function () {
   'use strict';
 
-  var WA = 'https://wa.me/+15672352765?text=Hi%20bud%2C%20lets%20get%20started%21';
-  // Back to the chat they came from, with nothing typed (a WhatsApp link).
-  var WA_BACK = 'https://wa.me/15672352765';
   var STORE = 'bud-assessment-v1';
   var REPORT = '/report';
   // On mybud.life the answers go to Bud's server. Anywhere else (a local
@@ -542,8 +512,7 @@
   // ---------- The steps, in order. `show` hides a step unless it applies. ----------
   var STEPS = [
     { id: 'contact', sec: 0, type: 'contact', req: true,
-      title: 'First, what\'s your name and phone number?',
-      help: 'We\'ll use your number to link this assessment to your Bud chat.' },
+      title: 'First, what\'s your name and phone number?' },
 
     { id: 'country', sec: 0, type: 'single', req: true, meta: 'Required · Single select',
       title: 'Which country do you currently live in?',
@@ -781,7 +750,7 @@
   function lockedField(label, value) {
     var f = el('div', { class: 'field' });
     f.appendChild(el('span', { class: 'flabel' }, esc(label)));
-    f.appendChild(el('div', { class: 'locked' }, '<span>' + esc(value) + '</span><small>Locked</small>'));
+    f.appendChild(el('div', { class: 'locked' }, '<span>' + esc(value) + '</span>'));
     return f;
   }
 
@@ -797,10 +766,13 @@
   function render(dir) {
     clearTimeout(autoTimer);
     stage.innerHTML = '';
-    var s = state.done ? 'done' : state.at;
+    // A finished assessment is its report (owner, 2026-12-07: no thank-you
+    // screen). Reopened from a WhatsApp link, the report page fetches the
+    // answers from Bud's server with the same token, in any browser.
+    if (state.done) { openReport(true); return; }
+    var s = state.at;
     var node;
     if (s === 'intro') node = renderIntro();
-    else if (s === 'done') node = renderDone();
     else {
       var step = stepById(s);
       if (!step || (step.show && !step.show(a))) { state.at = 'intro'; save(); return render(); }
@@ -824,7 +796,6 @@
       '<h1>Your Personal <em>Health Assessment</em></h1>' +
       '<p class="lead">Let\'s understand your health better.</p>' +
       '<p>Answer a few questions about your lifestyle, nutrition and health history. This information will help us understand your needs and will be shared with your assigned healthcare professional alongside your blood test results.</p>' +
-      '<div class="disclaim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg><span>This assessment is not a medical diagnosis. Any health or supplement recommendations will be subject to appropriate professional review.</span></div>' +
       '<div class="intro-actions"></div>';
     var actions = w.querySelector('.intro-actions');
     var start = el('button', { type: 'button', class: 'btn btn-primary' }, '<span>' + (resume ? 'Continue where you left off' : 'Start the assessment') + '</span><span class="btn-arrow"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>');
@@ -864,28 +835,18 @@
     return w;
   }
 
-  function renderDone() {
-    var w = el('section', { class: 'done' });
-    w.innerHTML =
-      '<div class="done-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>' +
-      '<h2>Thank you for sharing your health profile.</h2>' +
-      '<p>Your answers will be combined with your blood test results or uploaded reports and shared with your assigned healthcare professional for review.</p>' +
-      '<p>Your personalised recommendations, if appropriate, will be developed after clinical review.</p>' +
-      '<p class="sign">Bud — Your personal health companion.</p>' +
-      '<div class="actions">' +
-        '<a class="btn btn-primary btn-plain" href="' + (state.t ? REPORT + '?t=' + encodeURIComponent(state.t) : REPORT) + '">See your report</a>' +
-        (state.t
-          ? '<a class="btn btn-ghost" href="' + WA_BACK + '">Back to WhatsApp</a>'
-          : '<a class="btn btn-ghost" href="' + WA + '">Chat with Bud on WhatsApp</a>') +
-      '</div>';
-    return w;
+  function openReport(replace) {
+    stage.innerHTML = '<section class="intro step"><p class="lead">Opening your report…</p></section>';
+    nav.hidden = true;
+    var url = replace && state.t ? REPORT + '?t=' + encodeURIComponent(state.t) : REPORT;
+    if (replace) location.replace(url); else location.href = url;
   }
 
   function header(step) {
     var qs = questions();
     var n = qs.indexOf(step) + 1;
     var frag = document.createDocumentFragment();
-    frag.appendChild(el('div', { class: 'q-count' }, 'Question ' + n + ' <span>of ' + qs.length + '</span><span class="q-sec">· ' + esc(SECTIONS[step.sec]) + '</span>'));
+    frag.appendChild(el('div', { class: 'q-count' }, '<b class="q-n">Question ' + n + ' <span>of ' + qs.length + '</span></b><span class="q-sec">· ' + esc(SECTIONS[step.sec]) + '</span>'));
     frag.appendChild(el('h1', { class: 'q-title' }, esc(step.title)));
     if (step.help) frag.appendChild(el('p', { class: 'q-help' }, esc(step.help)));
     if (step.meta) frag.appendChild(el('p', { class: 'q-help' }, esc(step.meta)));
@@ -918,8 +879,7 @@
           body.appendChild(sub);
         });
       } else if (step.type === 'contact' && state.lock) {
-        if (state.lock.name && filled(a.name)) body.appendChild(lockedField('Your name', a.name));
-        else body.appendChild(textField('name', 'Full name', { autocomplete: 'name', maxlength: 80 }));
+        body.appendChild(textField('name', 'Your name', { autocomplete: 'name', maxlength: 80 }));
         body.appendChild(lockedField('WhatsApp number', maskedPhone()));
         body.appendChild(el('p', { class: 'lock-hint' }, 'Filled in from your WhatsApp.'));
       } else if (step.type === 'contact') {
@@ -1078,6 +1038,8 @@
     }
     bar.style.width = pct + '%';
     bar.parentNode.setAttribute('aria-valuenow', String(pct));
+    // On the intro the track is empty and reads as a stray line under the header.
+    bar.parentNode.style.visibility = onIntro ? 'hidden' : 'visible';
     if (s && s.sec !== undefined) secLabel.textContent = 'Section ' + (s.sec + 1) + ' of ' + SECTIONS.length + ' · ' + SECTIONS[s.sec];
     else if (state.done) secLabel.textContent = 'Complete';
     else secLabel.textContent = onIntro ? 'Health assessment' : '';
@@ -1128,12 +1090,10 @@
       }
       state.done = true;
       save();
-      // From WhatsApp their BMI and targets are on their way there: the last
-      // screen offers the report and the way back to the chat (2026-12-06).
-      if (state.t) { render(); return; }
       // The report is worked out in the browser from these same answers, so
-      // it is ready the moment the server has them.
-      location.href = REPORT;
+      // it is ready the moment the server has them - for somebody who came
+      // from WhatsApp too, whose BMI and targets go to their chat as well.
+      openReport(false);
     });
   }
 
@@ -1229,7 +1189,9 @@
     state.aid = p.aid;
     state.t = LINK;
     state.lock = { name: !!p.name };
-    if (p.name) a.name = p.name;
+    // A name they already changed in this tab stays; otherwise the one Bud
+    // has (the last one they saved, or their WhatsApp name).
+    if (p.name && !filled(a.name)) a.name = p.name;
     a.phone_code = p.phone_code || '+91';
     a.phone = p.phone || '';
     Object.keys(p.answers || {}).forEach(function (k) { if (a[k] === undefined) a[k] = p.answers[k]; });
