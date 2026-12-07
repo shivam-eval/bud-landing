@@ -2005,12 +2005,12 @@
       later(reach, function () { orb.classList.add('on'); });
       if (!compact) later(reach + pause, function () { fl.classList.add('is-run2'); });
       later(after, function () { fl.classList.add('is-out', 'is-after'); });
-      later(after + 2800, function () {
+      later(after + 4200, function () {
         fl.classList.add('is-fade');
         fl.classList.remove('is-after');
         orb.classList.remove('on');
       });
-      later(after + 3600, cycle);
+      later(after + 5000, cycle);
     }
     function decide() {
       if (still.matches) { stop(); snap('is-static'); }
