@@ -223,6 +223,8 @@
     font: 500 16px/1.4 var(--sans);
   }
   .lock-hint { margin: 10px 0 0; color: var(--muted); font: 500 14px/1.5 var(--sans); }
+  .f-err { margin: 8px 0 0; color: #b4472f; font: 600 13.5px/1.4 var(--sans); }
+  .input.bad { border-color: #b4472f; }
   .dob-row .input { text-align: center; }
   .dob-row .y { flex: 1.5; }
   .follow {
@@ -647,6 +649,34 @@
       return Array.isArray(v) ? v.length > 0 : filled(v);
     });
   }
+  // A typed number, by the country code they picked: India a mobile (ten
+  // digits starting 6 to 9), the US ten digits, a UAE or UK mobile, or under
+  // "Other" the whole number with its "+" code. A trunk 0 in front, and the
+  // code typed again inside the number, are both fine.
+  var PHONE_HINT = {
+    '+91': ['98765 43210', 'Enter a valid 10-digit mobile number.'],
+    '+1': ['415 555 0100', 'Enter a valid 10-digit number.'],
+    '+971': ['50 123 4567', 'Enter a valid UAE mobile number.'],
+    '+44': ['7700 900123', 'Enter a valid UK mobile number.'],
+    other: ['+65 9123 4567', 'Add the whole number with its country code, like +65.']
+  };
+  function phoneValid() {
+    var code = a.phone_code || '+91', t = String(a.phone || '').trim();
+    if (!/^\+?[0-9\s().-]+$/.test(t)) return false;
+    var d = t.replace(/\D/g, '');
+    if (code === 'other') {
+      if (t.charAt(0) !== '+' || d.length < 8 || d.length > 15) return false;
+      return d.indexOf('91') !== 0 || /^91[6-9][0-9]{9}$/.test(d);
+    }
+    var cc = code.replace(/\D/g, '');
+    d = d.replace(/^0+/, '');
+    if (d.length > 10 && d.indexOf(cc) === 0) d = d.slice(cc.length);
+    if (code === '+91') return /^[6-9][0-9]{9}$/.test(d);
+    if (code === '+1') return /^[2-9][0-9]{9}$/.test(d);
+    if (code === '+971') return /^5[0-9]{8}$/.test(d);
+    if (code === '+44') return /^7[0-9]{9}$/.test(d);
+    return d.length >= 6 && d.length <= 13;
+  }
   function otherOk(s) {
     if (!s.other) return true;
     return !has(a, s.id, 'other') || filled(a[s.other]);
@@ -654,7 +684,9 @@
   function valid(s) {
     switch (s.type) {
       case 'contact':
-        return filled(a.name) && a.name.trim().length >= 2 && String(a.phone || '').replace(/\D/g, '').length >= 7;
+        // A number from their WhatsApp link is right by definition; a typed
+        // one has to look like a real one (owner, 2026-12-07).
+        return filled(a.name) && a.name.trim().length >= 2 && (state.lock ? !!String(a.phone || '').replace(/\D/g, '') : phoneValid());
       case 'dob':
         var d = a.dob || {}, y = +d.y, m = +d.m, day = +d.d;
         if (!y || !m || !day || m > 12 || day > 31 || y < 1900) return false;
@@ -891,11 +923,28 @@
         [['+91', '+91 India'], ['+1', '+1 US'], ['+971', '+971 UAE'], ['+44', '+44 UK'], ['other', 'Other']].forEach(function (c) {
           var op = el('option', { value: c[0] }, c[1]); if ((a.phone_code || '+91') === c[0]) op.selected = true; sel.appendChild(op);
         });
-        sel.addEventListener('change', function () { a.phone_code = sel.value; save(); });
-        var inp = el('input', { id: 'f-phone', class: 'input', type: 'tel', inputmode: 'tel', autocomplete: 'tel-national', placeholder: '98765 43210', maxlength: 20 });
+        var inp = el('input', { id: 'f-phone', class: 'input', type: 'tel', inputmode: 'tel', autocomplete: 'tel-national', maxlength: 20 });
+        var perr = el('p', { class: 'f-err', id: 'phone-err', role: 'alert' });
+        perr.hidden = true;
+        var hint = function () { return PHONE_HINT[a.phone_code || '+91'] || PHONE_HINT.other; };
+        // Said when they leave the box with a number that cannot be right,
+        // and cleared the moment it is.
+        var showPhoneErr = function (force) {
+          var bad = filled(a.phone) && !phoneValid();
+          if (!force && perr.hidden) return;
+          perr.textContent = bad ? hint()[1] : '';
+          perr.hidden = !bad;
+          inp.classList.toggle('bad', bad);
+        };
+        inp.placeholder = hint()[0];
         inp.value = a.phone || '';
-        inp.addEventListener('input', function () { a.phone = inp.value; save(); refreshNav(); });
-        row.appendChild(sel); row.appendChild(inp); f.appendChild(row);
+        inp.addEventListener('input', function () {
+          if (/[^0-9+\s().-]/.test(inp.value)) inp.value = inp.value.replace(/[^0-9+\s().-]/g, '');
+          a.phone = inp.value; save(); refreshNav(); showPhoneErr(false);
+        });
+        inp.addEventListener('blur', function () { showPhoneErr(true); });
+        sel.addEventListener('change', function () { a.phone_code = sel.value; save(); inp.placeholder = hint()[0]; refreshNav(); showPhoneErr(false); });
+        row.appendChild(sel); row.appendChild(inp); f.appendChild(row); f.appendChild(perr);
         body.appendChild(f);
       } else if (step.type === 'dob') {
         var d = a.dob || (a.dob = {});

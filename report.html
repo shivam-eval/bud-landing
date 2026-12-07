@@ -947,7 +947,6 @@
 
   function sendCallme(f) {
     var input = f.elements.cbphone, typed = (input.value || '').trim();
-    var digits = typed.replace(/\D/g, '').length;
     var err = f.querySelector('#cb-err');
     function fail(msg) {
       input.classList.add('bad');
@@ -958,8 +957,8 @@
     input.classList.remove('bad');
     input.removeAttribute('aria-invalid');
     err.innerHTML = '';
-    var badPhone = R.abroad ? 'Add your number with its country code, like +1.' : 'Add a 10-digit number we can call.';
-    if (R.abroad ? (typed.charAt(0) !== '+' || digits < 8) : digits < 10) return fail(badPhone);
+    var badPhone = R.abroad ? 'Add your number with its country code, like +1.' : 'Enter a valid 10-digit mobile number.';
+    if (!phoneOk(typed)) return fail(badPhone);
     r.callback = { open: true, phone: typed };
     function done() {
       r.callback = { done: typed };
@@ -1105,9 +1104,9 @@
 
   var FIELD_ERRORS = {
     bad_name: ['name', 'Add your name.'],
-    bad_phone: ['phone', 'Add the WhatsApp number we can reach you on.'],
+    bad_phone: ['phone', 'Enter a valid 10-digit mobile number.'],
     bad_address: ['address', 'Add your flat or house number, building and street.'],
-    bad_pincode: ['pincode', 'A 6-digit pincode.'],
+    bad_pincode: ['pincode', 'Enter a valid 6-digit pincode.'],
     bad_city: ['city', 'Add your city.'],
     bad_state: ['state', 'Choose your state.'],
     bad_country: ['country', 'Add your country.']
@@ -1148,9 +1147,38 @@
     if (hidden.length === 10) hidden = hidden.slice(0, 5) + ' ' + hidden.slice(5);
     return code + hidden;
   }
+  // A number they type (owner, 2026-12-07): in India a mobile - ten digits
+  // starting 6 to 9, with 91 or a 0 in front if they like - and any number
+  // with another "+" code 8 to 15 digits. Outside India it must carry its "+"
+  // code. Bud's server checks exactly this (health_plan.phone_from).
   function phoneOk(typed) {
-    var digits = String(typed || '').replace(/\D/g, '').length;
-    return R.abroad ? (String(typed || '').trim().charAt(0) === '+' && digits >= 8) : digits >= 10;
+    var t = String(typed || '').trim();
+    if (!/^\+?[0-9\s().-]+$/.test(t)) return false;
+    var d;
+    if (t.charAt(0) === '+') d = t.replace(/\D/g, '');
+    else if (R.abroad) return false;
+    else {
+      var bare = t.replace(/\D/g, '').replace(/^0+/, '');
+      d = bare.length === 10 ? '91' + bare : bare.length === 12 && bare.indexOf('91') === 0 ? bare : '';
+    }
+    if (d.indexOf('91') === 0) return /^91[6-9][0-9]{9}$/.test(d);
+    return d.length >= 8 && d.length <= 15;
+  }
+  var PIN = /^[1-9][0-9]{5}$/, POSTCODE = /^[A-Za-z0-9][A-Za-z0-9 -]{1,9}$/;
+  function pinOk(v) { return (R.abroad ? POSTCODE : PIN).test(String(v || '').trim()); }
+  // Phone and pincode are checked the moment they leave the box, not only on
+  // Pay; an error clears as soon as what they type is right.
+  function checkField(f, k) {
+    var input = f.elements[k];
+    if (!input) return;
+    var v = (input.value || '').trim();
+    var bad = !v ? '' : k === 'phone' ? (phoneOk(v) ? '' : fieldError('bad_phone')[1])
+      : (pinOk(v) ? '' : fieldError('bad_pincode')[1]);
+    var box = f.querySelector('[data-f="' + k + '"]'), old = box && box.querySelector('.err');
+    if (old) old.remove();
+    input.classList.toggle('bad', !!bad);
+    if (bad) { input.setAttribute('aria-invalid', 'true'); box.insertAdjacentHTML('beforeend', '<p class="err">' + esc(bad) + '</p>'); }
+    else input.removeAttribute('aria-invalid');
   }
   function field(name, label, control) {
     return '<div class="field" data-f="' + name + '"><label for="f-' + name + '">' + label + '</label>' + control + '</div>';
@@ -1250,7 +1278,7 @@
     if (v.name.length < 2) errs.name = FIELD_ERRORS.bad_name[1];
     if (!phoneOk(v.phone)) errs.phone = fieldError('bad_phone')[1];
     if (v.address.length < 10) errs.address = fieldError('bad_address')[1];
-    if (!(abroad ? /^[A-Za-z0-9][A-Za-z0-9 -]{1,9}$/ : /^[1-9][0-9]{5}$/).test(v.pincode)) errs.pincode = fieldError('bad_pincode')[1];
+    if (!pinOk(v.pincode)) errs.pincode = fieldError('bad_pincode')[1];
     if (v.city.length < 2) errs.city = FIELD_ERRORS.bad_city[1];
     if (abroad) { if (v.country.length < 2) errs.country = FIELD_ERRORS.bad_country[1]; }
     else if (!v.state) errs.state = FIELD_ERRORS.bad_state[1];
@@ -1373,7 +1401,7 @@
     if (plan.blood === 'test') {
       steps.push(p.slot
         ? { state: 'now', title: 'Blood test booked', detail: esc(dayShort(p.slot.day) + ', ' + windowWords(p.slot.window)) +
-            '. We’ll confirm the exact time on WhatsApp. <button type="button" class="linkb" data-act="change-slot">Change</button>' }
+            ' <button type="button" class="linkb" data-act="change-slot">Change</button>' }
         : { state: 'now', title: 'Book your blood test', detail: 'Pick a day and a time above.' });
       steps.push({ state: 'next', title: 'Blood sample collection', detail: 'At your home, fasting.' });
       steps.push(nutri);
@@ -1551,7 +1579,16 @@
     sendCallme(ev.target);
   });
   document.addEventListener('input', function (ev) {
-    if (ev.target.id === 'f-cb' && r.callback) { r.callback.phone = ev.target.value; keep(); }
+    var t = ev.target;
+    // Only what a number can hold, as they type.
+    if (t.type === 'tel' && /[^0-9+\s().-]/.test(t.value)) t.value = t.value.replace(/[^0-9+\s().-]/g, '');
+    if (t.id === 'f-pincode' && !R.abroad && /\D/.test(t.value)) t.value = t.value.replace(/\D/g, '');
+    if (t.id === 'f-cb' && r.callback) { r.callback.phone = t.value; keep(); }
+    if ((t.name === 'phone' || t.name === 'pincode') && t.classList.contains('bad') && t.form && t.form.id === 'checkout') checkField(t.form, t.name);
+  });
+  document.addEventListener('focusout', function (ev) {
+    var t = ev.target;
+    if ((t.name === 'phone' || t.name === 'pincode') && t.form && t.form.id === 'checkout') checkField(t.form, t.name);
   });
 
   document.addEventListener('keydown', function (ev) {
