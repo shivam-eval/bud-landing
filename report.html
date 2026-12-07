@@ -471,7 +471,14 @@
       diet: 'vegan', meals_per_day: 'three_snacks', meal_source: ['home', 'restaurants'], food_allergies: ['nuts'],
       activity: '60to149', sleep_hours: '7to9', tobacco: 'never', alcohol: 'lt1',
       conditions: ['none'], gi_surgery: 'no',
-      medicines: 'no', supplements: ['none'], allergies: 'no', deficiencies: ['not_sure'] }
+      medicines: 'no', supplements: ['none'], allergies: 'no', deficiencies: ['not_sure'] },
+    '5': { name: 'Priya Nair', phone_code: '+91', phone: '98111 22334', country: 'india', dob: { d: '5', m: '5', y: '1995' }, sex: 'female',
+      height: { unit: 'cm', cm: '160' }, weight: { unit: 'kg', v: '62' }, goals: ['weight', 'energy'],
+      symptoms: ['none'],
+      diet: 'veg_no_eggs', meals_per_day: 'three_main', meal_source: ['home'], food_allergies: ['none'],
+      activity: '60to149', sleep_hours: '7to9', tobacco: 'never', alcohol: 'never',
+      conditions: ['none'], gi_surgery: 'no',
+      medicines: 'no', supplements: ['none'], allergies: 'no', deficiencies: ['vitd', 'b12'] }
   };
 
   function load(key) { try { return JSON.parse(sessionStorage.getItem(key)); } catch (e) { return null; } }
@@ -610,6 +617,14 @@
     if (!cm || !kg || cm < 100 || cm > 250 || kg < 25 || kg > 300) return null;
     return kg / Math.pow(cm / 100, 2);
   }
+  function bodyOf() {
+    var h = a.height || {}, w = a.weight || {};
+    if (h.unknown || w.unknown) return null;
+    var cm = h.unit === 'ft' ? (+h.ft || 0) * 30.48 + (+h.in || 0) * 2.54 : +h.cm;
+    var kg = w.unit === 'lb' ? (+w.v || 0) * 0.453592 : +w.v;
+    if (!cm || !kg || cm < 100 || cm > 250 || kg < 25 || kg > 300) return null;
+    return { cm: cm, kg: kg };
+  }
   function statusOf(score) { return score >= 75 ? 'good' : score >= 50 ? 'fair' : 'warn'; }
   var STATUS_WORD = { good: 'Good', fair: 'Fair', warn: 'Needs attention' };
 
@@ -674,118 +689,176 @@
     var scoreWord = { good: 'Strong foundation', fair: 'Room to improve', warn: 'Needs attention' }[scoreStatus];
 
     // ---------- signals ----------
-    // One reason per card: the most personal one the answers support. A
-    // caution (a kidney condition, a blood thinner) is
-    // the one second line a card may carry, because it changes what the
+    // Each card is one sentence that names the answers behind it and why each
+    // matters: up to three parts, the most personal first - a past result,
+    // then a medicine, surgery or specific symptom, then diet, then vaguer
+    // symptoms, then where they live. The first part names the nutrient; the
+    // later ones say "it". A caution (a kidney condition, a blood thinner)
+    // is the one second line a card may carry, because it changes what the
     // nutritionist may prescribe.
     var sigs = [];
-    function sig(name, icon, pts, lines, care) {
-      lines = lines.filter(Boolean);
-      if (lines.length) sigs.push({ name: name, icon: icon, pts: pts, line: lines[0], care: care || '' });
+    function P(rank, first, later) { return { rank: rank, first: first, later: later || first }; }
+    function sig(name, icon, pts, parts, care) {
+      parts = parts.filter(Boolean).sort(function (x, y) { return x.rank - y.rank; });
+      if (!parts.length) return;
+      var out = [], len = 0;
+      parts.forEach(function (p) {
+        if (out.length >= 3) return;
+        var t = out.length ? p.later : p.first;
+        if (out.length && len + t.length > 210) return;
+        out.push(t); len += t.length + 2;
+      });
+      var line = cap(out.length < 2 ? out[0] : out.slice(0, -1).join(', ') + ', and ' + out[out.length - 1]) + '.';
+      sigs.push({ name: name, icon: icon, pts: pts, line: line, care: care || '' });
     }
 
     (function () {
-      var pts = 0, lines = [], frag = [];
-      if (known('vitd') || has('conditions', 'vitd')) { pts += 5; lines.push('You’ve been told your Vitamin D was low before.'); }
-      if (sym('tired')) { pts += 1; frag.push('frequent tiredness'); }
-      if (sym('muscle')) { pts += 2; frag.push('muscle weakness or cramps'); }
-      if (has('conditions', 'bone')) { pts += 3; frag.push('low bone density'); }
-      if (age !== null && age >= 50) pts += 1;
-      if (obese) pts += 1;
-      if (frag.length) lines.push(cap(list(frag)) + (frag.length > 1 ? ' are' : ' is') + ' often linked to low Vitamin D.');
-      if (has('supplements', 'vitd')) lines.push('You take Vitamin D already — your test shows if the dose is right.');
-      if (a.country === 'india') { pts += 3; lines.push('It’s one of the most common gaps blood tests find in India.'); }
-      sig('Vitamin D', 'sun', pts, lines);
+      var pts = 0, ps = [];
+      var told = known('vitd') || has('conditions', 'vitd'), takes = has('supplements', 'vitd');
+      if (told) pts += 5;
+      if (told && takes) ps.push(P(1, 'you were told your Vitamin D was low and only a test shows if your supplement has fixed it'));
+      else if (told) ps.push(P(1, 'you were told your Vitamin D was low before', 'you were told it was low before'));
+      else if (takes) ps.push(P(2, 'only a test shows if the Vitamin D you take is the right dose', 'only a test shows if the dose you take is right'));
+      if (sym('muscle')) { pts += 2; ps.push(P(3, 'your muscle cramps can come from low Vitamin D', 'your muscle cramps can come from it running low')); }
+      if (has('conditions', 'bone')) { pts += 3; ps.push(P(3, 'low bone density makes Vitamin D essential for absorbing calcium', 'low bone density makes it essential for absorbing calcium')); }
+      if (isVeg) {
+        pts += 1;
+        ps.push(a.diet === 'ovo_veg' ? P(4, 'eggs give you some Vitamin D but your diet misses most other sources', 'eggs give you some but your diet misses most other sources')
+          : a.diet === 'vegan' ? P(4, 'your vegan diet gives almost no Vitamin D since most sources are animal', 'your vegan diet gives almost none since most food sources are animal')
+          : P(4, 'your vegetarian diet gives very little Vitamin D since most sources are animal', 'your vegetarian diet gives very little since most food sources are animal'));
+      }
+      if (obese) { pts += 1; ps.push(P(4, 'a higher BMI tends to lower Vitamin D as it is stored in body fat', 'a higher BMI tends to lower blood levels as it is stored in body fat')); }
+      if (age !== null && age >= 50) { pts += 1; ps.push(P(4, 'after 50 your skin makes less Vitamin D from sunlight', 'after 50 your skin makes less of it from sunlight')); }
+      if (sym('tired')) { pts += 1; ps.push(P(5.5, 'your tiredness can be linked to low Vitamin D', 'your tiredness can be one sign of low levels')); }
+      if (a.country === 'india') { pts += 3; ps.push(P(5, 'most studies in India find about 8 in 10 people low in Vitamin D', 'most studies in India find about 8 in 10 people low')); }
+      sig('Vitamin D', 'sun', pts, ps);
     })();
 
     (function () {
-      var pts = 0, lines = [];
-      if (known('b12') || has('conditions', 'b12')) { pts += 5; lines.push('You’ve been told your B12 was low before.'); }
-      if (sym('tingling')) { pts += 3; lines.push('Numbness or tingling in your hands or feet can be a sign of low B12.'); }
-      if (a.diet === 'vegan') { pts += 4; lines.push('A vegan diet has almost no natural B12.'); }
-      else if (a.diet === 'veg_no_eggs') { pts += 3; lines.push('A vegetarian diet without eggs gives very little B12.'); }
-      else if (a.diet === 'ovo_veg') { pts += 2; lines.push('Eggs give some B12, but a vegetarian diet still carries little.'); }
-      else if (a.diet === 'veg_dairy_eggs') { pts += 2; lines.push('Vegetarian meals carry little B12 beyond milk and eggs.'); }
-      if (onMetformin || onPpi) { pts += 2; lines.push((onMetformin && onPpi ? 'Metformin and acid-reducing medicines' : onMetformin ? 'Metformin' : 'Acid-reducing medicines') + ' can lower B12 over time.'); }
-      if (a.gi_surgery === 'yes') { pts += 3; lines.push('Stomach or bowel surgery can cut how much B12 you absorb.'); }
-      if (sym('tired') || sym('focus')) { pts += 1; lines.push(cap(list([sym('tired') && 'tiredness', sym('focus') && 'poor focus'].filter(Boolean))) + ' are often linked to low B12.'); }
-      if (age !== null && age >= 50) pts += 1;
+      var pts = 0, ps = [];
+      var told = known('b12') || has('conditions', 'b12'), takes = has('supplements', 'b12');
+      if (told) pts += 5;
+      if (told && takes) ps.push(P(1, 'you were told your B12 was low and only a test shows if your supplement has fixed it'));
+      else if (told) ps.push(P(1, 'you were told your B12 was low before', 'you were told it was low before'));
+      else if (takes) ps.push(P(2, 'only a test shows if the B12 you take is being absorbed', 'only a test shows if the supplement you take is being absorbed'));
+      if (sym('tingling')) { pts += 3; ps.push(P(3, 'numbness or tingling in your hands or feet can be an early sign of low B12', 'numbness or tingling in your hands or feet can be an early sign of it running low')); }
+      if (onMetformin || onPpi) {
+        pts += 2;
+        ps.push(onMetformin && onPpi ? P(3, 'your metformin and acid-reducing medicine both lower B12 over time', 'your metformin and acid-reducing medicine both lower it over time')
+          : onMetformin ? P(3, 'metformin lowers B12 over time', 'metformin lowers it over time')
+          : P(3, 'your acid-reducing medicine cuts how much B12 you absorb', 'your acid-reducing medicine cuts how much you absorb'));
+      }
+      if (a.gi_surgery === 'yes') { pts += 3; ps.push(P(3, 'stomach or bowel surgery can cut how much B12 you absorb', 'stomach or bowel surgery can cut how much you absorb')); }
+      if (a.diet === 'vegan') { pts += 4; ps.push(P(4, 'your vegan diet gives almost no B12 since it comes almost only from animal foods', 'your vegan diet gives almost none since it comes almost only from animal foods')); }
+      else if (a.diet === 'veg_no_eggs') { pts += 3; ps.push(P(4, 'your vegetarian diet gives only a little B12 since it comes almost only from animal foods', 'your vegetarian diet gives only a little since it comes almost only from animal foods')); }
+      else if (a.diet === 'ovo_veg' || a.diet === 'veg_dairy_eggs') { pts += 2; ps.push(P(4, 'eggs and milk give you some B12 but vegetarian meals still carry little', 'eggs and milk give you some but vegetarian meals still carry little')); }
+      if (age !== null && age >= 50) { pts += 1; ps.push(P(4, 'after 50 the stomach absorbs less B12 from food', 'after 50 the stomach absorbs less of it from food')); }
+      var tf = [sym('tired') && 'tiredness', sym('focus') && 'poor focus'].filter(Boolean);
+      if (tf.length) { pts += 1; ps.push(P(4.5, 'your ' + list(tf) + ' can be linked to low B12', 'your ' + list(tf) + ' can be linked to it')); }
       if (a.alcohol === '4plus') pts += 1;
-      sig('Vitamin B12', 'bolt', pts, lines);
+      sig('Vitamin B12', 'bolt', pts, ps);
     })();
 
     // Iron: men rarely run low without a cause, and iron is not something to
     // take without one - so for them only a known gap or gut surgery counts.
     (function () {
-      var pts = 0, lines = [];
-      if (known('iron') || has('conditions', 'anaemia')) { pts += 5; lines.push('You’ve been told you had low iron or anaemia before.'); }
-      if (a.gi_surgery === 'yes') { pts += 2; lines.push('Stomach or bowel surgery can cut how much iron you absorb.'); }
+      var pts = 0, ps = [];
+      if (known('iron') || has('conditions', 'anaemia')) { pts += 5; ps.push(P(1, 'you were told you had low iron or anaemia before')); }
+      if (a.gi_surgery === 'yes') { pts += 2; ps.push(P(3, 'stomach or bowel surgery can cut how much iron you absorb', 'stomach or bowel surgery can cut how much you absorb')); }
       if (femaleish) {
-        if (menstrualAge) pts += 1;
+        if (isVeg) { pts += 1; ps.push(P(4, 'iron from vegetarian food is harder to absorb than iron from meat')); }
         var f = [sym('tired') && 'tiredness', sym('hair') && 'hair fall'].filter(Boolean);
-        if (f.length) { pts += f.length; lines.push(cap(list(f)) + (f.length > 1 ? ' are' : ' is') + ' often linked to low iron stores.'); }
-        if (isVeg) { pts += 1; lines.push('Iron from plant foods is harder for the body to absorb.'); }
+        if (f.length) {
+          pts += f.length;
+          var are = f.length > 1 ? ' are common signs of ' : ' is a common sign of ';
+          ps.push(P(4.5, 'your ' + list(f) + are + 'low iron', 'your ' + list(f) + are + 'it running low'));
+        }
+        if (menstrualAge) { pts += 1; ps.push(P(5, 'women under 50 need more iron than men')); }
       }
-      sig('Iron', 'drop', pts, lines);
+      sig('Iron', 'drop', pts, ps);
     })();
 
     (function () {
-      var pts = 0, lines = [], frag = [];
-      if (sym('muscle')) { pts += 3; frag.push('muscle cramps'); }
-      if (poorSleep) { pts += 2; frag.push('poor sleep'); }
-      if (frag.length) lines.push(cap(list(frag)) + (frag.length > 1 ? ' are' : ' is') + ' often linked to low magnesium.');
-      if (has('goals', 'sleep')) pts += 1;
-      if (a.alcohol === '4plus') { pts += 2; lines.push('Drinking most days lowers magnesium.'); }
+      var pts = 0, ps = [];
+      var frag = [sym('muscle') && 'muscle cramps', poorSleep && 'poor sleep'].filter(Boolean);
+      if (sym('muscle')) pts += 3;
+      if (poorSleep) pts += 2;
+      if (frag.length) ps.push(P(3, 'your ' + list(frag) + (frag.length > 1 ? ' can both' : ' can') + ' be linked to low magnesium',
+        'your ' + list(frag) + (frag.length > 1 ? ' can both' : ' can') + ' be linked to it'));
+      if (a.alcohol === '4plus') { pts += 2; ps.push(P(3, 'drinking most days makes the body lose more magnesium', 'drinking most days makes the body lose more of it')); }
       else if (a.alcohol === '1to3') pts += 1;
-      if (has('conditions', 'diabetes')) { pts += 1; lines.push('Diabetes is linked to lower magnesium.'); }
-      if (onPpi) { pts += 1; lines.push('Acid-reducing medicines can lower magnesium.'); }
-      sig('Magnesium', 'moon', pts, lines, kidney ? 'With a kidney condition, your nutritionist decides this one carefully.' : '');
+      if (has('conditions', 'diabetes')) { pts += 1; ps.push(P(3, 'with diabetes the kidneys lose more magnesium', 'with diabetes the kidneys lose more of it')); }
+      if (onPpi) { pts += 1; ps.push(P(3, 'your acid-reducing medicine can lower magnesium with long use', 'your acid-reducing medicine can lower it with long use')); }
+      if (has('goals', 'sleep')) { pts += 1; ps.push(P(5, 'magnesium helps muscles and nerves relax, which your sleep goal needs', 'it helps muscles and nerves relax, which your sleep goal needs')); }
+      sig('Magnesium', 'moon', pts, ps, kidney ? 'With a kidney condition, your nutritionist decides this one carefully.' : '');
     })();
 
     (function () {
-      var pts = 0, lines = [];
-      if (isVeg) { pts += 3; lines.push('Your diet has no fish, the main source of the Omega-3s EPA and DHA.'); }
-      if (has('conditions', 'cholesterol')) pts += 2;
-      if (has('conditions', 'heart')) pts += 2;
-      if (has('conditions', 'cholesterol') || has('conditions', 'heart')) lines.push('Your nutritionist will weigh Omega-3s alongside your cholesterol and heart health.');
-      sig('Omega-3', 'fish', pts, lines, onThinner ? 'You take a blood thinner, so your nutritionist checks this carefully.' : '');
+      var pts = 0, ps = [];
+      if (isVeg) {
+        pts += 3;
+        ps.push(P(4, 'with no fish in your diet you get almost no EPA or DHA, the main Omega-3s'));
+        ps.push(P(4.1, 'your body makes only a little from flax or walnuts'));
+      }
+      if (has('conditions', 'cholesterol')) { pts += 2; ps.push(P(4.5, 'Omega-3s help lower triglycerides, which matters with your cholesterol', 'they help lower triglycerides, which matters with your cholesterol')); }
+      if (has('conditions', 'heart')) { pts += 2; ps.push(P(4.5, 'your heart history makes Omega-3s worth getting right', 'your heart history makes them worth getting right')); }
+      sig('Omega-3', 'fish', pts, ps, onThinner ? 'You take a blood thinner, so your nutritionist checks this carefully.' : '');
     })();
 
+    // Protein: the card names their own daily target, worked out the way Bud
+    // does on WhatsApp (body.py): g/kg by goal, on their weight or the weight
+    // at a BMI of 24.9 if they are above it.
     (function () {
-      var pts = 0, lines = [];
-      if (isVeg) { pts += 2; lines.push('Vegetarian meals often fall short of the protein you need.'); }
-      if (has('goals', 'strength')) { pts += 2; lines.push('Building strength takes more protein than most people eat.'); }
-      else if (has('goals', 'weight')) { pts += 1; lines.push('Enough protein protects your muscle while you lose weight.'); }
-      if (sym('muscle')) { pts += 2; lines.push('Muscle weakness can mean too little protein.'); }
-      if (sym('hair')) { pts += 1; lines.push('Hair fall is often linked to too little protein.'); }
+      var pts = 0, ps = [];
+      var strength = has('goals', 'strength'), lose = has('goals', 'weight'), trains = a.activity === 'gt300';
+      if (strength) pts += 2; else if (lose) pts += 1;
+      if (isVeg) pts += 2;
+      if (sym('muscle')) pts += 2;
+      if (sym('hair')) pts += 1;
       if (anyOf('activity', ['150to300', 'gt300'])) pts += 1;
-      sig('Protein', 'egg', pts, lines, kidney ? 'With a kidney condition, your protein target is set carefully.' : '');
+      var body = bodyOf(), perKg = (strength || trains) ? 1.6 : lose ? 1.2 : 1.0, g = 0, kg = 0;
+      if (body) { kg = Math.round(body.kg); g = Math.round(perKg * Math.min(body.kg, 24.9 * Math.pow(body.cm / 100, 2))); }
+      var why = strength ? 'building strength' : trains ? 'training over 5 hours a week' : lose ? 'losing weight while keeping muscle' : '';
+      if (g) ps.push(P(1, why ? why + ' means about ' + g + ' g of protein a day at ' + kg + ' kg' : 'at ' + kg + ' kg you need about ' + g + ' g of protein a day'));
+      else if (why) ps.push(P(1, why + ' takes more protein than most people eat'));
+      var plant = a.diet === 'vegan' ? 'plant-based' : 'vegetarian';
+      if (isVeg) ps.push(g || why ? P(2, plant + ' meals usually take planning to reach it') : P(2, plant + ' meals often fall short of the protein you need'));
+      var symp = [sym('muscle') && 'muscle weakness', sym('hair') && 'hair fall'].filter(Boolean);
+      if (symp.length) ps.push(P(3, 'your ' + list(symp) + ' can mean too little protein', 'your ' + list(symp) + ' can be a sign you’re falling short'));
+      if (anyOf('activity', ['150to300']) ) ps.push(P(4, 'regular exercise adds to what you need'));
+      sig('Protein', 'egg', pts, ps, kidney ? 'With a kidney condition, your protein target is set carefully.' : '');
     })();
 
     (function () {
-      var pts = 0, lines = [], frag = [];
-      if (sym('bloating')) { pts += 3; frag.push('bloating or acidity'); }
-      if (sym('bowel')) { pts += 3; frag.push('constipation or loose stools'); }
-      if (frag.length) lines.push(cap(list(frag)) + (frag.length > 1 ? ' are' : ' is') + ' worth working through with your nutritionist.');
-      if (has('conditions', 'digestive')) { pts += 2; lines.push('Your digestive condition shapes what’s safe to add.'); }
-      if (a.gi_surgery === 'yes') pts += 1;
-      sig('Gut health', 'leaf', pts, lines);
+      var pts = 0, ps = [];
+      if (has('conditions', 'digestive')) { pts += 2; ps.push(P(2, 'your digestive condition shapes which foods and supplements suit you')); }
+      var b = sym('bloating'), w = sym('bowel');
+      if (b) pts += 3;
+      if (w) pts += 3;
+      if (b || w) ps.push(P(3, (b && w ? 'your bloating and irregular bowels often come' : b ? 'your bloating or acidity often comes' : 'your irregular bowels often come') +
+        ' down to fibre, meal timing or particular foods'));
+      if (a.gi_surgery === 'yes') { pts += 1; ps.push(P(5, 'past stomach or bowel surgery changes what your gut handles well')); }
+      sig('Gut health', 'leaf', pts, ps);
     })();
 
     (function () {
-      var pts = 0, lines = [];
-      if (known('calcium')) { pts += 5; lines.push('You’ve been told your calcium was low before.'); }
-      if (has('conditions', 'bone')) { pts += 3; lines.push('Low bone density makes calcium a priority.'); }
-      if (a.diet === 'vegan') { pts += 3; lines.push('A vegan diet has no dairy, the main source of calcium for most people.'); }
-      else if (has('food_allergies', 'dairy')) { pts += 3; lines.push('Avoiding dairy cuts out the main source of calcium for most people.'); }
-      if (femaleish && age !== null && age >= 45) pts += 1;
-      sig('Calcium', 'milk', pts, lines);
+      var pts = 0, ps = [];
+      if (known('calcium')) { pts += 5; ps.push(P(1, 'you were told your calcium was low before', 'you were told it was low before')); }
+      if (has('conditions', 'bone')) { pts += 3; ps.push(P(2, 'low bone density makes calcium a priority', 'low bone density makes it a priority')); }
+      if (a.diet === 'vegan') { pts += 3; ps.push(P(4, 'your vegan diet leaves out dairy, most people’s main source of calcium', 'your vegan diet leaves out dairy, most people’s main source of it')); }
+      else if (has('food_allergies', 'dairy')) { pts += 3; ps.push(P(3, 'avoiding dairy cuts out most people’s main source of calcium', 'avoiding dairy cuts out most people’s main source of it')); }
+      if (femaleish && age !== null && age >= 45) { pts += 1; ps.push(P(4, 'bones lose calcium faster from the mid-40s', 'bones lose it faster from the mid-40s')); }
+      sig('Calcium', 'milk', pts, ps);
     })();
 
     (function () {
-      var pts = 0, lines = [];
-      if (known('folate')) { pts += 5; lines.push('You’ve been told your folate was low before.'); }
-      sig('Folate', 'leaf', pts, lines);
+      var pts = 0, ps = [];
+      if (known('folate')) {
+        pts += 5;
+        ps.push(P(1, 'you were told your folate was low before', 'you were told it was low before'));
+        ps.push(P(2, 'it helps make red blood cells and comes mostly from leafy greens and pulses'));
+      }
+      sig('Folate', 'leaf', pts, ps);
     })();
 
     var shown = sigs.filter(function (s) { return s.pts >= 3; })
@@ -834,7 +907,7 @@
 
   function previewPill() {
     if (LIVE || !sample) return '';
-    return '<div class="preview" role="note">Preview · <a href="?sample=1">1</a> <a href="?sample=2">2</a> <a href="?sample=3">3</a> <a href="?sample=4">4</a></div>';
+    return '<div class="preview" role="note">Preview · <a href="?sample=1">1</a> <a href="?sample=2">2</a> <a href="?sample=3">3</a> <a href="?sample=4">4</a> <a href="?sample=5">5</a></div>';
   }
 
   function hero() {
@@ -882,8 +955,8 @@
       }).join('') + '</div>';
     }
     return '<section class="wrap sec" id="signals"><div class="label">Your signals</div><h2>What stands out</h2>' +
-      '<p class="lede">Each one is linked to answers you gave. ' +
-        (R.abroad ? 'Your nutritionist reviews it with you and sets any dose.' : 'Your blood test confirms it, and your nutritionist sets any dose.') + '</p>' +
+      '<p class="lede">Each one comes from answers you gave. ' +
+        (R.abroad ? 'Your nutritionist reviews it with you and sets any dose.' : 'A blood test shows your real levels, and a clinical nutritionist sets any dose.') + '</p>' +
       body + '</section>';
   }
 
