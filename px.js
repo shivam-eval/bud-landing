@@ -28,9 +28,10 @@
 (function () {
   'use strict';
 
-  // The dataset id from Meta Events Manager (Bud Health ad account). Not a
-  // secret: every page that loads a pixel shows it. Empty means off.
-  var PIXEL_ID = '';
+  // The dataset id from Meta Events Manager (Bud Health ad account, dataset
+  // "mybud.life", created 2026-12-07). Not a secret: every page that loads a
+  // pixel shows it. Empty means off.
+  var PIXEL_ID = '3707420056097986';
   var NAMES = { ViewContent: 1, Lead: 1, CompleteRegistration: 1, Purchase: 1 };
 
   window.budTrack = function () {};
