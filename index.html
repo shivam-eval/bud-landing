@@ -25,7 +25,7 @@
 <meta name="theme-color" content="#f6f5f1">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/favicon.svg">
-<link rel="preload" as="image" href="/img/hero-misty-hills.jpg">
+<link rel="preload" as="image" href="/img/hero-misty-hills.webp" type="image/webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
@@ -38,7 +38,33 @@
   img/goal-weight.jpg       https://unsplash.com/photos/photo-1477332552946-cfb384aeaf1c
   img/feat-supplements.jpg  https://unsplash.com/photos/beige-capsules-and-pine-needles-UTPZnnEVW4E
   img/testimonials/*.jpg    Bud users' own photos, shown with their consent (2026-12-07)
+  Each photo also has a .webp copy (cwebp -q 80), and the goals a 600px one,
+  which is what most browsers load; the .jpg is the fallback. Replace both.
 -->
+<script>
+  // A refresh opens the page at the top. Left alone, the browser brings you
+  // back to where you were, and on a phone that came seconds later as a slow
+  // glide down the page (2026-12-07). The browser decides that before this
+  // script runs, so the page keeps its own place: Back and Forward return to
+  // where you were, a refresh does not.
+  (function () {
+    try {
+      history.scrollRestoration = 'manual';
+      var KEY = 'bud-home-scroll';
+      var nav = performance.getEntriesByType('navigation')[0];
+      var type = nav ? nav.type : ['navigate', 'reload', 'back_forward'][performance.navigation.type];
+      if (type === 'back_forward') {
+        var y = +sessionStorage.getItem(KEY) || 0;
+        if (y) addEventListener('DOMContentLoaded', function () { window.scrollTo(0, y); });
+      } else if (type === 'reload' && location.hash) {
+        history.replaceState(history.state, '', location.pathname + location.search);
+      }
+      addEventListener('pagehide', function () {
+        try { sessionStorage.setItem(KEY, String(Math.round(window.scrollY))); } catch (e) {}
+      });
+    } catch (e) {}
+  })();
+</script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -171,7 +197,6 @@
   }
 
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
   body {
     margin: 0;
     background: var(--paper);
@@ -182,6 +207,7 @@
   }
   a { color: inherit; }
   img { display: block; max-width: 100%; }
+  picture { display: contents; }
   [hidden] { display: none !important; }
 
   /* ---------- Buttons ---------- */
@@ -237,6 +263,7 @@
     border-radius: 32px;
     overflow: hidden;
     background: #e9ece8 url("/img/hero-misty-hills.jpg") center 62% / cover no-repeat;
+    background-image: image-set(url("/img/hero-misty-hills.webp") type("image/webp"), url("/img/hero-misty-hills.jpg") type("image/jpeg"));
     isolation: isolate;
   }
   .hero-frame::before {
@@ -1052,7 +1079,7 @@
     border-radius: 20px;
     overflow: hidden;
   }
-  .tm-card > img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  .tm-card img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
   .tm-text { padding: 18px 20px 0; }
   .tm-mark { display: block; height: 16px; font: 400 44px/0.8 var(--serif); color: var(--brand); }
   .tm-card blockquote { margin: 10px 0 0; }
@@ -1160,6 +1187,7 @@
     text-align: center;
     color: #fff;
     background: #1b3a30 url("/img/hero-misty-hills.jpg") center 70% / cover no-repeat;
+    background-image: image-set(url("/img/hero-misty-hills.webp") type("image/webp"), url("/img/hero-misty-hills.jpg") type("image/jpeg"));
     isolation: isolate;
     overflow: hidden;
   }
@@ -1298,7 +1326,6 @@
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
-    html { scroll-behavior: auto; }
   }
 
   /* ---------- Responsive ---------- */
@@ -1644,7 +1671,7 @@
       </div>
       <div class="goal-grid">
         <a class="goal reveal" style="--d:0" href="/assessment?goal=energy" aria-label="Energy and focus: start the assessment with this goal">
-          <img src="/img/goal-energy.jpg" alt="A woman with a cup of tea at her laptop on a bright morning" width="900" height="1125" loading="lazy">
+          <picture><source type="image/webp" srcset="/img/goal-energy-600.webp 600w, /img/goal-energy.webp 900w" sizes="(max-width: 600px) 80vw, (max-width: 1100px) 50vw, 300px"><img src="/img/goal-energy.jpg" alt="A woman with a cup of tea at her laptop on a bright morning" width="900" height="1125" decoding="async"></picture>
           <span class="goal-go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <div class="goal-text">
             <h3>Energy and focus</h3>
@@ -1652,7 +1679,7 @@
           </div>
         </a>
         <a class="goal reveal" style="--d:1" href="/assessment?goal=sleep" aria-label="Better sleep: start the assessment with this goal">
-          <img src="/img/goal-sleep.jpg" alt="A woman sleeping peacefully on white pillows" width="900" height="1125" loading="lazy">
+          <picture><source type="image/webp" srcset="/img/goal-sleep-600.webp 600w, /img/goal-sleep.webp 900w" sizes="(max-width: 600px) 80vw, (max-width: 1100px) 50vw, 300px"><img src="/img/goal-sleep.jpg" alt="A woman sleeping peacefully on white pillows" width="900" height="1125" decoding="async"></picture>
           <span class="goal-go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <div class="goal-text">
             <h3>Better sleep</h3>
@@ -1660,7 +1687,7 @@
           </div>
         </a>
         <a class="goal reveal" style="--d:2" href="/assessment?goal=strength" aria-label="Strength and recovery: start the assessment with this goal">
-          <img src="/img/goal-strength.jpg" alt="A man training with dumbbells in a gym" width="900" height="1125" loading="lazy">
+          <picture><source type="image/webp" srcset="/img/goal-strength-600.webp 600w, /img/goal-strength.webp 900w" sizes="(max-width: 600px) 80vw, (max-width: 1100px) 50vw, 300px"><img src="/img/goal-strength.jpg" alt="A man training with dumbbells in a gym" width="900" height="1125" decoding="async"></picture>
           <span class="goal-go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <div class="goal-text">
             <h3>Strength and recovery</h3>
@@ -1668,7 +1695,7 @@
           </div>
         </a>
         <a class="goal reveal" style="--d:3" href="/assessment?goal=weight" aria-label="Weight and metabolic health: start the assessment with this goal">
-          <img src="/img/goal-weight.jpg" alt="A woman out for a walk on a sunlit tree-lined path" width="900" height="1125" loading="lazy">
+          <picture><source type="image/webp" srcset="/img/goal-weight-600.webp 600w, /img/goal-weight.webp 900w" sizes="(max-width: 600px) 80vw, (max-width: 1100px) 50vw, 300px"><img src="/img/goal-weight.jpg" alt="A woman out for a walk on a sunlit tree-lined path" width="900" height="1125" decoding="async"></picture>
           <span class="goal-go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <div class="goal-text">
             <h3>Weight and metabolic health</h3>
@@ -1691,7 +1718,7 @@
       </div>
       <div class="tm-track reveal" style="--d:1">
         <figure class="tm-card">
-          <img src="/img/testimonials/deepakshi.jpg" alt="Deepakshi" width="640" height="360" loading="lazy">
+          <picture><source type="image/webp" srcset="/img/testimonials/deepakshi.webp"><img src="/img/testimonials/deepakshi.jpg" alt="Deepakshi" width="640" height="360" loading="lazy"></picture>
           <div class="tm-text">
             <span class="tm-mark" aria-hidden="true">“</span>
             <blockquote><p>My energy and focus got better in week 3. I wasn’t expecting that. By 2nd month, my sleep improved too. Its not just the supplements but the overall personalized plan.</p></blockquote>
@@ -1699,7 +1726,7 @@
           <figcaption class="tm-name">Deepakshi</figcaption>
         </figure>
         <figure class="tm-card">
-          <img src="/img/testimonials/malav.jpg" alt="Malav" width="640" height="360" loading="lazy">
+          <picture><source type="image/webp" srcset="/img/testimonials/malav.webp"><img src="/img/testimonials/malav.jpg" alt="Malav" width="640" height="360" loading="lazy"></picture>
           <div class="tm-text">
             <span class="tm-mark" aria-hidden="true">“</span>
             <blockquote><p>It basically helped me reduce my brainfog as now i dont need to switch b/w multiple apps whether it is nutrition tracking, blood report, supplements and physical activity tracking. I can manage everything on a whatsapp chat.</p></blockquote>
@@ -1707,7 +1734,7 @@
           <figcaption class="tm-name">Malav</figcaption>
         </figure>
         <figure class="tm-card">
-          <img src="/img/testimonials/mansi.jpg" alt="Mansi" width="640" height="360" loading="lazy">
+          <picture><source type="image/webp" srcset="/img/testimonials/mansi.webp"><img src="/img/testimonials/mansi.jpg" alt="Mansi" width="640" height="360" loading="lazy"></picture>
           <div class="tm-text">
             <span class="tm-mark" aria-hidden="true">“</span>
             <blockquote><p>I used to get random health advice from instagram and chatgpt. Having a clinical nutritionist to discuss my blood report and lifestyle with and Bud helping me stay on track every day makes the whole process feel more structured.</p></blockquote>
@@ -1715,7 +1742,7 @@
           <figcaption class="tm-name">Mansi</figcaption>
         </figure>
         <figure class="tm-card">
-          <img src="/img/testimonials/anju.jpg" alt="Anju" width="640" height="360" loading="lazy">
+          <picture><source type="image/webp" srcset="/img/testimonials/anju.webp"><img src="/img/testimonials/anju.jpg" alt="Anju" width="640" height="360" loading="lazy"></picture>
           <div class="tm-text">
             <span class="tm-mark" aria-hidden="true">“</span>
             <blockquote><p>I’ve been using Bud for 25 days and I have to say… I’m LOVING what I’ve noticed so far!<br>I have more energy throughout my day AND I’ve been sleeping better at night</p></blockquote>
@@ -1723,7 +1750,7 @@
           <figcaption class="tm-name">Anju</figcaption>
         </figure>
         <figure class="tm-card">
-          <img src="/img/testimonials/jc.jpg" alt="JC" width="640" height="360" loading="lazy">
+          <picture><source type="image/webp" srcset="/img/testimonials/jc.webp"><img src="/img/testimonials/jc.jpg" alt="JC" width="640" height="360" loading="lazy"></picture>
           <div class="tm-text">
             <span class="tm-mark" aria-hidden="true">“</span>
             <blockquote><p>Being able to track and manage everything on whatsapp is pretty cool and the way to go. Love it!</p></blockquote>
@@ -1838,7 +1865,7 @@
       </div>
       <div class="bento">
         <article class="f-card f-photo f-track reveal" style="--d:0">
-          <img src="/img/feat-track.jpg" alt="A chickpea and quinoa bowl with avocado, roasted vegetables and greens" width="1300" height="860" loading="lazy">
+          <picture><source type="image/webp" srcset="/img/feat-track.webp"><img src="/img/feat-track.jpg" alt="A chickpea and quinoa bowl with avocado, roasted vegetables and greens" width="1300" height="860" loading="lazy"></picture>
           <div class="f-chip"><span class="f-dot"></span>Chickpea quinoa bowl · <b>around 520 cal</b> · 22 g protein</div>
           <div class="f-text">
             <h3>Track</h3>
@@ -1856,7 +1883,7 @@
           </ol>
         </article>
         <article class="f-card f-split reveal" style="--d:0">
-          <img src="/img/feat-supplements.jpg" alt="Supplement capsules beside a white bottle" width="900" height="620" loading="lazy">
+          <picture><source type="image/webp" srcset="/img/feat-supplements.webp"><img src="/img/feat-supplements.jpg" alt="Supplement capsules beside a white bottle" width="900" height="620" loading="lazy"></picture>
           <div class="f-body">
             <h3>Connect</h3>
             <p>A clinical nutritionist studies your blood test and lifestyle, then recommends your supplements. We deliver them to your doorstep.</p>
@@ -1869,7 +1896,7 @@
           <div class="f-tags"><span>Restaurants</span><span>Fitness studios</span><span>Sports turfs</span><span>Trainers</span></div>
         </article>
         <article class="f-card f-split reveal" style="--d:2">
-          <img src="/img/feat-sync.jpg" alt="A smartwatch on a runner's wrist" width="900" height="620" loading="lazy">
+          <picture><source type="image/webp" srcset="/img/feat-sync.webp"><img src="/img/feat-sync.jpg" alt="A smartwatch on a runner's wrist" width="900" height="620" loading="lazy"></picture>
           <div class="f-body">
             <h3>Sync</h3>
             <p>Pulls in activity from fitness tracking apps such as Strava.</p>
@@ -2016,11 +2043,38 @@
     var items = document.querySelectorAll('.reveal');
     function showAll() { items.forEach(function (el) { el.classList.add('in'); }); }
     if (!('IntersectionObserver' in window) || document.visibilityState === 'hidden') { showAll(); return; }
+    // The goal cards appear together when their row comes into view. On a
+    // phone that row scrolls sideways, and watching each card left the ones
+    // off to the right invisible until swiped to, then fading in for a second.
+    var watched = new Map();
+    items.forEach(function (el) {
+      var key = el.closest('.goal-grid') || el;
+      if (!watched.has(key)) watched.set(key, []);
+      watched.get(key).push(el);
+    });
     var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        watched.get(e.target).forEach(function (el) { el.classList.add('in'); });
+        io.unobserve(e.target);
+      });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
-    items.forEach(function (el) { io.observe(el); });
+    watched.forEach(function (els, key) { io.observe(key); });
   })();
+
+  // Taps on links to a part of this page scroll there smoothly. Done here
+  // rather than with scroll-behavior on the page, which also animated the
+  // browser's own jumps (a refresh glided down the page). The address keeps
+  // no #section, so a refresh never lands on one.
+  document.addEventListener('click', function (ev) {
+    if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    var a = ev.target.closest && ev.target.closest('a[href^="#"]');
+    var target = a && document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));
+    if (!target) return;
+    ev.preventDefault();
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+  });
 
   (function () {
     var sec = document.querySelector('.testimonials');
