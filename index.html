@@ -1063,15 +1063,17 @@
     .tm-card { flex-basis: 74vw; }
     .tm-card blockquote p { font-size: 17px; }
   }
-  /* Wide screens: the five cards fill the same column as the goal cards,
-     edge to edge, so nothing scrolls and there are no arrows. */
+  /* Wide screens: the five cards sit in one row, so nothing scrolls and
+     there are no arrows. The row (and its heading) runs wider than the
+     goal cards' 1240px column, because five quotes in it were cramped. */
   @media (min-width: 1200px) {
+    .testimonials .section-head { max-width: 1440px; }
     .testimonials .tm-track,
     .testimonials.tm-fits .tm-track {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 16px;
-      max-width: 1240px;
+      max-width: 1440px;
       margin: 0 auto;
       padding: 0 24px;
       overflow: visible;
