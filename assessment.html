@@ -424,6 +424,7 @@
     .intro-actions { margin-top: 22px; }
   }
 </style>
+<script src="/px.js" defer></script>
 </head>
 <body>
   <header class="a-top">
@@ -833,6 +834,8 @@
     var start = el('button', { type: 'button', class: 'btn btn-primary' }, '<span>' + (resume ? 'Continue where you left off' : 'Start the assessment') + '</span><span class="btn-arrow"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>');
     start.addEventListener('click', function () {
       state.started = true;
+      // Meta's ViewContent, once per tab: the ads' fallback event (px.js).
+      if (!state.vc) { state.vc = true; track('ViewContent'); }
       state.at = state.resumeAt && stepById(state.resumeAt) ? state.resumeAt : visible()[0].id;
       save(); render();
     });
@@ -1139,11 +1142,40 @@
       }
       state.done = true;
       save();
+      // Meta's CompleteRegistration, once per assessment, under the id Bud's
+      // server uses for the same event. A moment's pause before leaving the
+      // page, so the pixel's request is not cut off by the navigation.
+      var told = false;
+      if (state.doneFor !== state.aid) { state.doneFor = state.aid; save(); told = track('CompleteRegistration', {}, 'done-' + state.aid); }
       // The report is worked out in the browser from these same answers, so
       // it is ready the moment the server has them - for somebody who came
       // from WhatsApp too, whose BMI and targets go to their chat as well.
-      openReport(false);
+      if (told) setTimeout(function () { openReport(false); }, 300);
+      else openReport(false);
     });
+  }
+
+  // ---------- The Meta Pixel (px.js, 2026-12-07) ----------
+  // Only for somebody who came to the site, never an existing Bud user from
+  // their WhatsApp link, and never with an answer, a name or a number in it.
+  // True when the event was handed to the pixel.
+  function track(name, params, id) {
+    if (!LIVE || state.t || LINK || !window.budTrack) return false;
+    window.budTrack(name, params || {}, id);
+    return true;
+  }
+  // The pixel's own first-party cookies, sent with each save so Bud's server
+  // can report the same Lead to Meta (with the phone hashed) and Meta can
+  // tell the two are one visit.
+  function cookie(name) {
+    var m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+  function pixelCookies() {
+    var m = {}, p = cookie('_fbp'), c = cookie('_fbc');
+    if (p) m.fbp = p;
+    if (c) m.fbc = c;
+    return (p || c) ? m : undefined;
   }
 
   // ---------- Saving to Bud ----------
@@ -1175,7 +1207,8 @@
       step: completed ? 'submitted' : (s && s.id) || '',
       progress: { n: n, total: qs.length },
       completed: !!completed,
-      t: state.t || undefined
+      t: state.t || undefined,
+      meta: pixelCookies()
     });
     if (!LIVE) return Promise.resolve(true);
     return fetch(API, {
@@ -1183,7 +1216,16 @@
       headers: { 'Content-Type': 'application/json' },
       body: body,
       keepalive: body.length < 60000
-    }).then(function (res) { return res.ok; }).catch(function () { return false; });
+    }).then(function (res) {
+      // Meta's Lead - the owner's "started the assessment" - after the first
+      // save the server took, once per assessment, under the id Bud's server
+      // uses for the same event.
+      if (res.ok && state.aid && state.leadFor !== state.aid) {
+        state.leadFor = state.aid; save();
+        track('Lead', {}, 'lead-' + state.aid);
+      }
+      return res.ok;
+    }).catch(function () { return false; });
   }
 
   // What they have answered so far, from the questions that apply to them -
@@ -1251,6 +1293,10 @@
     save();
   }
 
+  // An existing Bud user from their WhatsApp link: the Meta Pixel stays off
+  // for the rest of this tab (px.js reads the flag), set before the token
+  // leaves the address bar.
+  if (LINK) { try { sessionStorage.setItem('bud-px-off', '1'); } catch (e) {} }
   if (LINK && window.history && history.replaceState) history.replaceState(null, '', location.pathname + location.hash);
   if (LINK && LIVE) {
     stage.innerHTML = '<section class="intro step"><p class="lead">Opening your assessment…</p></section>';

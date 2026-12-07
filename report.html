@@ -331,6 +331,7 @@
     .preview { top: auto; bottom: 84px; right: 12px; }
   }
 </style>
+<script src="/px.js" defer></script>
 </head>
 <body>
   <header class="top">
@@ -525,6 +526,15 @@
   if (sample && r.sample !== sample) r = { sample: sample };
   if (!sample && r.sample) r = {};
   function keep() { store(RSTORE, r); }
+  // Meta's Purchase (px.js, 2026-12-07): once per payment link, under the id
+  // Bud's server reports the same sale with, so Meta counts it once. Never for
+  // somebody who came from their WhatsApp chat - that sale was not an ad's.
+  function trackPurchase(p) {
+    if (!LIVE || fromChat || !p || !p.link || p.preview || r.tracked === p.link || !window.budTrack) return;
+    r.tracked = p.link;
+    keep();
+    window.budTrack('Purchase', { value: Number(p.amount) || 0, currency: String(p.currency || 'INR').toUpperCase() }, p.link);
+  }
   if (!LIVE) {
     if (params.get('api')) { r.api = params.get('api'); keep(); }
     API = r.api || '';
@@ -1313,8 +1323,9 @@
         return;
       }
       if (res.ok && res.data.status === 'paid') {
-        r.purchase = { plan: res.data.plan || key, amount: res.data.amount, link: res.data.link, slot: res.data.slot || null };
+        r.purchase = { plan: res.data.plan || key, amount: res.data.amount, currency: res.data.currency, link: res.data.link, slot: res.data.slot || null };
         keep();
+        trackPurchase(r.purchase);
         closeCheckout();
         renderPaid();
         return;
@@ -1340,9 +1351,10 @@
     if (!aid || !r.pending || !r.pending.link) { renderReport(); return; }
     post('/plan/confirm', { id: aid, link: r.pending.link }).then(function (res) {
       if (res.ok && res.data.status === 'paid') {
-        r.purchase = { plan: res.data.plan, amount: res.data.amount, link: res.data.link, slot: res.data.slot || null };
+        r.purchase = { plan: res.data.plan, amount: res.data.amount, currency: res.data.currency, link: res.data.link, slot: res.data.slot || null };
         delete r.pending;
         keep();
+        trackPurchase(r.purchase);
         renderPaid();
         return;
       }

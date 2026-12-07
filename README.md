@@ -16,12 +16,28 @@ blog/calorie-calculator.html  targets method + calculator -> /blog/calorie-calcu
 blog/bmi-calculator.html      BMI method + calculator     -> /blog/bmi-calculator
 blog/high-protein-vegetarian-foods-india.html  vegetarian protein guide -> /blog/high-protein-vegetarian-foods-india
 blog/blog.css, blog/calc.js   shared by the blog pages
+px.js                         the Meta Pixel: its id and every rule about what Meta may receive
 _redirects                    clean URLs (200 rewrites, so the address bar keeps /privacy)
 favicon.svg                   wordmark
 robots.txt                    indexable
 llms.txt                      summary for AI assistants and answer engines
 sitemap.xml
 ```
+
+## The Meta Pixel sends no health information
+
+`px.js` (2026-12-07) loads Meta's pixel on the home page, the assessment, the
+report and the blog, so Instagram ads can be aimed at people who start the
+assessment. Meta's terms forbid health information in any form, so the pages
+only ever call `budTrack` with four standard event names (ViewContent, Lead,
+CompleteRegistration, Purchase) and, on a Purchase, the amount and currency -
+never an answer, a name or a number. Automatic events are off (the answer
+options are buttons, and the pixel records tapped buttons' text by default).
+It stays off anywhere but mybud.life, while `PIXEL_ID` is empty, and for an
+existing Bud user who came from their WhatsApp link. Bud's server sends the
+same Lead, CompleteRegistration and Purchase with the phone hashed, under the
+same event ids, so Meta counts each once (`app/services/meta_capi.py` in the
+backend repo). Add nothing to an event without reading that file's rules.
 
 ## The calculators must give the bot's numbers
 
