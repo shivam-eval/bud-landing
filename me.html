@@ -307,7 +307,7 @@
   }
 
   function renderSignIn() {
-    setWho('<a href="' + ASSESS_URL + '">Take the assessment</a>');
+    setWho('');
     var err = form.error ? '<p class="err" role="alert">' + esc(form.error) + '</p>' : '';
     var body;
     if (form.step === 'number') {
