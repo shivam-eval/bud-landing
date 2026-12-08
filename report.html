@@ -309,8 +309,8 @@
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
   @media (max-width: 920px) {
+    /* One column: what the plan is first, then its price (owner, 2026-12-08). */
     .plan { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-    .price { order: -1; }
     .sigs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 720px) {

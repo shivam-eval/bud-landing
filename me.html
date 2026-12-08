@@ -21,7 +21,10 @@
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
-  body { min-height: 100svh; background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  /* No min-height: iPhone Safari's 100svh runs past the visible area, which
+     let a short page (the sign-in) scroll with nothing below it. The body's
+     background fills the screen anyway. */
+  body { background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
   a { color: inherit; }
   button { font: inherit; color: inherit; }
   [hidden] { display: none !important; }
