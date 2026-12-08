@@ -294,6 +294,13 @@
     error: 'Something went wrong. Please try again.'
   };
 
+  // The number as one string of digits - which number a session is for.
+  function keyOf(code, number) {
+    var digits = String(number || '').replace(/\D/g, '');
+    if (code === 'other' || !code) return digits;
+    return String(code).replace(/\D/g, '') + digits.replace(/^0+/, '');
+  }
+
   function shown() {
     if (form.code === 'other') return form.number;
     return form.code + ' ' + form.number;
@@ -432,10 +439,10 @@
         return renderSignIn();
       }
       form.error = '';
-      setJSON(localStorage, SESSION, { s: res.data.session, exp: res.data.expires });
+      setJSON(localStorage, SESSION, { s: res.data.session, exp: res.data.expires, n: keyOf(form.code, form.number) });
       loadPage();
     };
-    if (!API) { setJSON(localStorage, SESSION, { s: 'sample', exp: new Date(Date.now() + 864e5).toISOString() }); busy = false; return loadPage(); }
+    if (!API) { setJSON(localStorage, SESSION, { s: 'sample', exp: new Date(Date.now() + 864e5).toISOString(), n: keyOf(form.code, form.number) }); busy = false; return loadPage(); }
     post('/me/verify', { phone_code: form.code, phone: form.number, code: code }).then(done);
   }
 
@@ -495,7 +502,7 @@
     if (d && d.view === 'report') state.welcome = { name: (d.first_name || ''), on: a.on || '' };
     // They already have the plan: the report page shows the report and the way
     // back here, never the plan to buy again.
-    if (d && d.view === 'plan' && !book) state.owned = true;
+    if (d && d.view === 'plan') state.owned = true;
     setJSON(localStorage, STORE, state);
     drop(sessionStorage, STORE);
     if (book) setJSON(sessionStorage, RSTORE, { purchase: book.purchase, contact: book.contact || {} });
@@ -738,7 +745,13 @@
   // ======================================================================
   var start = getJSON(localStorage, START);
   drop(localStorage, START);
-  if (!session() && start && start.phone && Date.now() - (start.at || 0) < 10 * 60 * 1000) {
+  if (start && start.phone && Date.now() - (start.at || 0) < 10 * 60 * 1000) {
+    var held = getJSON(localStorage, SESSION);
+    var wanted = keyOf(start.phone_code || '+91', start.phone);
+    if (held && held.s && held.n === wanted && session()) { loadPage(); return; }
+    // Signed in here as somebody else (a shared phone): that session ends,
+    // and the number they just typed gets its own code.
+    if (held && held.s) { if (API) post('/me/logout', { session: held.s }); drop(localStorage, SESSION); }
     form.code = start.phone_code || '+91';
     form.number = start.phone;
     if (start.send) { renderSignIn(); sendCode(); return; }
