@@ -1456,9 +1456,13 @@
       '<button type="button" class="btn btn-quiet" data-act="retry">Back to my plan</button></div></section>' + footer();
   }
 
+  // The day after tomorrow and the six days after it (owner, 2026-12-08: not
+  // the very next day). Bud's server takes exactly these - a test reads both
+  // (health_plan.FIRST_SLOT_DAY, SLOT_DAYS).
+  var FIRST_SLOT_DAY = 2, SLOT_DAYS = 7;
   function dayList() {
     var out = [], d = new Date();
-    for (var i = 1; i <= 7; i++) {
+    for (var i = FIRST_SLOT_DAY; i < FIRST_SLOT_DAY + SLOT_DAYS; i++) {
       var x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i);
       out.push({ v: x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'),
                  wd: x.toLocaleDateString('en-IN', { weekday: 'short' }), dm: x.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) });
@@ -1581,7 +1585,9 @@
     var p = r.purchase, d = r.slotDraft || {};
     var addr = (document.getElementById('f-saddress') || {}).value || '';
     var errBox = document.getElementById('slot-err');
-    var problem = !d.day ? 'Pick a day.' : !d.window ? 'Pick a window.' : addr.trim().length < 10 ? 'Add the address for the visit.' : '';
+    // A day picked earlier and kept in the browser may no longer be offered.
+    var offered = dayList().some(function (x) { return x.v === d.day; });
+    var problem = !offered ? 'Pick a day.' : !d.window ? 'Pick a window.' : addr.trim().length < 10 ? 'Add the address for the visit.' : '';
     errBox.innerHTML = problem ? '<p class="form-err" role="alert">' + esc(problem) + '</p>' : '';
     if (problem === 'Add the address for the visit.') openAddress();
     if (problem) return;
