@@ -237,6 +237,7 @@
   .secure { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 12px; color: var(--muted); font-size: 12.5px; }
   .secure svg { width: 14px; height: 14px; }
   .terms { margin: 6px 0 0; text-align: center; color: var(--muted); font-size: 12px; }
+  .pay-terms { margin-top: 10px; }
 
   /* ---------- after payment ---------- */
   .done { max-width: 640px; padding-top: 64px; }
@@ -1034,6 +1035,9 @@
       (offerOn() ? '<div class="offer"><span>Launch price · ends ' + OFFER_ENDS_TEXT + '</span><b id="save">You save ' + money(saving(key), key) + '</b></div>' : '') +
       '<div class="total"><span>' + span + ', paid once</span><strong id="total">' + money(total(key), key) + '</strong></div>' +
       '<button type="button" class="btn btn-block" data-act="checkout">Start my plan' + ico('arrow') + '</button>' +
+      // Tapping it goes straight to Razorpay now (2026-12-08), so the line the
+      // checkout sheet carried sits under it.
+      '<p class="terms pay-terms">Secure payment by Razorpay. By paying you agree to our <a class="link" href="/terms" target="_blank" rel="noopener">Terms</a>.</p>' +
       '<div class="proof">' + ico('users') + esc(PURCHASED) + ' people have purchased this plan</div>' +
       callme();
   }
@@ -1277,15 +1281,6 @@
     'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'];
 
   var lastFocus = null;
-  // "+91 ••••• ••882": enough to recognise, as the assessment shows it.
-  function maskedPhone(typed) {
-    var t = String(typed || '').trim(), d = t.replace(/\D/g, ''), code = '';
-    if (!R.abroad && d.length === 12 && d.indexOf('91') === 0) { code = '+91 '; d = d.slice(2); }
-    else if (t.charAt(0) === '+') code = '+';
-    var hidden = d.slice(0, -3).replace(/\d/g, '•') + d.slice(-3);
-    if (hidden.length === 10) hidden = hidden.slice(0, 5) + ' ' + hidden.slice(5);
-    return code + hidden;
-  }
   // A number they type (owner, 2026-12-07): in India a mobile - ten digits
   // starting 6 to 9, with 91 or a 0 in front if they like - and any number
   // with another "+" code 8 to 15 digits. Outside India it must carry its "+"
@@ -1323,15 +1318,14 @@
     return '<div class="field" data-f="' + name + '"><label for="f-' + name + '">' + label + '</label>' + control + '</div>';
   }
 
-  function openCheckout() {
-    var key = chosen(), c = r.contact || {};
-    var code = a.phone_code && a.phone_code !== 'other' ? a.phone_code + ' ' : '';
-    var phone = c.phone || (code + (a.phone || '')).trim();
-    var name = String(c.name || a.name || '').trim();
-    var known = name.length >= 2 && phoneOk(phone);
+  // The address, asked AFTER paying since 2026-12-08 (owner: it was friction
+  // in front of the money) - where the blood is collected and the
+  // supplements go. Outside India: any postal code, a state only if there is
+  // one, and the country the supplements ship to ("Other" in the assessment
+  // names none).
+  function placeFields(c, label) {
+    c = c || {};
     var city = field('city', 'City', '<input class="input" id="f-city" name="city" autocomplete="address-level2" maxlength="60" value="' + esc(c.city || '') + '">');
-    // Outside India: any postal code, a state only if there is one, and the
-    // country the supplements ship to ("Other" in the assessment names none).
     var where = R.abroad
       ? '<div class="row2">' +
           field('pincode', 'Postal code', '<input class="input" id="f-pincode" name="pincode" autocomplete="postal-code" maxlength="10" value="' + esc(c.pincode || '') + '">') +
@@ -1347,25 +1341,33 @@
         '</div>' +
         field('state', 'State', '<select class="input" id="f-state" name="state" autocomplete="address-level1"><option value="">Choose your state</option>' +
           STATES.map(function (s) { return '<option' + (c.state === s ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select>');
+    return field('address', label || 'Address', '<textarea class="input" id="f-address" name="address" autocomplete="street-address" maxlength="300" placeholder="' +
+      (R.abroad ? 'House or apartment number, street' : 'Flat or house number, building, street, area') + '">' + esc(c.address || '') + '</textarea>') + where;
+  }
+
+  // "Start my plan": straight to Razorpay when the assessment gave a name and
+  // a WhatsApp number (nearly always); a small sheet asks for them otherwise.
+  function openCheckout(btn) {
+    var c = r.contact || {};
+    var code = a.phone_code && a.phone_code !== 'other' ? a.phone_code + ' ' : '';
+    var phone = c.phone || (code + (a.phone || '')).trim();
+    var name = String(c.name || a.name || '').trim();
+    if (name.length >= 2 && phoneOk(phone)) { startPayment({ name: name, phone: phone }, btn, null); return; }
+    showSheet({ name: name, phone: phone }, {}, '');
+  }
+
+  function showSheet(v, errs, general) {
+    var key = chosen();
     lastFocus = document.activeElement;
     sheetRoot.innerHTML =
       '<div class="veil" data-act="close-bg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h">' +
         '<button type="button" class="close" data-act="close" aria-label="Close">' + ico('x') + '</button>' +
         '<form id="checkout" novalidate>' +
           '<h2 id="sheet-h">Almost there</h2>' +
-          '<p class="lede">' + (planOf(key).blood === 'test' ? 'Where should we collect your blood sample and send your supplements?' : 'Where should we send your supplements?') + '</p>' +
+          '<p class="lede">Who is this plan for? We’ll send updates about it on WhatsApp.</p>' +
           '<div class="chosen"><span>' + esc(planOf(key).order) + '</span><strong>' + money(total(key), key) + '</strong></div>' +
-          // Name and number from the assessment are a line, not two boxes
-          // to fill again; Change opens the boxes.
-          (known ? '<div class="known" id="who"><span>For ' + esc(name) + ' · ' + esc(maskedPhone(phone)) + '</span>' +
-            '<button type="button" class="linkb" data-act="edit-contact">Change</button></div>' : '') +
-          '<div id="contact-fields"' + (known ? ' hidden' : '') + '>' +
-          field('name', 'Full name', '<input class="input" id="f-name" name="name" autocomplete="name" maxlength="80" value="' + esc(name) + '">') +
-          field('phone', 'WhatsApp number', '<input class="input" id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" value="' + esc(phone) + '">') +
-          '</div>' +
-          field('address', 'Address', '<textarea class="input" id="f-address" name="address" autocomplete="street-address" maxlength="300" placeholder="' +
-            (R.abroad ? 'House or apartment number, street' : 'Flat or house number, building, street, area') + '">' + esc(c.address || '') + '</textarea>') +
-          where +
+          field('name', 'Full name', '<input class="input" id="f-name" name="name" autocomplete="name" maxlength="80" value="' + esc(v.name || '') + '">') +
+          field('phone', 'WhatsApp number', '<input class="input" id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" value="' + esc(v.phone || '') + '">') +
           '<div id="form-err"></div>' +
           '<button type="submit" class="btn btn-block" id="pay">Pay ' + money(total(key), key) + '</button>' +
           '<div class="secure">' + ico('lock') + 'Secure payment by Razorpay</div>' +
@@ -1374,9 +1376,12 @@
       '</div></div>';
     document.body.classList.add('locked');
     [main, stickyEl, document.querySelector('.top')].forEach(function (el) { if (el) el.inert = true; });
-    var first = sheetRoot.querySelector(known ? '#f-address' : '#f-name');
+    var form = sheetRoot.querySelector('#checkout');
+    form.addEventListener('submit', submitCheckout);
+    var keys = Object.keys(errs || {});
+    if (keys.length || general) { showErrors(form, errs || {}, general || ''); return; }
+    var first = sheetRoot.querySelector(v.name && String(v.name).trim().length >= 2 ? '#f-phone' : '#f-name');
     if (first && window.matchMedia('(min-width: 641px)').matches) first.focus({ preventScroll: true });
-    sheetRoot.querySelector('#checkout').addEventListener('submit', submitCheckout);
   }
 
   function closeCheckout() {
@@ -1386,15 +1391,9 @@
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
 
-  // The name and number boxes, opened from their one-line summary.
-  function openContact(f) {
-    var who = f.querySelector('#who'), box = f.querySelector('#contact-fields');
-    if (who) who.hidden = true;
-    if (box) box.hidden = false;
-  }
-
   function showErrors(f, errs, general) {
-    if (errs.name || errs.phone) openContact(f);
+    var box = document.getElementById('addr-field');
+    if (box && box.hidden && Object.keys(errs).some(function (k) { return f.elements[k] && box.contains(f.elements[k]); })) openAddress();
     f.querySelectorAll('.err').forEach(function (e) { e.remove(); });
     f.querySelectorAll('.input').forEach(function (e) { e.classList.remove('bad'); e.removeAttribute('aria-invalid'); });
     var keys = Object.keys(errs);
@@ -1404,23 +1403,16 @@
       input.setAttribute('aria-invalid', 'true');
       f.querySelector('[data-f="' + k + '"]').insertAdjacentHTML('beforeend', '<p class="err">' + esc(errs[k]) + '</p>');
     });
-    f.querySelector('#form-err').innerHTML = general ? '<p class="form-err" role="alert">' + esc(general) + '</p>' : '';
+    var gen = f.querySelector('#form-err');
+    if (gen) gen.innerHTML = general ? '<p class="form-err" role="alert">' + esc(general) + '</p>' : '';
     if (keys.length) f.elements[keys[0]].focus();
   }
 
   function readForm(f) {
-    var v = {}, abroad = R.abroad;
-    ['name', 'phone', 'address', 'pincode', 'city', 'state'].concat(abroad ? ['country'] : []).forEach(function (k) {
-      v[k] = (f.elements[k].value || '').trim();
-    });
+    var v = { name: (f.elements.name.value || '').trim(), phone: (f.elements.phone.value || '').trim() };
     var errs = {};
     if (v.name.length < 2) errs.name = FIELD_ERRORS.bad_name[1];
     if (!phoneOk(v.phone)) errs.phone = fieldError('bad_phone')[1];
-    if (v.address.length < 10) errs.address = fieldError('bad_address')[1];
-    if (!pinOk(v.pincode)) errs.pincode = fieldError('bad_pincode')[1];
-    if (v.city.length < 2) errs.city = FIELD_ERRORS.bad_city[1];
-    if (abroad) { if (v.country.length < 2) errs.country = FIELD_ERRORS.bad_country[1]; }
-    else if (!v.state) errs.state = FIELD_ERRORS.bad_state[1];
     showErrors(f, errs, '');
     return Object.keys(errs).length ? null : v;
   }
@@ -1428,12 +1420,17 @@
   function submitCheckout(ev) {
     ev.preventDefault();
     var f = ev.target, v = readForm(f);
-    if (!v) return;
+    if (v) startPayment(v, f.querySelector('#pay'), f);
+  }
+
+  // A name and a number, and off to Razorpay. `btn` is what they tapped (the
+  // card's, the sticky bar's or the sheet's Pay); `f` the sheet, when it is
+  // open. From the card, anything refused opens the sheet with what went wrong.
+  function startPayment(v, btn, f) {
     var key = chosen();
     r.plan = key;
-    r.contact = v;
+    r.contact = Object.assign({}, r.contact || {}, v);
     keep();
-    var btn = f.querySelector('#pay');
     if (!API || !aid) {
       // A local preview has no server to pay through: show what comes after.
       r.purchase = { plan: key, amount: total(key), link: 'preview', preview: true };
@@ -1442,8 +1439,8 @@
       renderPaid();
       return;
     }
-    btn.disabled = true;
-    btn.textContent = 'Opening Razorpay…';
+    var label = btn ? btn.innerHTML : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Opening Razorpay…'; }
     post('/plan/checkout', { id: aid, plan: key, contact: v }).then(function (res) {
       if (res.ok && res.data.url) {
         r.pending = { link: res.data.link, plan: key, amount: res.data.amount };
@@ -1452,18 +1449,19 @@
         return;
       }
       if (res.ok && res.data.status === 'paid') {
-        r.purchase = { plan: res.data.plan || key, amount: res.data.amount, currency: res.data.currency, link: res.data.link, slot: res.data.slot || null };
+        r.purchase = { plan: res.data.plan || key, amount: res.data.amount, currency: res.data.currency, link: res.data.link, slot: res.data.slot || null, needs_address: res.data.needs_address };
         keep();
         trackPurchase(r.purchase);
         closeCheckout();
         renderPaid();
         return;
       }
-      btn.disabled = false;
-      btn.textContent = 'Pay ' + money(total(key), key);
-      var code = res.data && res.data.detail, fe = fieldError(code);
-      if (fe) { var e = {}; e[fe[0]] = fe[1]; showErrors(f, e, ''); return; }
-      showErrors(f, {}, GENERAL_ERRORS[code] || (res.status === 429 ? 'Too many tries. Wait a few minutes and try again.' : 'Something went wrong. Check your connection and try again.'));
+      if (btn) { btn.disabled = false; btn.innerHTML = label; }
+      var code = res.data && res.data.detail, fe = fieldError(code), errs = {};
+      if (fe) errs[fe[0]] = fe[1];
+      var general = fe ? '' : (GENERAL_ERRORS[code] || (res.status === 429 ? 'Too many tries. Wait a few minutes and try again.' : 'Something went wrong. Check your connection and try again.'));
+      if (f) showErrors(f, errs, general);
+      else showSheet(v, errs, general);
     });
   }
 
@@ -1480,7 +1478,7 @@
     if (!aid || !r.pending || !r.pending.link) { renderReport(); return; }
     post('/plan/confirm', { id: aid, link: r.pending.link }).then(function (res) {
       if (res.ok && res.data.status === 'paid') {
-        r.purchase = { plan: res.data.plan, amount: res.data.amount, currency: res.data.currency, link: res.data.link, slot: res.data.slot || null };
+        r.purchase = { plan: res.data.plan, amount: res.data.amount, currency: res.data.currency, link: res.data.link, slot: res.data.slot || null, needs_address: res.data.needs_address };
         delete r.pending;
         keep();
         trackPurchase(r.purchase);
@@ -1569,20 +1567,23 @@
     var nutri = { title: 'Clinical nutritionist', detail: plan.blood
       ? 'Reads your blood report and your wellness assessment, and prescribes your supplements.'
       : 'Goes through your wellness assessment with you and prescribes your supplements.' };
+    // With no home test the address is a step of its own, first.
+    var place = plan.blood !== 'test' && needsPlace(p);
+    if (place) steps.push({ state: 'now', title: 'Add your address', detail: 'Where your supplements go. Fill it in above.' });
     if (plan.blood === 'test') {
       steps.push(p.slot
         ? { state: 'now', title: 'Blood test booked', detail: esc(dayShort(p.slot.day) + ', ' + windowWords(p.slot.window)) +
             ' <button type="button" class="linkb" data-act="change-slot">Change</button>' }
-        : { state: 'now', title: 'Book your blood test', detail: 'Pick a day and a time above.' });
+        : { state: 'now', title: 'Book your blood test', detail: needsPlace(p) ? 'Pick a day, a time and your address above.' : 'Pick a day and a time above.' });
       steps.push({ state: 'next', title: 'Blood sample collection', detail: 'At your home, fasting.' });
       steps.push(nutri);
     } else if (plan.blood === 'report') {
-      steps.push({ state: 'now', title: 'Send your blood report', detail: 'From the last 3 months, as a PDF or clear photos.' });
-      steps.push({ state: 'next', title: 'Report check', detail: 'We check it has the markers your nutritionist needs.' });
+      steps.push({ state: place ? 'next' : 'now', title: 'Send your blood report', detail: 'From the last 3 months, as a PDF or clear photos.' });
+      steps.push({ state: place ? '' : 'next', title: 'Report check', detail: 'We check it has the markers your nutritionist needs.' });
       steps.push(nutri);
     } else {
-      steps.push({ state: 'now', title: 'Consultation set-up', detail: 'We’ll message you on WhatsApp to set it up.' });
-      nutri.state = 'next';
+      steps.push({ state: place ? 'next' : 'now', title: 'Consultation set-up', detail: 'We’ll message you on WhatsApp to set it up.' });
+      if (!place) nutri.state = 'next';
       steps.push(nutri);
     }
     steps.push({ title: 'Supplements delivered', detail: 'For the whole plan.' });
@@ -1603,27 +1604,34 @@
     var blood = planOf(key).blood, what = 'Bud ' + (planOf(key).monthly || LEGACY[key] ? '90-day plan' : planOf(key).title);
     var name = firstName((r.contact || {}).name || a.name);
     var booked = blood === 'test' && p.slot;
-    var book = '';
+    var book = '', c = r.contact || {}, line = knownPlace();
+    // Where the supplements go, once given, as a line with a way to change it.
+    var shipLine = line ? '<div class="known" id="ship-line"><span>Supplements go to ' + esc(line) + '</span>' +
+      '<button type="button" class="linkb" data-act="edit-place">Change</button></div>' : '';
     if (blood === 'test' && !p.slot) {
-      var draft = r.slotDraft || {}, c = r.contact || {};
-      // The address they gave at checkout is a line, not a box to fill again.
-      var addr = draft.address || [c.address, c.city, c.pincode].filter(Boolean).join(', ');
-      var addrKnown = addr.trim().length >= 10;
-      book = '<div class="book"><h2>Book your home blood test</h2><p>Pick a day and a morning window. It’s usually done fasting.</p>' +
+      var draft = r.slotDraft || {};
+      // Asked here since 2026-12-08, not before paying. One they already gave
+      // is a line, not boxes to fill again.
+      var ask = !line && needsPlace(p);
+      book = '<form class="book" id="place" data-kind="slot" novalidate><h2>Book your home blood test</h2><p>Pick a day and a morning window. It’s usually done fasting.</p>' +
         '<div class="pick"><span>Day</span><div class="days" role="group" aria-label="Day">' + dayChips(draft) + '</div></div>' +
         '<div class="pick"><span>Window</span><div class="wins" role="group" aria-label="Window">' + winChips(draft) + '</div></div>' +
-        (addrKnown ? '<div class="pick" id="addr-line"><span>Address</span><div class="known"><span>' + esc(addr) + '</span>' +
+        (line ? '<div class="pick" id="addr-line"><span>Address</span><div class="known"><span>' + esc(line) + '</span>' +
           '<button type="button" class="linkb" data-act="edit-addr">Change</button></div></div>' : '') +
-        '<div class="field" id="addr-field"' + (addrKnown ? ' hidden' : '') + '><label for="f-saddress">Address</label><textarea class="input" id="f-saddress" maxlength="300">' +
-          esc(addr) + '</textarea></div>' +
-        '<div id="slot-err"></div>' +
-        '<button type="button" class="btn btn-block" data-act="slot" style="margin-top:18px">Request this slot</button></div>';
+        (line || ask ? '<div id="addr-field"' + (line ? ' hidden' : '') + '>' + placeFields(c, 'Address for the visit and your supplements') + '</div>' : '') +
+        '<div id="form-err"></div>' +
+        '<button type="submit" class="btn btn-block" style="margin-top:18px">Request this slot</button></form>';
+    } else if (blood !== 'test' && (needsPlace(p) || r.editPlace)) {
+      book = '<form class="book" id="place" data-kind="address" novalidate><h2>Where should we send your supplements?</h2>' +
+        placeFields(c, 'Address') +
+        '<div id="form-err"></div>' +
+        '<button type="submit" class="btn btn-block" style="margin-top:18px">Save address</button></form>';
     } else if (key === 'abroad') {
       // No blood test outside India: the clinical nutritionist comes first.
-      book = '<div class="book"><h2>Next: your clinical nutritionist</h2><p>We’ll message you on WhatsApp to set up your consultation.</p>' +
+      book = '<div class="book"><h2>Next: your clinical nutritionist</h2><p>We’ll message you on WhatsApp to set up your consultation.</p>' + shipLine +
         '<a class="btn" style="margin-top:18px" href="' + waTeam('Hi, I’ve paid for my ' + what + '. When can I see the nutritionist?') + '">Message us on WhatsApp</a></div>';
     } else if (blood !== 'test') {
-      book = '<div class="book"><h2>Send us your blood report</h2><p>It must be from the last 3 months. Send the PDF or clear photos on WhatsApp and we’ll check it has the markers your nutritionist needs.</p>' +
+      book = '<div class="book"><h2>Send us your blood report</h2><p>It must be from the last 3 months. Send the PDF or clear photos on WhatsApp and we’ll check it has the markers your nutritionist needs.</p>' + shipLine +
         '<a class="btn" style="margin-top:18px" href="' + waTeam('Hi, here’s my blood report for my ' + what + '.') + '">Send my report on WhatsApp</a></div>';
     }
     var top = booked
@@ -1631,8 +1639,9 @@
       : '<h1>You’re in' + (name ? ', ' + esc(name) : '') + '.</h1>' +
         '<p>Payment received for your ' + esc(what.replace(/^Bud /, '')) + '.</p>';
     // Bud carries on in the meantime (owner, 2026-12-07) - not yet while a
-    // slot is still to be picked: that is the one thing to do on this screen.
-    var meanwhile = blood === 'test' && !p.slot ? '' :
+    // slot or the address is still to be given: that is the one thing to do
+    // on this screen.
+    var meanwhile = (blood === 'test' && !p.slot) || (blood !== 'test' && (needsPlace(p) || r.editPlace)) ? '' :
       '<p class="until">Until then, keep using Bud on WhatsApp to log your daily nutrition and activity.</p>' +
       '<a class="btn' + (book ? ' btn-quiet' : '') + '" href="' + (fromChat ? WA_BUD : WA_START) + '">' +
         (fromChat ? 'Back to WhatsApp' : 'Chat with Bud on WhatsApp') + '</a>';
@@ -1671,31 +1680,91 @@
     if (wins) wins.innerHTML = winChips(d);
   }
 
-  function requestSlot(btn) {
-    var p = r.purchase;
-    var addr = (document.getElementById('f-saddress') || {}).value || '';
-    var errBox = document.getElementById('slot-err');
+  // The address they have given, as one line - or "" when there is none yet.
+  function knownPlace() {
+    var c = r.contact || {};
+    if (String(c.address || '').trim().length < 10 || !c.pincode || !c.city) return '';
+    return [c.address, c.city, c.pincode].concat(R.abroad ? [c.country] : []).filter(Boolean).join(', ');
+  }
+  // Must the screen after paying still ask where? Bud's server says
+  // `needs_address` (false when it has one this tab never saw).
+  function needsPlace(p) { return !knownPlace() && (p || {}).needs_address !== false; }
+
+  function placeErrors(v) {
+    var errs = {};
+    if (v.address.length < 10) errs.address = fieldError('bad_address')[1];
+    if (!pinOk(v.pincode)) errs.pincode = fieldError('bad_pincode')[1];
+    if (v.city.length < 2) errs.city = FIELD_ERRORS.bad_city[1];
+    if (R.abroad) { if (v.country.length < 2) errs.country = FIELD_ERRORS.bad_country[1]; }
+    else if (!v.state) errs.state = FIELD_ERRORS.bad_state[1];
+    return errs;
+  }
+  // The address boxes in `f`, checked; null (with the errors shown) if wrong.
+  function readPlace(f) {
+    var v = {};
+    ['address', 'pincode', 'city', 'state'].concat(R.abroad ? ['country'] : []).forEach(function (k) {
+      v[k] = (f.elements[k].value || '').trim();
+    });
+    var errs = placeErrors(v);
+    showErrors(f, errs, '');
+    return Object.keys(errs).length ? null : v;
+  }
+  function placeRefused(f, res) {
+    var code = res.data && res.data.detail, fe = fieldError(code), errs = {};
+    if (fe) { errs[fe[0]] = fe[1]; showErrors(f, errs, ''); return true; }
+    return false;
+  }
+
+  function requestSlot(f) {
+    var p = r.purchase, btn = f.querySelector('button[type="submit"]');
+    var errBox = f.querySelector('#form-err');
     refreshSlotPicker();
     var d = r.slotDraft;
-    var problem = !d.day ? 'Pick a day.' : !d.window ? 'Pick a window.' : addr.trim().length < 10 ? 'Add the address for the visit.' : '';
+    var problem = !d.day ? 'Pick a day.' : !d.window ? 'Pick a window.' : '';
     errBox.innerHTML = problem ? '<p class="form-err" role="alert">' + esc(problem) + '</p>' : '';
-    if (problem === 'Add the address for the visit.') openAddress();
     if (problem) return;
-    d.address = addr.trim();
-    if (!API || p.preview) {
-      p.slot = { day: d.day, window: d.window };
+    var box = document.getElementById('addr-field'), place = null;
+    if (box && !box.hidden) { place = readPlace(f); if (!place) return; }
+    var done = function (slot, needs) {
+      p.slot = slot;
+      if (place) r.contact = Object.assign({}, r.contact || {}, place);
+      if (needs !== undefined) p.needs_address = needs;
       keep();
       renderPaid();
-      return;
-    }
+    };
+    if (!API || p.preview) { done({ day: d.day, window: d.window }, place ? false : undefined); return; }
     btn.disabled = true;
-    post('/plan/slot', { id: aid, link: p.link, day: d.day, window: d.window, address: d.address }).then(function (res) {
+    post('/plan/slot', { id: aid, link: p.link, day: d.day, window: d.window, address: knownPlace(), place: place || {} }).then(function (res) {
       btn.disabled = false;
-      if (res.ok && res.data.slot) { p.slot = res.data.slot; keep(); renderPaid(); return; }
+      if (res.ok && res.data.slot) { done(res.data.slot, res.data.needs_address); return; }
+      if (placeRefused(f, res)) return;
       var code = res.data && res.data.detail;
       // A window the server found too soon has gone from the page too.
       if (code === 'bad_day' || code === 'bad_window') { delete d[code === 'bad_day' ? 'day' : 'window']; refreshSlotPicker(); }
-      errBox.innerHTML = '<p class="form-err" role="alert">' + esc({ bad_day: 'Pick a day in the next week.', bad_window: 'Pick a window.', bad_address: 'Add the address for the visit.' }[code] || 'Something went wrong. Try again in a minute.') + '</p>';
+      errBox.innerHTML = '<p class="form-err" role="alert">' + esc({ bad_day: 'Pick a day in the next week.', bad_window: 'Pick a window.' }[code] || 'Something went wrong. Try again in a minute.') + '</p>';
+    });
+  }
+
+  // Where the supplements go, for a plan with no home blood test.
+  function savePlace(f) {
+    var p = r.purchase, place = readPlace(f);
+    if (!place) return;
+    var btn = f.querySelector('button[type="submit"]');
+    var done = function () {
+      r.contact = Object.assign({}, r.contact || {}, place);
+      p.needs_address = false;
+      delete r.editPlace;
+      keep();
+      renderPaid();
+    };
+    if (!API || p.preview) { done(); return; }
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+    post('/plan/address', { id: aid, link: p.link, place: place }).then(function (res) {
+      if (res.ok) { done(); return; }
+      btn.disabled = false;
+      btn.textContent = 'Save address';
+      if (!placeRefused(f, res)) showErrors(f, {}, 'Something went wrong. Try again in a minute.');
     });
   }
 
@@ -1703,7 +1772,7 @@
   function openAddress() {
     var line = document.getElementById('addr-line'), box = document.getElementById('addr-field');
     if (line) line.hidden = true;
-    if (box) { box.hidden = false; var ta = box.querySelector('textarea'); if (ta) ta.focus({ preventScroll: true }); }
+    if (box) { box.hidden = false; var ta = box.querySelector('textarea'); if (ta && !ta.value) ta.focus({ preventScroll: true }); }
   }
 
   // ======================================================================
@@ -1714,7 +1783,7 @@
     var t = ev.target.closest('[data-act]');
     if (!t) return;
     var act = t.getAttribute('data-act');
-    if (act === 'checkout') { ev.preventDefault(); openCheckout(); }
+    if (act === 'checkout') { ev.preventDefault(); if (!t.disabled) openCheckout(t); }
     else if (act === 'own') { r.own = !ownTest(); replan('[data-act="own"]'); }
     else if (act === 'callme') {
       r.callback = { open: true };
@@ -1729,19 +1798,13 @@
     else if (act === 'pick-day' || act === 'pick-win') {
       r.slotDraft = r.slotDraft || {};
       r.slotDraft[act === 'pick-day' ? 'day' : 'window'] = t.getAttribute('data-v');
-      var ta = document.getElementById('f-saddress');
-      if (ta) r.slotDraft.address = ta.value;
       keep();
       t.parentNode.querySelectorAll('.chipb').forEach(function (b) { b.setAttribute('aria-pressed', b === t ? 'true' : 'false'); });
       // Today shows only the windows still far enough off.
       if (act === 'pick-day') refreshSlotPicker(true);
     }
-    else if (act === 'slot') requestSlot(t);
     else if (act === 'edit-addr') openAddress();
-    else if (act === 'edit-contact') {
-      var form = sheetRoot.querySelector('#checkout');
-      if (form) { openContact(form); form.elements.name.focus({ preventScroll: true }); }
-    }
+    else if (act === 'edit-place') { r.editPlace = true; keep(); renderPaid(); }
     else if (act === 'change-slot') { delete r.purchase.slot; keep(); renderPaid(); }
     else if (act === 'recheck') { renderConfirming(); confirmPaid(4); }
     else if (act === 'retry') { delete r.pending; keep(); renderReport(); }
@@ -1778,6 +1841,11 @@
   // The callback form lives in the price card, which is rebuilt when they pick
   // another plan - so what they type is kept as they type it.
   document.addEventListener('submit', function (ev) {
+    if (ev.target.id === 'place') {
+      ev.preventDefault();
+      if (ev.target.getAttribute('data-kind') === 'slot') requestSlot(ev.target); else savePlace(ev.target);
+      return;
+    }
     if (ev.target.id !== 'callme') return;
     ev.preventDefault();
     sendCallme(ev.target);
@@ -1788,12 +1856,15 @@
     if (t.type === 'tel' && /[^0-9+\s().-]/.test(t.value)) t.value = t.value.replace(/[^0-9+\s().-]/g, '');
     if (t.id === 'f-pincode' && !R.abroad && /\D/.test(t.value)) t.value = t.value.replace(/\D/g, '');
     if (t.id === 'f-cb' && r.callback) { r.callback.phone = t.value; keep(); }
-    if ((t.name === 'phone' || t.name === 'pincode') && t.classList.contains('bad') && t.form && t.form.id === 'checkout') checkField(t.form, t.name);
+    if ((t.name === 'phone' || t.name === 'pincode') && t.classList.contains('bad') && t.form && (t.form.id === 'checkout' || t.form.id === 'place')) checkField(t.form, t.name);
   });
   document.addEventListener('focusout', function (ev) {
     var t = ev.target;
-    if ((t.name === 'phone' || t.name === 'pincode') && t.form && t.form.id === 'checkout') checkField(t.form, t.name);
+    if ((t.name === 'phone' || t.name === 'pincode') && t.form && (t.form.id === 'checkout' || t.form.id === 'place')) checkField(t.form, t.name);
   });
+  // Back from Razorpay without paying, the browser may show this page from its
+  // cache with "Opening Razorpay…" still on the button: load it afresh.
+  window.addEventListener('pageshow', function (ev) { if (ev.persisted) location.reload(); });
 
   document.addEventListener('keydown', function (ev) {
     if (!sheetRoot.innerHTML) return;
@@ -1824,7 +1895,12 @@
     renderPaid();
     // Bring a paid order up to date with the server (a slot set elsewhere).
     if (API && aid && !r.purchase.preview) post('/plan/confirm', { id: aid, link: r.purchase.link }).then(function (res) {
-      if (res.ok && res.data.status === 'paid') { r.purchase.slot = res.data.slot || r.purchase.slot || null; keep(); renderPaid(); }
+      if (res.ok && res.data.status === 'paid') {
+        r.purchase.slot = res.data.slot || r.purchase.slot || null;
+        r.purchase.needs_address = res.data.needs_address;
+        keep();
+        renderPaid();
+      }
     });
   } else if (r.pending && r.pending.link && API) {
     renderConfirming();

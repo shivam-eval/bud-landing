@@ -546,6 +546,8 @@
       var tag = st === 'now' ? ' <i class="tag">You are here</i>' : st === 'next' ? ' <i class="tag soft">Next</i>' : '';
       var act = '';
       if (s.action === 'book' && st !== 'done') act = '<button type="button" class="link act" data-act="book">Pick a day and time</button>';
+      // Asked after paying since 2026-12-08: the report page's address form.
+      if (s.action === 'address' && st !== 'done') act = '<button type="button" class="link act" data-act="book">Add your address</button>';
       if (s.action === 'send_report' && st !== 'done') act = '<a class="link act" href="' + WA_TEAM + '?text=' + encodeURIComponent('Hi, here’s my blood report for my Bud plan.') + '">Send it on WhatsApp</a>';
       return '<li class="is-' + st + (i === lastDone ? ' keep' : '') + '"' + (st === 'now' ? ' aria-current="step"' : '') + '>' +
         '<span class="node" aria-hidden="true">' + (st === 'done' ? CHECK : '') + '</span>' +
