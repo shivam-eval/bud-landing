@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Bud page</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f5f0; --surface: #ffffff; --ink: #12201b; --ink-2: #34433d; --muted: #6b7671;
+    --hair: rgba(18, 32, 27, 0.11); --hair-2: rgba(18, 32, 27, 0.06);
+    --green: #1f5f4f; --green-2: #174a3e; --green-50: #eef5f1;
+    --band: #0f3a30; --band-ink: #eef4f1; --band-muted: rgba(238, 244, 241, 0.62);
+    --good: #2e7d64; --good-t: #dbeae3; --fair: #b58222; --fair-t: #f2e6cc; --warn: #b5523a; --warn-t: #f3ded6;
+    --sans: Manrope, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --serif: "Instrument Serif", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { min-height: 100svh; background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+  .wrap { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+  .muted { color: var(--muted); }
+  svg.i { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .top { position: sticky; top: 0; z-index: 20; background: rgba(247, 245, 240, 0.9); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font: 700 19px/1 var(--sans); letter-spacing: -0.02em; }
+  .logo svg { width: 26px; height: 26px; }
+  .who { display: flex; align-items: center; gap: 18px; font: 600 14px/1 var(--sans); color: var(--muted); }
+  .who a, .who button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
+  .who a:hover, .who button:hover { color: var(--ink); }
+  .me { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); }
+  .avatar { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--green-50); color: var(--green); font: 700 13px/1 var(--sans); }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 26px; border: 0; border-radius: 100px; background: var(--green); color: #fff; font: 600 15.5px/1.2 var(--sans); text-decoration: none; cursor: pointer; transition: background-color .2s ease; }
+  .btn:hover { background: var(--green-2); }
+  .btn:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+  .btn:disabled { opacity: 0.55; cursor: progress; }
+  .btn svg { width: 17px; height: 17px; }
+  .btn-block { width: 100%; }
+  .btn-light { background: #fff; color: var(--ink); }
+  .btn-light:hover { background: var(--band-ink); }
+  .link { padding: 0; border: 0; background: none; color: var(--green); font-weight: 600; text-decoration: none; cursor: pointer; }
+  .link:hover { text-decoration: underline; }
+  .h-xl { margin: 0; font: 400 clamp(42px, 5.6vw, 64px)/1.0 var(--serif); letter-spacing: -0.015em; }
+  .lede { margin: 16px 0 0; max-width: 44ch; color: var(--ink-2); font-size: 17.5px; line-height: 1.55; }
+  .err { margin: 14px 0 0; color: var(--warn); font-size: 14.5px; }
+  .loading { padding-top: 96px; color: var(--muted); }
+
+  /* ---------- sign in ---------- */
+  .auth { max-width: 520px; padding-top: 64px; }
+  .form { max-width: 430px; margin-top: 34px; }
+  .flabel { display: block; margin-bottom: 10px; color: var(--ink-2); font: 600 13.5px/1 var(--sans); }
+  .phone { display: flex; gap: 8px; }
+  .input, .cc { height: 56px; border: 1.5px solid var(--hair); border-radius: 16px; background: #fff; color: var(--ink); font: 500 16.5px/1 var(--sans); }
+  .input { flex: 1; min-width: 0; padding: 0 16px; }
+  .cc { flex: 0 0 auto; padding: 0 12px; font-weight: 600; }
+  .input:focus, .cc:focus, .otp input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 1px var(--green); }
+  .form .btn { margin-top: 18px; }
+  .known { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+  .known b { font: 600 16px/1.3 var(--sans); }
+  .otp { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 12px 0 0; }
+  .otp input { width: 100%; height: 60px; padding: 0; border: 1.5px solid var(--hair); border-radius: 14px; background: #fff; color: var(--ink); text-align: center; font: 600 24px/1 var(--sans); }
+  .fine { margin: 16px 0 0; color: var(--muted); font-size: 14px; }
+  .new { margin-top: 44px; padding-top: 22px; border-top: 1px solid var(--hair-2); color: var(--ink-2); font-size: 15px; }
+
+  /* ---------- part-way, nothing ---------- */
+  .narrow { max-width: 640px; padding-top: 80px; }
+  .prog { height: 6px; margin-top: 34px; border-radius: 6px; background: var(--hair-2); overflow: hidden; }
+  .prog i { display: block; height: 100%; border-radius: 6px; background: var(--green); }
+  .prog-meta { display: flex; justify-content: space-between; margin-top: 10px; color: var(--muted); font-size: 14px; }
+  .narrow .btn { margin-top: 30px; }
+  .alt { margin: 18px 0 0; font-size: 15px; color: var(--muted); }
+
+  /* ---------- the plan ---------- */
+  .dash-hero { padding-top: 46px; }
+  .hello { margin: 0; color: var(--ink-2); font-size: 17px; }
+  .day { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-top: 4px; }
+  .day h1 { margin: 0; font: 400 clamp(68px, 10vw, 112px)/0.95 var(--serif); letter-spacing: -0.02em; }
+  .day h1.ended { font-size: clamp(40px, 5.6vw, 60px); line-height: 1.04; }
+  .day span { color: var(--muted); font-size: 18px; }
+  .track { position: relative; height: 6px; margin-top: 28px; border-radius: 6px; background: rgba(18, 32, 27, 0.08); }
+  .track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--green); }
+  .track .m { position: absolute; top: -6px; width: 2px; height: 18px; margin-left: -1px; border-radius: 2px; background: var(--ink); opacity: 0.28; }
+  .track-meta { display: flex; justify-content: space-between; margin-top: 12px; color: var(--muted); font-size: 13.5px; line-height: 1.4; }
+  .track-meta span:last-child { text-align: right; }
+  .track-meta span.mid { text-align: center; }
+  .track-meta b { display: block; color: var(--ink); font: 600 14px/1.35 var(--sans); }
+
+  .dash { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 24px; margin-top: 44px; align-items: start; }
+  .col-l { position: sticky; top: 84px; }
+  .card { padding: 30px 32px; border: 1px solid var(--hair); border-radius: 24px; background: var(--surface); }
+  .card + .card { margin-top: 20px; }
+  .card-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+  .card-h h2 { margin: 0; font: 400 30px/1.1 var(--serif); letter-spacing: -0.01em; }
+  .card-h .muted, .card-h .link { font-size: 14px; white-space: nowrap; }
+  .card-sub { margin: 8px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+  .card p.plain { margin: 16px 0 0; color: var(--ink-2); font-size: 15.5px; }
+
+  .flow { margin: 24px 0 0; padding: 0; list-style: none; }
+  .flow li { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 14px; padding-bottom: 20px; }
+  .flow li:last-child { padding-bottom: 0; }
+  .flow li::before { content: ""; position: absolute; left: 11px; top: 28px; bottom: 4px; width: 2px; border-radius: 2px; background: var(--hair); }
+  .flow li:last-child::before { display: none; }
+  .flow li.is-done::before { background: var(--green); }
+  .flow .node { width: 24px; height: 24px; margin-top: 1px; display: grid; place-items: center; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--hair); }
+  .flow .is-done .node { background: var(--green); box-shadow: none; color: #fff; }
+  .flow .is-done .node svg { width: 13px; height: 13px; stroke-width: 2.8; }
+  .flow .is-now .node { box-shadow: inset 0 0 0 2px var(--green); }
+  .flow .is-now .node::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--green); }
+  .flow b { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font: 600 15.5px/1.4 var(--sans); }
+  .flow .is-later b { color: var(--ink-2); font-weight: 500; }
+  .flow .tag { font: 700 10.5px/1.4 var(--sans); font-style: normal; letter-spacing: 0.12em; text-transform: uppercase; color: var(--green); }
+  .flow .tag.soft { color: var(--muted); }
+  .flow li > div > span { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+  .flow .act { display: inline-block; margin-top: 6px; font-size: 14px; }
+  .fold { display: none; margin: 16px 0 0; padding: 0; border: 0; background: none; color: var(--green); font: 600 14px/1.3 var(--sans); cursor: pointer; }
+  .fold span { color: var(--muted); font-weight: 500; }
+
+  .person { display: flex; align-items: center; gap: 14px; margin-top: 22px; }
+  .person img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px var(--hair); background: var(--green-50); }
+  .person b { display: block; font: 600 15.5px/1.3 var(--sans); }
+  .person small { color: var(--muted); font-size: 13.5px; }
+  .quote { margin: 20px 0 0; font: 400 23px/1.36 var(--serif); color: var(--ink); white-space: pre-line; }
+  .sub { margin: 28px 0 0; color: var(--ink-2); font: 600 15px/1.3 var(--sans); }
+  .rx { margin: 10px 0 0; padding: 0; list-style: none; }
+  .rx li { display: flex; justify-content: space-between; gap: 16px; padding: 13px 0; border-top: 1px solid var(--hair-2); font-size: 15px; }
+  .rx li b { font-weight: 600; }
+  .rx li span { color: var(--muted); text-align: right; }
+
+  .mk { margin: 16px 0 0; padding: 0; list-style: none; }
+  .mk li { display: grid; grid-template-columns: minmax(0, 1.25fr) 104px minmax(0, 1fr); gap: 18px; align-items: center; padding: 15px 0; border-top: 1px solid var(--hair-2); }
+  .mk .n b { display: block; font: 600 15px/1.3 var(--sans); }
+  .mk .n small { color: var(--muted); font-size: 12.5px; }
+  .mk .v { font: 600 18px/1 var(--sans); letter-spacing: -0.01em; }
+  .mk .v small { margin-left: 3px; color: var(--muted); font-size: 12px; font-weight: 500; }
+  .mk .w { display: flex; align-items: center; gap: 6px; margin-top: 7px; color: var(--ink-2); font-size: 12.5px; font-weight: 600; }
+  .rb { position: relative; height: 4px; border-radius: 4px; background: rgba(18, 32, 27, 0.07); }
+  .rb .ok { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: #c4ddd1; }
+  .rb .pt { position: absolute; top: 50%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; box-shadow: 0 0 0 2.5px #fff; background: var(--good); }
+  .rb .pt.low, .rb .pt.high { background: var(--warn); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; display: inline-block; }
+  .dot.good { background: var(--good); } .dot.fair { background: var(--fair); } .dot.warn, .dot.low, .dot.high { background: var(--warn); } .dot.neutral { background: var(--muted); }
+
+  .wk { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 20px; }
+  .wk i { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; font: 600 11px/1 var(--sans); font-style: normal; color: var(--muted); box-shadow: inset 0 0 0 1px var(--hair); }
+  .wk i.y { background: var(--green); color: #fff; box-shadow: none; }
+  .wk i.t { box-shadow: inset 0 0 0 1.5px var(--green); }
+  .wk i.y.t { box-shadow: none; }
+  .wk span { margin-left: 8px; color: var(--ink-2); font-size: 15px; }
+  .mx { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 36px; margin: 26px 0 0; padding: 0; list-style: none; }
+  .area-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .area-top b { font: 600 15.5px/1.2 var(--sans); }
+  .area-top span { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .bar { position: relative; height: 4px; margin-top: 12px; border-radius: 4px; overflow: hidden; }
+  .bar i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; }
+  .bar.good { background: var(--good-t); } .bar.good i { background: var(--good); }
+  .bar.fair { background: var(--fair-t); } .bar.fair i { background: var(--fair); }
+  .bar.warn { background: var(--warn-t); } .bar.warn i { background: var(--warn); }
+  .notes { margin: 26px 0 0; padding: 0; list-style: none; }
+  .notes li { display: grid; grid-template-columns: 14px 1fr; gap: 10px; padding: 13px 0; border-top: 1px solid var(--hair-2); color: var(--ink-2); font-size: 15px; line-height: 1.5; }
+  .notes .dot { margin-top: 9px; }
+  .card .btn { margin-top: 20px; }
+
+  .cta-band { margin-top: 72px; padding: 56px 0; background: var(--band); color: var(--band-ink); }
+  .cta-band .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
+  .cta-band h2 { margin: 0; max-width: 22ch; font: 400 clamp(30px, 3.6vw, 40px)/1.08 var(--serif); }
+  .cta-band p { margin: 8px 0 0; color: var(--band-muted); font-size: 15.5px; }
+  .cta-band .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+  .cta-band .acts a.t { color: var(--band-muted); font: 600 14.5px/1 var(--sans); text-decoration: none; }
+  .cta-band .acts a.t:hover { color: var(--band-ink); }
+  .pfoot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; padding-top: 26px; padding-bottom: 40px; color: var(--muted); font-size: 13.5px; }
+
+  .preview { position: fixed; right: 16px; bottom: 16px; z-index: 30; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 100px; background: #fff8dc; border: 1px solid #e6cf86; font: 600 12px/1 var(--sans); color: #6b5512; }
+  .preview a { color: inherit; }
+
+  @media (max-width: 900px) {
+    .dash { grid-template-columns: 1fr; }
+    .col-l { position: static; }
+  }
+  @media (max-width: 560px) {
+    .wrap { padding: 0 18px; }
+    .card { padding: 24px 20px; }
+    .mx { grid-template-columns: 1fr; }
+    .mk li { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 14px; }
+    .mk .rb { grid-column: 1 / -1; }
+    .who .nm { display: none; }
+    .quote { font-size: 21px; }
+    .fold { display: block; }
+    .journey:not(.open) .flow li.is-done:not(.keep) { display: none; }
+    .journey.open .fold { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="Bud home">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 29V14.5" stroke="#12201b" stroke-width="2.6" stroke-linecap="round"/><path d="M16 17c0-5.6-3.4-9.7-9.8-10.6C5.3 13 8.5 17 16 17Z" fill="#25705c"/><path d="M16 14.6c.6-4.7 3.8-8 9.4-8C25.4 13 22.1 14.6 16 14.6Z" fill="#25705c" fill-opacity="0.6"/></svg>
+      Bud
+    </a>
+    <nav class="who" id="who" aria-label="Account"></nav>
+  </div>
+</header>
+
+<main id="main"><p class="wrap loading">Loading…</p></main>
+
+<script>
+(function () {
+  'use strict';
+
+  // ======================================================================
+  // Where things are. On mybud.life the page talks to Bud's server; anywhere
+  // else (a local preview) it uses ?api=<server>, or with none, sample data
+  // picked by ?sample=plan|report|partway|none.
+  // ======================================================================
+  var LIVE = /(^|\.)mybud\.life$/.test(location.hostname);
+  var params = new URLSearchParams(location.search);
+  if (!LIVE && params.get('api')) { try { localStorage.setItem('bud-me-api', params.get('api')); } catch (e) {} }
+  var API = LIVE ? 'https://api.mybud.life' : (function () { try { return localStorage.getItem('bud-me-api') || ''; } catch (e) { return ''; } })();
+  var SAMPLE = !LIVE && !API ? (params.get('sample') || 'plan') : '';
+  var ASSESS_URL = LIVE ? '/assessment' : '/assessment.html';
+  var REPORT_URL = LIVE ? '/report' : '/report.html';
+  var WA_BUD = 'https://wa.me/15672352765';
+  var WA_START = WA_BUD + '?text=Hi%20bud%2C%20lets%20get%20started%21';
+  var WA_TEAM = 'https://wa.me/919041926882';
+
+  var SESSION = 'bud-me-v1';        // {s: token, exp: ISO time}
+  var START = 'bud-me-start';       // a number handed over by the assessment
+  var STORE = 'bud-assessment-v1';  // the assessment page's own state
+  var RSTORE = 'bud-report-v2';     // the report page's checkout state (this tab)
+
+  var main = document.getElementById('main');
+  var who = document.getElementById('who');
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function getJSON(store, key) { try { return JSON.parse(store.getItem(key)); } catch (e) { return null; } }
+  function setJSON(store, key, val) { try { store.setItem(key, JSON.stringify(val)); } catch (e) {} }
+  function drop(store, key) { try { store.removeItem(key); } catch (e) {} }
+
+  var CHECK = '<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var ARROW = '<svg class="i" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
+
+  function session() {
+    var s = getJSON(localStorage, SESSION);
+    if (!s || !s.s) return '';
+    if (s.exp && Date.parse(s.exp) < Date.now()) { drop(localStorage, SESSION); return ''; }
+    return s.s;
+  }
+
+  function post(path, body) {
+    if (!API) return Promise.resolve({ ok: false, status: 0, data: null });
+    return fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
+      .then(function (res) {
+        return res.json().catch(function () { return null; }).then(function (data) { return { ok: res.ok, status: res.status, data: data }; });
+      })
+      .catch(function () { return { ok: false, status: 0, data: null }; });
+  }
+  function reason(res) {
+    var d = res && res.data && res.data.detail;
+    if (d && typeof d === 'object') return d;
+    return { code: typeof d === 'string' ? d : (res && res.status === 0 ? 'offline' : 'error') };
+  }
+
+  function setWho(html) { who.innerHTML = html || ''; }
+  function signOutLink() { return '<button type="button" data-act="signout">Sign out</button>'; }
+  function chip(name) {
+    var n = String(name || '').trim();
+    return n ? '<span class="me"><span class="avatar">' + esc(n.charAt(0).toUpperCase()) + '</span><span class="nm">' + esc(n) + '</span></span>' : '';
+  }
+
+  // ======================================================================
+  // Signing in: their WhatsApp number, then the code Bud sends there.
+  // ======================================================================
+  var form = { code: '+91', number: '', step: 'number', sentAt: 0, error: '' };
+  var CODES = [['+91', 'India +91'], ['+1', 'US / Canada +1'], ['+971', 'UAE +971'], ['+44', 'UK +44'], ['other', 'Other']];
+  var ERR = {
+    bad_phone: 'That doesn’t look like a WhatsApp number. Check it and try again.',
+    wait: 'A code is on its way. Wait a few seconds before asking again.',
+    too_many: 'Too many tries for now. Please try again in an hour.',
+    not_sent: 'We couldn’t send the code just now. Please try again in a minute.',
+    expired: 'That code has expired. Send a new one.',
+    too_many_tries: 'Too many wrong tries. Send a new code.',
+    offline: 'Couldn’t reach Bud. Check your connection and try again.',
+    error: 'Something went wrong. Please try again.'
+  };
+
+  function shown() {
+    if (form.code === 'other') return form.number;
+    return form.code + ' ' + form.number;
+  }
+
+  function renderSignIn() {
+    setWho('<a href="' + ASSESS_URL + '">Take the assessment</a>');
+    var err = form.error ? '<p class="err" role="alert">' + esc(form.error) + '</p>' : '';
+    var body;
+    if (form.step === 'number') {
+      body = '<form class="form" data-form="number" novalidate>' +
+        '<label class="flabel" for="f-number">WhatsApp number</label>' +
+        '<div class="phone"><select class="cc" id="f-cc" aria-label="Country code">' +
+          CODES.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === form.code ? ' selected' : '') + '>' + (c[0] === 'other' ? 'Other' : c[0]) + '</option>'; }).join('') +
+        '</select><input class="input" id="f-number" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="' + (form.code === 'other' ? '+ country code and number' : '98765 43210') + '" value="' + esc(form.number) + '"></div>' +
+        err +
+        '<button type="submit" class="btn btn-block">Send code</button></form>';
+    } else {
+      var wait = Math.max(0, 30 - Math.floor((Date.now() - form.sentAt) / 1000));
+      body = '<form class="form" data-form="code" novalidate>' +
+        '<span class="flabel">WhatsApp number</span>' +
+        '<div class="known"><b>' + esc(shown()) + '</b><button type="button" class="link" data-act="change">Change</button></div>' +
+        '<label class="flabel" for="otp-0" style="margin-top:26px">Enter the 6-digit code</label>' +
+        '<div class="otp">' + [0, 1, 2, 3, 4, 5].map(function (i) {
+          // No maxlength: a code typed fast, pasted or autofilled lands in one
+          // box first, and the input handler spreads it across the six.
+          return '<input id="otp-' + i + '" inputmode="numeric" pattern="[0-9]*" aria-label="Digit ' + (i + 1) + '"' + (i === 0 ? ' autocomplete="one-time-code"' : ' autocomplete="off"') + '>';
+        }).join('') + '</div>' +
+        err +
+        '<button type="submit" class="btn btn-block">Sign in</button>' +
+        '<p class="fine" id="resend">' + (wait ? 'Didn’t get it? Send again in 0:' + (wait < 10 ? '0' : '') + wait : 'Didn’t get it? <button type="button" class="link" data-act="resend">Send again</button>') + '</p></form>';
+    }
+    main.innerHTML = '<section class="wrap auth"><h1 class="h-xl">Welcome back.</h1>' +
+      '<p class="lede">We’ll send you a code on WhatsApp.</p>' + body +
+      '<p class="new">New here? <a class="link" href="' + ASSESS_URL + '">Take the free assessment</a></p></section>';
+    if (form.step === 'number') {
+      var sel = document.getElementById('f-cc');
+      sel.addEventListener('change', function () { form.code = sel.value; form.number = document.getElementById('f-number').value; renderSignIn(); document.getElementById('f-number').focus(); });
+      var num = document.getElementById('f-number');
+      if (window.matchMedia('(min-width: 641px)').matches) num.focus();
+    } else {
+      wireOtp();
+      tickResend();
+    }
+  }
+
+  var resendTimer = null;
+  function tickResend() {
+    clearInterval(resendTimer);
+    resendTimer = setInterval(function () {
+      var p = document.getElementById('resend');
+      if (!p || form.step !== 'code') { clearInterval(resendTimer); return; }
+      var wait = Math.max(0, 30 - Math.floor((Date.now() - form.sentAt) / 1000));
+      if (wait) p.innerHTML = 'Didn’t get it? Send again in 0:' + (wait < 10 ? '0' : '') + wait;
+      else { p.innerHTML = 'Didn’t get it? <button type="button" class="link" data-act="resend">Send again</button>'; clearInterval(resendTimer); }
+    }, 1000);
+  }
+
+  function wireOtp() {
+    var boxes = [].slice.call(document.querySelectorAll('.otp input'));
+    function fill(digits, from) {
+      digits.split('').forEach(function (d, k) { if (boxes[from + k]) boxes[from + k].value = d; });
+      var nextEmpty = boxes.filter(function (b) { return !b.value; })[0];
+      (nextEmpty || boxes[5]).focus();
+      if (!nextEmpty) submitCode();
+    }
+    boxes.forEach(function (b, i) {
+      b.addEventListener('input', function () {
+        var d = b.value.replace(/\D/g, '');
+        if (d.length > 1) { b.value = ''; fill(d.slice(0, 6 - i), i); return; }
+        b.value = d;
+        if (d && boxes[i + 1]) boxes[i + 1].focus();
+        if (boxes.every(function (x) { return x.value; })) submitCode();
+      });
+      b.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Backspace' && !b.value && boxes[i - 1]) { boxes[i - 1].focus(); boxes[i - 1].value = ''; }
+      });
+      b.addEventListener('paste', function (ev) {
+        var t = ((ev.clipboardData || window.clipboardData).getData('text') || '').replace(/\D/g, '');
+        if (!t) return;
+        ev.preventDefault();
+        fill(t.slice(0, 6), 0);
+      });
+    });
+    boxes[0].focus();
+  }
+
+  var busy = false;
+  function sendCode() {
+    if (busy) return;
+    var input = document.getElementById('f-number');
+    if (input) form.number = input.value.trim();
+    var digits = form.number.replace(/\D/g, '');
+    if (digits.length < 6) { form.error = ERR.bad_phone; return renderSignIn(); }
+    form.error = '';
+    busy = true;
+    var btn = main.querySelector('button[type="submit"]');
+    if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
+    var done = function (res) {
+      busy = false;
+      if (!res.ok) {
+        var r = reason(res);
+        // "wait" means a code went out moments ago: on the number step that
+        // is a code to type, so carry on to it; anything else is said where
+        // they are, and a bad number sends them back to fix it.
+        if (r.code !== 'wait' || form.step === 'code') {
+          form.error = ERR[r.code] || ERR.error;
+          if (r.code === 'bad_phone') form.step = 'number';
+          renderSignIn();
+          return;
+        }
+      }
+      form.error = '';
+      form.step = 'code';
+      form.sentAt = res.ok ? Date.now() : (form.sentAt || Date.now());
+      renderSignIn();
+    };
+    if (!API) return done({ ok: true });
+    post('/me/code', { phone_code: form.code, phone: form.number }).then(done);
+  }
+
+  function submitCode() {
+    if (busy) return;
+    var code = [].slice.call(document.querySelectorAll('.otp input')).map(function (b) { return b.value; }).join('');
+    if (code.length !== 6) return;
+    busy = true;
+    var btn = main.querySelector('button[type="submit"]');
+    if (btn) { btn.disabled = true; btn.textContent = 'Signing in…'; }
+    var done = function (res) {
+      busy = false;
+      if (!res.ok) {
+        var r = reason(res);
+        form.error = r.code === 'wrong_code'
+          ? 'That code isn’t right.' + (r.left ? ' ' + r.left + (r.left === 1 ? ' try' : ' tries') + ' left.' : '')
+          : (ERR[r.code] || ERR.error);
+        return renderSignIn();
+      }
+      form.error = '';
+      setJSON(localStorage, SESSION, { s: res.data.session, exp: res.data.expires });
+      loadPage();
+    };
+    if (!API) { setJSON(localStorage, SESSION, { s: 'sample', exp: new Date(Date.now() + 864e5).toISOString() }); busy = false; return loadPage(); }
+    post('/me/verify', { phone_code: form.code, phone: form.number, code: code }).then(done);
+  }
+
+  // ======================================================================
+  // The page behind the sign-in.
+  // ======================================================================
+  function loadPage() {
+    var s = session();
+    if (!s) return renderSignIn();
+    main.innerHTML = '<p class="wrap loading">Loading…</p>';
+    if (!API) return route(SAMPLES[SAMPLE] || SAMPLES.plan);
+    post('/me', { session: s }).then(function (res) {
+      if (res.status === 401) { drop(localStorage, SESSION); form.step = 'number'; return renderSignIn(); }
+      if (!res.ok || !res.data) {
+        main.innerHTML = '<section class="wrap narrow"><h1 class="h-xl">Couldn’t load your page.</h1><p class="lede">' + ERR.offline + '</p>' +
+          '<button type="button" class="btn" data-act="retry">Try again</button></section>';
+        return;
+      }
+      route(res.data);
+    });
+  }
+
+  var data = null;
+  function route(d) {
+    data = d;
+    if (d.view === 'plan') return renderPlan(d);
+    if (d.view === 'report') return toReport(d.assessment, null, d);
+    if (d.view === 'partway') return renderPartway(d);
+    return renderNone(d);
+  }
+
+  // The assessment and report pages keep their own state; handing an
+  // assessment over is writing it there, exactly as finishing it would have.
+  function answersOf(a) {
+    var given = {};
+    Object.keys(a.answers || {}).forEach(function (k) { given[k] = a.answers[k]; });
+    if (a.name) given.name = a.name;
+    if (a.phone) { given.phone_code = a.phone_code || '+91'; given.phone = a.phone; }
+    return given;
+  }
+
+  function toAssessment(a, fresh) {
+    var state = fresh
+      ? { answers: { name: a.name || '', phone_code: a.phone_code || '+91', phone: a.phone || '' }, at: 'intro', started: false, done: false }
+      : { answers: answersOf(a), aid: a.aid, at: 'intro', started: true, done: false, resumeAt: a.step || '', jump: !!a.step };
+    if (!fresh && a.t) { state.t = a.t; state.lock = { name: !!a.name }; }
+    state.savedAt = Date.now();
+    setJSON(localStorage, STORE, state);
+    drop(sessionStorage, STORE);
+    location.href = ASSESS_URL;
+  }
+
+  function toReport(a, book, d) {
+    if (!a) return renderNone(d || {});
+    main.innerHTML = '<p class="wrap loading">Opening your report…</p>';
+    var state = { answers: answersOf(a), aid: a.aid, done: true, at: 'done', started: true, savedAt: Date.now() };
+    if (d && d.view === 'report') state.welcome = { name: (d.first_name || ''), on: a.on || '' };
+    // They already have the plan: the report page shows the report and the way
+    // back here, never the plan to buy again.
+    if (d && d.view === 'plan' && !book) state.owned = true;
+    setJSON(localStorage, STORE, state);
+    drop(sessionStorage, STORE);
+    if (book) setJSON(sessionStorage, RSTORE, { purchase: book.purchase, contact: book.contact || {} });
+    else drop(sessionStorage, RSTORE);
+    location.replace(REPORT_URL);
+  }
+
+  function renderPartway(d) {
+    var a = d.assessment || {};
+    var total = a.total || 20, at = Math.min(Math.max(a.at_question || 1, 1), total);
+    var answered = at - 1, left = Math.max(1, Math.ceil((total - answered) * 12 / 60));
+    setWho(chip(d.first_name) + signOutLink());
+    main.innerHTML = '<section class="wrap narrow">' +
+      '<h1 class="h-xl">Welcome back' + (d.first_name ? ', ' + esc(d.first_name) : '') + '.</h1>' +
+      '<p class="lede">Your answers' + (a.on ? ' from ' + esc(a.on) : '') + ' are saved. Pick up at question ' + at + '.</p>' +
+      '<div class="prog"><i style="width:' + Math.round(answered / total * 100) + '%"></i></div>' +
+      '<div class="prog-meta"><span>' + answered + ' of ' + total + ' answered</span><span>About ' + left + (left === 1 ? ' minute' : ' minutes') + ' left</span></div>' +
+      '<button type="button" class="btn" data-act="resume">Continue the assessment ' + ARROW + '</button>' +
+      '<p class="alt">Rather begin again? <button type="button" class="link" data-act="restart">Start over</button></p></section>';
+  }
+
+  function renderNone(d) {
+    setWho(signOutLink());
+    main.innerHTML = '<section class="wrap narrow"><h1 class="h-xl">Welcome' + (d && d.first_name ? ', ' + esc(d.first_name) : '') + '.</h1>' +
+      '<p class="lede">There’s no assessment for this number yet. It takes about five minutes.</p>' +
+      '<a class="btn" href="' + ASSESS_URL + '">Take the free assessment ' + ARROW + '</a></section>';
+  }
+
+  function greeting() {
+    var h = new Date().getHours();
+    return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  }
+
+  function stepsHtml(steps) {
+    var doneCount = steps.filter(function (s) { return s.state === 'done'; }).length;
+    var lastDone = -1;
+    steps.forEach(function (s, i) { if (s.state === 'done') lastDone = i; });
+    var fold = doneCount >= 3 ? '<button type="button" class="fold" data-act="unfold">' + doneCount + ' of ' + steps.length + ' steps done <span>· show all</span></button>' : '';
+    return fold + '<ol class="flow" aria-label="Your plan, step by step">' + steps.map(function (s, i) {
+      var st = s.state || 'later';
+      var tag = st === 'now' ? ' <i class="tag">You are here</i>' : st === 'next' ? ' <i class="tag soft">Next</i>' : '';
+      var act = '';
+      if (s.action === 'book' && st !== 'done') act = '<button type="button" class="link act" data-act="book">Pick a day and time</button>';
+      if (s.action === 'send_report' && st !== 'done') act = '<a class="link act" href="' + WA_TEAM + '?text=' + encodeURIComponent('Hi, here’s my blood report for my Bud plan.') + '">Send it on WhatsApp</a>';
+      return '<li class="is-' + st + (i === lastDone ? ' keep' : '') + '"' + (st === 'now' ? ' aria-current="step"' : '') + '>' +
+        '<span class="node" aria-hidden="true">' + (st === 'done' ? CHECK : '') + '</span>' +
+        '<div><b>' + (st === 'done' ? '<span class="sr">Done: </span>' : '') + esc(s.title) + tag + '</b>' +
+        (s.detail ? '<span>' + esc(s.detail) + '</span>' : '') + act + '</div></li>';
+    }).join('') + '</ol>';
+  }
+
+  function nutritionistCard(p) {
+    var n = p.nutritionist || {};
+    var person = '<div class="person"><img src="' + esc(n.photo || '/img/nutritionist-konanki-amala.jpg') + '" alt="">' +
+      '<div><b>' + esc(n.name || 'Your nutritionist') + '</b><small>' + esc(n.role || 'Clinical nutritionist') + '</small></div></div>';
+    if (!p.note) {
+      return '<article class="card"><div class="card-h"><h2>Your nutritionist</h2></div>' + person +
+        '<p class="plain">' + (p.blood ? 'Reads your blood report and your assessment, and prescribes your supplements.'
+                                       : 'Goes through your assessment with you, and prescribes your supplements.') + '</p></article>';
+    }
+    var rx = (p.note.supplements || []).length
+      ? '<h3 class="sub">Your supplements</h3><ul class="rx">' + p.note.supplements.map(function (s) {
+          return '<li><b>' + esc(s.name) + '</b><span>' + esc(s.how) + '</span></li>';
+        }).join('') + '</ul>'
+      : '';
+    return '<article class="card"><div class="card-h"><h2>From your nutritionist</h2>' + (p.note.on ? '<span class="muted">' + esc(p.note.on) + '</span>' : '') + '</div>' +
+      person + '<p class="quote">“' + esc(p.note.text) + '”</p>' + rx + '</article>';
+  }
+
+  function checkinCard(p) {
+    if (!p.checkin_note) return '';
+    return '<article class="card"><div class="card-h"><h2>From your day 45 check-in</h2>' + (p.checkin_note.on ? '<span class="muted">' + esc(p.checkin_note.on) + '</span>' : '') + '</div>' +
+      '<p class="quote">“' + esc(p.checkin_note.text) + '”</p></article>';
+  }
+
+  function reportCard(p) {
+    var r = p.report;
+    if (!r) return '';
+    var rows = (r.markers || []).map(function (m) {
+      var word = m.status === 'low' ? 'Low' : m.status === 'high' ? 'High' : m.status === 'normal' ? 'Normal' : '';
+      return '<li><div class="n"><b>' + esc(m.name) + '</b>' + (m.range ? '<small>' + esc(m.range) + '</small>' : '') + '</div>' +
+        '<div><div class="v">' + esc(m.value) + (m.unit ? '<small>' + esc(m.unit) + '</small>' : '') + '</div>' +
+        (word ? '<div class="w"><i class="dot ' + esc(m.status) + '"></i>' + word + '</div>' : '') + '</div>' +
+        '<div class="rb"><span class="ok" style="left:' + (+m.band[0]) + '%;width:' + (+m.band[1]) + '%"></span><span class="pt ' + esc(m.status) + '" style="left:' + (+m.point) + '%"></span></div></li>';
+    }).join('');
+    return '<article class="card"><div class="card-h"><h2>Blood report</h2>' +
+      (r.file ? '<button type="button" class="link" data-act="file">View full report (PDF)</button>' : '') + '</div>' +
+      (rows ? '<p class="card-sub">' + (r.on ? 'From ' + esc(r.on) + '. ' : '') + 'Key markers:</p><ul class="mk">' + rows + '</ul>' : '') + '</article>';
+  }
+
+  function weekCard(p) {
+    var w = p.week;
+    if (!w) {
+      return '<article class="card"><div class="card-h"><h2>Last 7 days</h2></div>' +
+        '<p class="plain">Send Bud a photo of your meals on WhatsApp, and your week shows up here.</p>' +
+        '<a class="btn" href="' + WA_START + '">Chat with Bud on WhatsApp</a></article>';
+    }
+    var dots = '<div class="wk" aria-label="Days logged">' + w.days.map(function (x) {
+      return '<i class="' + (x.logged ? 'y' : '') + (x.today ? ' t' : '') + '">' + esc(x.letter) + '</i>';
+    }).join('') + '<span>Logged ' + w.logged + ' of 7 days</span></div>';
+    if (w.empty) {
+      return '<article class="card"><div class="card-h"><h2>Last 7 days</h2><span class="muted">From what you log on WhatsApp</span></div>' + dots +
+        '<p class="plain">Nothing logged yet. Send Bud a photo of your next meal.</p></article>';
+    }
+    var mx = (w.metrics || []).length ? '<ul class="mx">' + w.metrics.map(function (m) {
+      return '<li><div class="area-top"><b>' + esc(m.name) + '</b><span>' + esc(m.value) + '</span></div><div class="bar ' + esc(m.state) + '"><i style="width:' + (+m.pct) + '%"></i></div></li>';
+    }).join('') + '</ul>' : '';
+    var sg = (w.signals || []).length ? '<ul class="notes">' + w.signals.map(function (s) {
+      return '<li><i class="dot ' + esc(s.state) + '"></i><span>' + esc(s.text) + '</span></li>';
+    }).join('') + '</ul>' : '';
+    return '<article class="card"><div class="card-h"><h2>Last 7 days</h2><span class="muted">From what you log on WhatsApp</span></div>' + dots + mx + sg + '</article>';
+  }
+
+  function renderPlan(d) {
+    var p = d.plan;
+    setWho(signOutLink());
+    var three = p.days >= 90;
+    var pct = Math.min(100, Math.round(p.day / p.days * 100));
+    var hero = p.ended
+      ? '<div class="day"><h1 class="ended">Your ' + esc(p.title) + ' ended on ' + esc(p.ends_on) + '.</h1></div>'
+      : '<div class="day"><h1>Day ' + p.day + '</h1><span>of your ' + esc(p.title) + '</span></div>';
+    var meta = '<span><b>Day 0</b>' + esc(p.paid_on) + '</span>' +
+      (three ? '<span class="mid"><b>Day 45 check-in</b>' + esc(p.checkin_on) + '</span>' : '') +
+      '<span><b>Day ' + p.days + '</b>' + esc(p.ends_on) + '</span>';
+    main.innerHTML =
+      '<section class="wrap dash-hero"><p class="hello">' + greeting() + (d.first_name ? ', ' + esc(d.first_name) : '') + '</p>' + hero +
+        '<div class="track" aria-hidden="true"><i style="width:' + (p.ended ? 100 : pct) + '%"></i>' + (three ? '<span class="m" style="left:50%"></span>' : '') + '</div>' +
+        '<div class="track-meta">' + meta + '</div></section>' +
+      '<div class="wrap dash">' +
+        '<div class="col-l"><article class="card journey"><div class="card-h"><h2>Your plan</h2></div>' + stepsHtml(p.steps) + '</article></div>' +
+        '<div class="col-r">' + nutritionistCard(p) + reportCard(p) + checkinCard(p) + weekCard(p) + '</div>' +
+      '</div>' +
+      '<section class="cta-band"><div class="wrap"><div><h2>Log today’s meals on WhatsApp.</h2><p>Everything you send Bud shows up here.</p></div>' +
+        '<div class="acts"><a class="btn btn-light" href="' + WA_BUD + '">Open Bud on WhatsApp</a><a class="t" href="' + WA_TEAM + '">Message our team</a></div></div></section>' +
+      '<div class="wrap pfoot"><span>Only you and your care team can see this page.</span>' +
+        (d.assessment ? '<button type="button" class="link" data-act="report">Your assessment report</button>' : '') + '</div>';
+  }
+
+  function signOut() {
+    var s = session();
+    drop(localStorage, SESSION);
+    // A shared phone: their answers leave with them.
+    drop(localStorage, STORE); drop(sessionStorage, STORE); drop(sessionStorage, RSTORE);
+    form = { code: '+91', number: '', step: 'number', sentAt: 0, error: '' };
+    if (s && API) post('/me/logout', { session: s });
+    renderSignIn();
+  }
+
+  function openFile(btn) {
+    var s = session();
+    if (!s || !API) return;
+    btn.disabled = true;
+    post('/me/file', { session: s }).then(function (res) {
+      btn.disabled = false;
+      if (res.ok && res.data && res.data.url) location.href = res.data.url;
+    });
+  }
+
+  // ======================================================================
+  // Events
+  // ======================================================================
+  document.addEventListener('submit', function (ev) {
+    var f = ev.target.getAttribute('data-form');
+    if (!f) return;
+    ev.preventDefault();
+    if (f === 'number') sendCode(); else submitCode();
+  });
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest('[data-act]');
+    if (!t) return;
+    var act = t.getAttribute('data-act');
+    if (act === 'signout') return signOut();
+    if (act === 'change') { form.step = 'number'; form.error = ''; return renderSignIn(); }
+    if (act === 'resend') { form.error = ''; return sendCode(); }
+    if (act === 'retry') return loadPage();
+    if (act === 'unfold') { var j = t.closest('.journey'); if (j) j.classList.add('open'); return; }
+    if (!data) return;
+    if (act === 'resume') return toAssessment(data.assessment, false);
+    if (act === 'restart') return toAssessment(data.assessment, true);
+    if (act === 'report') return toReport(data.assessment, null, data);
+    if (act === 'book') return toReport(data.assessment, data.plan && data.plan.book, data);
+    if (act === 'file') return openFile(t);
+  });
+
+  // ======================================================================
+  // Sample people, for a local preview only.
+  // ======================================================================
+  var SAMPLES = LIVE ? {} : {
+    plan: { ok: true, view: 'plan', name: 'Priya Nair', first_name: 'Priya',
+      assessment: { aid: 'sample', done: true, name: 'Priya Nair', phone_code: '+91', phone: '98111 22334', answers: {}, on: 'Sat 12 Dec' },
+      plan: { key: 'm3_test', title: '3-month plan', days: 90, blood: 'test', day: 18, ended: false, paid_on: 'Mon 14 Dec', ends_on: 'Sun 14 Mar', checkin_on: 'Thu 28 Jan',
+        steps: [
+          { key: 'assessment', title: 'Health assessment', state: 'done', detail: 'Sat 12 Dec' },
+          { key: 'paid', title: 'Plan paid', state: 'done', detail: 'Mon 14 Dec · 3-month plan' },
+          { key: 'book', title: 'Blood test booked', state: 'done', detail: 'Wed 16 Dec, 7–8 AM' },
+          { key: 'sample', title: 'Blood sample collected', state: 'done', detail: 'Wed 16 Dec, at home' },
+          { key: 'report', title: 'Blood report ready', state: 'done', detail: 'Fri 18 Dec' },
+          { key: 'consult', title: 'Nutritionist consultation', state: 'done', detail: 'Mon 21 Dec' },
+          { key: 'supplements', title: 'Supplements delivered', state: 'done', detail: 'Thu 24 Dec' },
+          { key: 'follow', title: 'Follow your plan', state: 'now', detail: 'Log on WhatsApp, take your supplements.' },
+          { key: 'checkin', title: 'Day 45 check-in', state: 'next', detail: 'Thu 28 Jan' },
+          { key: 'end', title: 'Plan ends', state: 'later', detail: 'Sun 14 Mar' }
+        ],
+        nutritionist: { name: 'Ms. Konanki Amala', role: 'Clinical nutritionist', photo: '/img/nutritionist-konanki-amala.jpg' },
+        note: { on: 'Mon 21 Dec', text: 'Your vitamin D and B12 are low, which fits the tiredness you mentioned. Add a protein to breakfast every day, like curd, paneer or a besan chilla. We’ll see how your energy is at day 45.',
+          supplements: [{ name: 'Vitamin D3', how: 'Once a week, after lunch' }, { name: 'Vitamin B12', how: 'Every morning' }, { name: 'Iron + folic acid', how: 'Every evening' }] },
+        checkin_note: null,
+        report: { on: 'Fri 18 Dec', file: true, markers: [
+          { name: 'Vitamin D', value: '14', unit: 'ng/mL', range: 'Normal 30 to 100 ng/mL', status: 'low', band: [25, 58.3], point: 11.7 },
+          { name: 'Vitamin B12', value: '186', unit: 'pg/mL', range: 'Normal 200 to 900 pg/mL', status: 'low', band: [20, 70], point: 18.6 },
+          { name: 'Haemoglobin', value: '11.4', unit: 'g/dL', range: 'Normal 12 to 15.5 g/dL', status: 'low', band: [40, 35], point: 34 },
+          { name: 'HbA1c', value: '5.3', unit: '%', range: 'Normal below 5.7 %', status: 'normal', band: [0, 56.7], point: 43.3 },
+          { name: 'TSH', value: '2.4', unit: 'mIU/L', range: 'Normal 0.4 to 4 mIU/L', status: 'normal', band: [6.7, 60], point: 40 }] },
+        week: { logged: 6, days: [{ letter: 'S', logged: true }, { letter: 'S', logged: true }, { letter: 'M', logged: true }, { letter: 'T', logged: false }, { letter: 'W', logged: true }, { letter: 'T', logged: true }, { letter: 'F', logged: true, today: true }],
+          metrics: [{ name: 'Protein', value: '58 of 74 g a day', pct: 78, state: 'fair' }, { name: 'Calories', value: '1,290 of 1,340 a day', pct: 96, state: 'good' },
+            { name: 'Supplements', value: 'logged on 6 of 7 days', pct: 86, state: 'good' }, { name: 'Water', value: '2.1 of 3 L a day', pct: 70, state: 'fair' }],
+          signals: [{ state: 'fair', text: 'Protein was short on 5 of 6 days, by about 16 g a day.' }, { state: 'neutral', text: 'Weight 61.2 kg, down 0.8 kg since you started.' }] } } },
+    fresh: { ok: true, view: 'plan', name: 'Rohan Mehta', first_name: 'Rohan',
+      plan: { key: 'm1_test', title: '1-month plan', days: 30, blood: 'test', day: 0, ended: false, paid_on: 'Tue 8 Dec', ends_on: 'Thu 7 Jan', checkin_on: '',
+        steps: [
+          { key: 'assessment', title: 'Health assessment', state: 'done', detail: 'Tue 8 Dec' },
+          { key: 'paid', title: 'Plan paid', state: 'done', detail: 'Tue 8 Dec · 1-month plan' },
+          { key: 'book', title: 'Book your blood test', state: 'now', detail: 'Pick a day and a time.', action: 'book' },
+          { key: 'sample', title: 'Blood sample collected', state: 'next', detail: 'At your home, fasting.' },
+          { key: 'report', title: 'Blood report ready', state: 'later', detail: '' },
+          { key: 'consult', title: 'Nutritionist consultation', state: 'later', detail: '' },
+          { key: 'supplements', title: 'Supplements delivered', state: 'later', detail: '' },
+          { key: 'end', title: 'Plan ends', state: 'later', detail: 'Thu 7 Jan' }
+        ],
+        nutritionist: { name: 'Ms. Konanki Amala', role: 'Clinical nutritionist', photo: '/img/nutritionist-konanki-amala.jpg' },
+        note: null, checkin_note: null, week: null } },
+    partway: { ok: true, view: 'partway', name: 'Priya Nair', first_name: 'Priya',
+      assessment: { aid: 'sample', done: false, name: 'Priya Nair', phone_code: '+91', phone: '98111 22334', answers: {}, at_question: 13, total: 20, step: 'sleep_hours', on: 'Fri 11 Dec' } },
+    none: { ok: true, view: 'none', name: '', first_name: '' }
+  };
+
+  // ======================================================================
+  // Start: a number handed over by the assessment ("You've taken this
+  // before") gets its code at once; a session opens the page; else sign in.
+  // ======================================================================
+  var start = getJSON(localStorage, START);
+  drop(localStorage, START);
+  if (!session() && start && start.phone && Date.now() - (start.at || 0) < 10 * 60 * 1000) {
+    form.code = start.phone_code || '+91';
+    form.number = start.phone;
+    if (start.send) { renderSignIn(); sendCode(); return; }
+  }
+  loadPage();
+})();
+</script>
+</body>
+</html>

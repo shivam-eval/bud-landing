@@ -295,6 +295,10 @@
   .empty h1 { margin: 0; font: 400 clamp(38px, 5vw, 52px)/1.05 var(--serif); }
   .empty p { margin: 14px 0 0; color: var(--ink-2); font-size: 17px; }
   .empty .btn { margin-top: 26px; }
+  .empty .again { margin-top: 22px; font-size: 15px; color: var(--muted); }
+  .retake { padding-top: 34px; color: var(--muted); font-size: 15px; }
+  .retake button { padding: 0; border: 0; background: none; cursor: pointer; }
+  .done .page { margin: 22px 0 0; color: var(--ink-2); font-size: 15.5px; }
 
   .preview { position: fixed; right: 16px; top: 76px; z-index: 30; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 100px; background: #fff8dc; border: 1px solid #e6cf86; font: 600 12px/1 var(--sans); color: #6b5512; box-shadow: 0 8px 20px -12px rgba(0, 0, 0, 0.35); }
   .preview a { color: inherit; }
@@ -481,8 +485,24 @@
       medicines: 'no', supplements: ['none'], allergies: 'no', deficiencies: ['vitd', 'b12'] }
   };
 
-  function load(key) { try { return JSON.parse(sessionStorage.getItem(key)); } catch (e) { return null; } }
-  function store(key, val) { try { sessionStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+  // The finished assessment is kept on this device for 30 days, as the
+  // assessment page keeps it (2026-12-08), so somebody who comes back finds
+  // their report rather than twenty questions. The checkout - an address, a
+  // payment on the way - stays in this tab only. The 30 days are inline:
+  // `load` runs before a `var` further down would be set.
+  function load(key) {
+    if (key === STORE) {
+      var kept = null;
+      try { kept = JSON.parse(localStorage.getItem(key)); } catch (e) {}
+      if (kept && kept.savedAt && Date.now() - kept.savedAt > 30 * 864e5) { kept = null; try { localStorage.removeItem(key); } catch (e) {} }
+      if (kept) return kept;
+    }
+    try { return JSON.parse(sessionStorage.getItem(key)); } catch (e) { return null; }
+  }
+  function store(key, val) {
+    if (key === STORE) { val.savedAt = Date.now(); try { localStorage.setItem(key, JSON.stringify(val)); return; } catch (e) {} }
+    try { sessionStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  }
 
   var params = new URLSearchParams(location.search);
 
@@ -912,6 +932,7 @@
 
   function hero() {
     var who = R.first ? esc(R.first) + ', here’s' : 'Here’s';
+    var welcome = saved && saved.welcome;
     // Outside India the plan has no blood test, so nothing here promises one.
     var lede = R.signals.length
       ? (R.abroad ? 'A few likely gaps stand out. Your clinical nutritionist goes through them with you and prescribes what you need.'
@@ -925,8 +946,10 @@
         '<div class="bar ' + x.status + '" role="meter" aria-label="' + esc(x.name) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + x.score + '"><i data-w="' + x.score + '"></i></div></li>';
     }).join('');
     return '<section class="wrap hero">' +
-      '<h1>' + who + ' what your answers say.</h1>' +
-      '<p>' + lede + '</p>' +
+      (welcome
+        ? '<h1>Welcome back' + (welcome.name ? ', ' + esc(welcome.name) : '') + '.</h1>' +
+          '<p>Your report' + (welcome.on ? ' from ' + esc(welcome.on) : '') + ' is saved here. ' + lede + '</p>'
+        : '<h1>' + who + ' what your answers say.</h1>' + '<p>' + lede + '</p>') +
       '<div class="panel">' +
         '<div class="score">' +
           '<div class="ring" role="img" aria-label="Health score ' + R.score + ' out of 100, ' + esc(R.scoreWord) + '">' +
@@ -1127,6 +1150,15 @@
         (fromChat ? 'Back to WhatsApp' : 'Chat with Bud on WhatsApp') + '</a></div></section>';
   }
 
+  // Somebody whose answers have changed - or who is not the person whose
+  // report this phone kept - starts a new one (2026-12-08). Not from a
+  // WhatsApp link, whose assessment is tied to their number.
+  function retake() {
+    if (fromChat || sample) return '';
+    var on = saved && saved.welcome && saved.welcome.on;
+    return '<p class="wrap retake">Things changed' + (on ? ' since ' + esc(on) : '') + '? <button type="button" class="link" data-act="retake">Retake the assessment</button></p>';
+  }
+
   function footer() {
     return '<footer class="foot"><div class="wrap"><span>Based on your answers only — not a diagnosis. © 2026 Bud</span>' +
       '<nav><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav></div></footer>';
@@ -1140,7 +1172,18 @@
   }
 
   function renderReport() {
-    main.innerHTML = hero() + signals() + plan() + questions() + onWhatsApp() + footer() + previewPill();
+    // Somebody who already has the plan, opening their report from
+    // mybud.life/me (2026-12-08): the report, and the way back - never the
+    // plan to buy again.
+    if (saved && saved.owned) {
+      main.innerHTML = hero() + signals() + '<section class="wrap sec wa-alt"><div class="wa-row"><div><h2>Your plan</h2>' +
+        '<p>Every step, your blood report and your nutritionist’s notes.</p></div>' +
+        '<a class="btn" href="/me">Back to your plan</a></div></section>' + footer();
+      stickyEl.innerHTML = '';
+      animate();
+      return;
+    }
+    main.innerHTML = hero() + signals() + plan() + questions() + onWhatsApp() + retake() + footer() + previewPill();
     sticky();
     animate();
     watchSticky();
@@ -1595,7 +1638,8 @@
         (fromChat ? 'Back to WhatsApp' : 'Chat with Bud on WhatsApp') + '</a>';
     main.innerHTML = '<section class="wrap done">' +
       '<span class="done-ico">' + ico('check') + '</span>' + top + book +
-      flowHtml(journey(key, p)) + meanwhile +
+      flowHtml(journey(key, p)) +
+      '<p class="page">Follow every step on <a class="link" href="/me">your Bud page</a>.</p>' + meanwhile +
       '<p class="back"><a class="link" href="#" data-act="back-to-report">Back to your report</a></p>' +
     '</section>' + footer() + previewPill();
     stickyEl.innerHTML = '';
@@ -1702,6 +1746,12 @@
     else if (act === 'recheck') { renderConfirming(); confirmPaid(4); }
     else if (act === 'retry') { delete r.pending; keep(); renderReport(); }
     else if (act === 'back-to-report') { ev.preventDefault(); if (r.purchase && r.purchase.preview) delete r.purchase; keep(); renderReport(); window.scrollTo(0, 0); }
+    else if (act === 'retake') {
+      // A new assessment from question 1. The old one stays on Bud's server
+      // (and on mybud.life/me); only this device forgets it.
+      try { localStorage.removeItem(STORE); sessionStorage.removeItem(STORE); sessionStorage.removeItem(RSTORE); } catch (e) {}
+      location.href = '/assessment';
+    }
   });
 
   // A length picked, or the blood-test line tapped: the card is rebuilt (every
@@ -1765,7 +1815,8 @@
     var mid = saved && !saved.done && saved.answers && Object.keys(saved.answers).length;
     main.innerHTML = '<section class="wrap empty"><h1>' + (mid ? 'Finish your assessment first' : 'Your report starts with the assessment') + '</h1>' +
       '<p>' + (mid ? 'You’re part-way through. Finish it and your report appears here.' : 'Answer a few questions and your report appears here straight away.') + '</p>' +
-      '<a class="btn" href="/assessment">' + (mid ? 'Continue the assessment' : 'Start the assessment') + ico('arrow') + '</a></section>';
+      '<a class="btn" href="/assessment">' + (mid ? 'Continue the assessment' : 'Start the assessment') + ico('arrow') + '</a>' +
+      (mid ? '' : '<p class="again">Already taken it? <a class="link" href="/me">Log in</a></p>') + '</section>';
     return;
   }
   R = buildReport();

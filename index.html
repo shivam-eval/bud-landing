@@ -342,6 +342,9 @@
     .nav-right { justify-self: end; }
   }
   .nav-right { display: flex; align-items: center; gap: 18px; }
+  /* Back to their own page (2026-12-08): plain text beside the button, never a second button. */
+  .nav-login { color: var(--ink); font: 600 14.5px/1 var(--sans); text-decoration: none; white-space: nowrap; }
+  .nav-login:hover { color: var(--brand-700); }
   .nav .btn { min-height: 44px; font-size: 14px; padding-left: 18px; }
   .nav .btn-arrow { width: 32px; height: 32px; }
 
@@ -1331,7 +1334,8 @@
   /* ---------- Responsive ---------- */
   @media (max-width: 980px) {
     .nav-links, .nav .btn { display: none; }
-    .menu { display: block; margin-left: auto; }
+    .nav-right { margin-left: auto; }
+    .menu { display: block; margin-left: 0; }
     .hero-ctas .hero-cta-small { display: inline-flex; }
   }
   @media (max-width: 1100px) {
@@ -1528,6 +1532,7 @@
           <a href="/blog">Blog</a>
         </div>
         <div class="nav-right">
+          <a class="nav-login" href="/me">Log in</a>
           <a class="btn btn-primary" href="/assessment">
             Start the wellness assessment
             <span class="btn-arrow"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -1541,7 +1546,8 @@
             <a href="#faq" style="--i:2">FAQ</a>
             <a href="/blog" style="--i:3">Blog</a>
             <button type="button" data-partner-open style="--i:4">Partner with us</button>
-            <a class="menu-cta" href="/assessment" style="--i:5">Start the wellness assessment</a>
+            <a href="/me" style="--i:5">Log in</a>
+            <a class="menu-cta" href="/assessment" style="--i:6">Start the wellness assessment</a>
           </div>
         </div>
       </nav>
