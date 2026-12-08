@@ -182,9 +182,15 @@
               </div>
             </div>
             <div class="field">
-              <div class="label-row"><label for="weight">Weight</label></div>
+              <div class="label-row">
+                <label for="weight">Weight</label>
+                <div class="seg mini" role="radiogroup" aria-label="Weight unit">
+                  <label><input type="radio" name="wunit" value="kg" checked><span>kg</span></label>
+                  <label><input type="radio" name="wunit" value="lb"><span>lb</span></label>
+                </div>
+              </div>
               <div class="unit-in">
-                <input id="weight" name="weight" type="number" inputmode="decimal" min="25" max="300" step="0.1" placeholder="e.g. 70" autocomplete="off"><i>kg</i>
+                <input id="weight" name="weight" type="number" inputmode="decimal" min="25" max="300" step="0.1" placeholder="e.g. 70" autocomplete="off"><i data-wunit>kg</i>
               </div>
             </div>
           </div>

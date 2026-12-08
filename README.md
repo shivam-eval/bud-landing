@@ -39,7 +39,25 @@ same Lead, CompleteRegistration and Purchase with the phone hashed, under the
 same event ids, so Meta counts each once (`app/services/meta_capi.py` in the
 backend repo). Add nothing to an event without reading that file's rules.
 
+## The report's scores
+
+`report.html` works the report out in the browser, by rules; nothing on the
+server recomputes it. Each of six areas starts at 100 and loses points for
+linked answers, and since 2026-12-09 what somebody reports also holds its area
+down: a symptom, one diagnosed condition, one known deficiency or a BMI out of
+range is Fair at best, and sleep under 7 hours, two gut problems, two
+conditions or a BMI of 30+, and two known deficiencies are Needs attention. The
+overall score is 40% the weakest area and 60% the average, so one bad area
+cannot hide. "What you told us" repeats their symptoms, sleep and conditions
+ahead of the nutrient cards. Before this, a tired user sleeping 5-6 hours was
+told Sleep was Good and "Nothing stands out", and 29 of 32 test profiles -
+diabetes and a BMI of 32 among them - read "Strong foundation".
+
 ## The calculators must give the bot's numbers
+
+Weight can be typed in kg or lb (2026-12-09); the formulas always get
+kilograms. Switching height to ft/in also switches an empty weight box to lb,
+because a US visitor once typed pounds into the kg box and read "Obese class 3".
 
 The two blog calculators compute in the browser from a JSON block on each page
 (`<script type="application/json" id="bud-method">`), which is a copy of

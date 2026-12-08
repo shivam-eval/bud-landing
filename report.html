@@ -112,6 +112,7 @@
   .hi { display: inline-flex; align-items: center; gap: 6px; font: 600 11px/1 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--warn); white-space: nowrap; }
   .sig p { margin: 14px 0 0; color: var(--ink-2); font-size: 15px; line-height: 1.55; }
   .sig .care { margin-top: 10px; color: #8a3b28; font-size: 14px; }
+  .sig.told { grid-column: 1 / -1; }
   .nothing { margin-top: 32px; max-width: 60ch; color: var(--ink-2); font-size: 17px; }
 
   /* ---------- the plan ---------- */
@@ -672,28 +673,52 @@
     var obese = bmi !== null && bmi >= 25;
 
     // ---------- areas ----------
+    // Each area starts at 100 and loses points for answers linked to it. On
+    // top of that, whatever somebody REPORTS holds its area down (owner,
+    // 2026-12-09): a symptom, one diagnosed condition, one known deficiency
+    // or a BMI out of range is Fair at best, and the serious ones - sleep
+    // under 7 hours, two gut problems, two conditions or a BMI of 30+, two
+    // known deficiencies - are Needs attention. Points alone let a tired
+    // person sleeping 5-6 hours read "Sleep: Good", and diabetes or a BMI of
+    // 32 read "Strong foundation": 29 of 32 test profiles did.
+    var FAIR = 65, ATTENTION = 45;
     var energy = 100
       - (sym('tired') ? 30 : 0) - (sym('focus') ? 15 : 0) - (sym('muscle') ? 8 : 0) - (sym('appetite') ? 5 : 0)
       - ({ lt5: 15, '5to6': 8, varies: 6, gt9: 4 }[a.sleep_hours] || 0)
       - (has('conditions', 'anaemia') ? 5 : 0) - (a.activity === 'sedentary' ? 5 : 0);
+    if (sym('tired') || sym('focus') || sym('muscle')) energy = Math.min(energy, FAIR);
+    // Under 5 hours loses more than 5-6, so the two do not read the same.
     var sleep = 100
-      - ({ lt5: 40, '5to6': 22, varies: 18, gt9: 10 }[a.sleep_hours] || 0)
+      - ({ lt5: 60, '5to6': 22, varies: 18, gt9: 10 }[a.sleep_hours] || 0)
       - (sym('sleep') ? 15 : 0)
       - ({ '4plus': 8, '1to3': 3 }[a.alcohol] || 0) - (a.tobacco === 'current' ? 5 : 0);
+    if (anyOf('sleep_hours', ['lt5', '5to6'])) sleep = Math.min(sleep, ATTENTION);
+    else if (anyOf('sleep_hours', ['varies', 'gt9']) || sym('sleep')) sleep = Math.min(sleep, FAIR);
     var gut = 100
       - (sym('bloating') ? 25 : 0) - (sym('bowel') ? 25 : 0)
       - (has('conditions', 'digestive') ? 15 : 0) - (a.gi_surgery === 'yes' ? 10 : 0)
       - (has('conditions', 'liver') ? 5 : 0);
+    var gutTrouble = (sym('bloating') ? 1 : 0) + (sym('bowel') ? 1 : 0) + (has('conditions', 'digestive') ? 1 : 0);
+    if (gutTrouble) gut = Math.min(gut, gutTrouble > 1 ? ATTENTION : FAIR);
     var gaps = {};
     ['b12', 'vitd', 'iron', 'folate', 'calcium', 'other'].forEach(function (k) { if (known(k)) gaps[k] = 1; });
     if (has('conditions', 'anaemia')) gaps.iron = 1;
     if (has('conditions', 'b12')) gaps.b12 = 1;
     if (has('conditions', 'vitd')) gaps.vitd = 1;
+    var gapCount = Object.keys(gaps).length;
+    // Meals out only: restaurants, a canteen or delivery, and nothing cooked
+    // at home or by somebody else ("Others" is often a cook or a tiffin).
+    var eatsOut = anyOf('meal_source', ['restaurants', 'canteen', 'delivery']) && !anyOf('meal_source', ['home', 'other']);
     var nutrition = 100
       - ({ vegan: 12, veg_no_eggs: 8, ovo_veg: 4, veg_dairy_eggs: 4, restricted: 10 }[a.diet] || 0)
-      - Math.min(24, Object.keys(gaps).length * 8)
+      - Math.min(24, gapCount * 8)
       - ({ '4plus': 8, '1to3': 3 }[a.alcohol] || 0) - (a.tobacco === 'current' ? 8 : 0)
-      - (sym('appetite') ? 5 : 0);
+      - (sym('appetite') ? 5 : 0)
+      - (a.meals_per_day === 'irregular' ? 15 : 0) - (eatsOut ? 15 : 0);
+    if (gapCount > 1) nutrition = Math.min(nutrition, ATTENTION);
+    else if (gapCount || anyOf('symptoms', ['hair', 'appetite', 'tingling']) || anyOf('conditions', ['cancer', 'autoimmune'])) {
+      nutrition = Math.min(nutrition, FAIR);
+    }
     var activity = ({ sedentary: 30, lt60: 45, '60to149': 65, '150to300': 85, gt300: 95, not_sure: 55 }[a.activity] || 55)
       - (sym('muscle') ? 8 : 0);
     var metabolic = 100
@@ -702,10 +727,18 @@
       - (has('conditions', 'liver') ? 10 : 0) - (has('conditions', 'heart') ? 12 : 0) - (has('conditions', 'pcos') ? 8 : 0)
       - (has('conditions', 'thyroid') ? 6 : 0) - (kidney ? 8 : 0)
       - ({ sedentary: 8, lt60: 4 }[a.activity] || 0) - (a.tobacco === 'current' ? 10 : 0) - (a.alcohol === '4plus' ? 8 : 0);
+    var conditionCount = ['diabetes', 'bp', 'cholesterol', 'liver', 'heart', 'pcos', 'thyroid', 'kidney']
+      .filter(function (c) { return has('conditions', c); }).length;
+    if (conditionCount > 1 || (bmi !== null && bmi >= 30)) metabolic = Math.min(metabolic, ATTENTION);
+    else if (conditionCount || obese || (bmi !== null && bmi < 18.5)) metabolic = Math.min(metabolic, FAIR);
 
     var areas = [['Energy', energy], ['Sleep', sleep], ['Gut', gut], ['Nutrition', nutrition], ['Activity', activity], ['Metabolic', metabolic]]
       .map(function (x) { var s = clamp(x[1]); return { name: x[0], score: s, status: statusOf(s) }; });
-    var score = Math.round(areas.reduce(function (t, x) { return t + x.score; }, 0) / areas.length);
+    // The overall leans on the weakest area - 40% of it, 60% the average -
+    // so five good areas cannot hide one that needs attention (2026-12-09).
+    var worst = Math.min.apply(null, areas.map(function (x) { return x.score; }));
+    var mean = areas.reduce(function (t, x) { return t + x.score; }, 0) / areas.length;
+    var score = Math.round(0.4 * worst + 0.6 * mean);
     var scoreStatus = score >= 80 ? 'good' : score >= 60 ? 'fair' : 'warn';
     var scoreWord = { good: 'Strong foundation', fair: 'Room to improve', warn: 'Needs attention' }[scoreStatus];
 
@@ -890,8 +923,50 @@
     return {
       first: firstName(a.name),
       areas: areas, score: score, scoreStatus: scoreStatus, scoreWord: scoreWord,
-      signals: shown,
+      signals: shown, told: toldCard(),
       abroad: a.country && a.country !== 'india'
+    };
+  }
+
+  // ---------- what they told us ----------
+  // Their symptoms, sleep and diagnosed conditions said back to them, ahead of
+  // the nutrient cards (owner, 2026-12-09): a tired user sleeping 5-6 hours
+  // was told "Nothing stands out", because a card only shows once one
+  // nutrient adds up enough points. Low B12, Vitamin D or iron they were told
+  // about is left to its own card, which already says so.
+  var TOLD_SYMPTOMS = [['tired', 'frequent tiredness'], ['hair', 'hair fall'], ['bloating', 'bloating or acidity'],
+    ['bowel', 'irregular bowels'], ['sleep', 'poor sleep'], ['muscle', 'muscle weakness or cramps'],
+    ['tingling', 'numbness or tingling'], ['focus', 'trouble concentrating'], ['appetite', 'changes in weight or appetite']];
+  var TOLD_SLEEP = { lt5: 'under 5 hours of sleep', '5to6': '5–6 hours of sleep', varies: 'sleep that varies a lot', gt9: 'over 9 hours of sleep' };
+  var TOLD_CONDITIONS = [['diabetes', 'diabetes or prediabetes'], ['bp', 'high blood pressure'], ['cholesterol', 'high cholesterol'],
+    ['thyroid', 'a thyroid disorder'], ['pcos', 'PCOS'], ['kidney', 'kidney disease'], ['liver', 'a liver condition'],
+    ['heart', 'heart disease or a past stroke'], ['digestive', 'a digestive condition'], ['autoimmune', 'an autoimmune condition'],
+    ['bone', 'low bone density'], ['cancer', 'cancer or its treatment']];
+  // What they typed under "Other", cut on a word boundary.
+  function ownWords(t) {
+    t = String(t || '').replace(/\s+/g, ' ').trim();
+    if (t.length <= 40) return t;
+    t = t.slice(0, 40);
+    return t.slice(0, t.lastIndexOf(' ') > 20 ? t.lastIndexOf(' ') : 40) + '…';
+  }
+  function toldCard() {
+    var told = [], hours = TOLD_SLEEP[a.sleep_hours] || '';
+    TOLD_SYMPTOMS.forEach(function (x) {
+      if (!has('symptoms', x[0])) return;
+      // "5-6 hours of sleep, waking unrefreshed", rather than sleep twice.
+      if (x[0] === 'sleep' && hours) { told.push(hours, 'waking unrefreshed'); hours = ''; return; }
+      told.push(x[1]);
+    });
+    if (hours) told.push(hours);
+    if (has('symptoms', 'other') && ownWords(a.symptoms_other)) told.push(ownWords(a.symptoms_other));
+    TOLD_CONDITIONS.forEach(function (x) { if (has('conditions', x[0])) told.push(x[1]); });
+    if (has('conditions', 'other') && ownWords(a.conditions_other)) told.push(ownWords(a.conditions_other));
+    if (!told.length) return null;
+    return {
+      line: cap(list(told)) + '. Your nutritionist goes through ' + (told.length > 1 ? 'these' : 'it') + ' with you.',
+      // The one caution that changes what may be prescribed, as kidney disease
+      // and a blood thinner do on their own cards.
+      care: has('conditions', 'cancer') ? 'With cancer or its treatment, your nutritionist decides every supplement carefully.' : ''
     };
   }
 
@@ -935,11 +1010,15 @@
     var who = R.first ? esc(R.first) + ', here’s' : 'Here’s';
     var welcome = saved && saved.welcome;
     // Outside India the plan has no blood test, so nothing here promises one.
+    // "Nothing stands out" only when they told us nothing either (2026-12-09).
     var lede = R.signals.length
       ? (R.abroad ? 'A few likely gaps stand out. Your clinical nutritionist goes through them with you and prescribes what you need.'
                   : 'A few likely gaps stand out. A blood test confirms them, and a clinical nutritionist prescribes what you need.')
-      : (R.abroad ? 'Nothing stands out strongly. Your clinical nutritionist goes through your answers with you.'
-                  : 'Nothing stands out strongly. A blood test shows what answers can’t.');
+      : R.told
+        ? (R.abroad ? 'Your answers show what to look at first. Your clinical nutritionist goes through them with you and prescribes what you need.'
+                    : 'Your answers show what to look at first, and a blood test shows what they can’t. A clinical nutritionist prescribes what you need.')
+        : (R.abroad ? 'Nothing stands out strongly. Your clinical nutritionist goes through your answers with you.'
+                    : 'Nothing stands out strongly. A blood test shows what answers can’t.');
     var C = 2 * Math.PI * 52;
     var st = R.scoreStatus;
     var areas = R.areas.map(function (x) {
@@ -967,16 +1046,19 @@
   }
 
   function signals() {
-    var body;
+    var body = '';
+    function card(icon, name, line, care, high) {
+      return '<article class="sig' + (name === 'What you told us' ? ' told' : '') + '"><div class="sig-top">' + ico(icon) + '<h3>' + esc(name) + '</h3>' +
+        (high ? '<span class="hi"><i class="dot warn"></i>High priority</span>' : '') + '</div>' +
+        '<p>' + esc(line) + '</p>' + (care ? '<p class="care">' + esc(care) + '</p>' : '') + '</article>';
+    }
+    // What they told us comes first, on a row of its own.
+    var cards = (R.told ? card('info', 'What you told us', R.told.line, R.told.care, false) : '') +
+      R.signals.map(function (s) { return card(s.icon, s.name, s.line, s.care, s.high); }).join('');
+    if (cards) body = '<div class="sigs">' + cards + '</div>';
     if (!R.signals.length) {
-      body = '<p class="nothing">Many gaps, like low Vitamin D or B12, show no signs at first — ' +
+      body += '<p class="nothing">Many gaps, like low Vitamin D or B12, show no signs at first — ' +
         (R.abroad ? 'your nutritionist looks at these with you.' : 'which is why your plan starts with a blood test.') + '</p>';
-    } else {
-      body = '<div class="sigs">' + R.signals.map(function (s) {
-        return '<article class="sig"><div class="sig-top">' + ico(s.icon) + '<h3>' + esc(s.name) + '</h3>' +
-          (s.high ? '<span class="hi"><i class="dot warn"></i>High priority</span>' : '') + '</div>' +
-          '<p>' + esc(s.line) + '</p>' + (s.care ? '<p class="care">' + esc(s.care) + '</p>' : '') + '</article>';
-      }).join('') + '</div>';
     }
     return '<section class="wrap sec" id="signals"><div class="label">Your signals</div><h2>What stands out</h2>' +
       '<p class="lede">Each one comes from answers you gave. ' +

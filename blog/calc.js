@@ -65,9 +65,13 @@
     return [0, 0];
   }
 
-  function healthyRange(height) {
-    var m = height / 100, b = normalBand();
-    return [pyRound(b[0] * m * m), pyRound(b[1] * m * m)];
+  var LB = 0.45359237;
+
+  // The healthy weight range for a height, in the unit they typed their
+  // weight in: "47–59 kg", or "104–130 lb".
+  function healthyRange(height, pounds) {
+    var m = height / 100, b = normalBand(), k = pounds ? 1 / LB : 1;
+    return pyRound(b[0] * m * m * k) + '–' + pyRound(b[1] * m * m * k) + (pounds ? ' lb' : ' kg');
   }
 
   function bmrFor(weight, age, sex) {
@@ -161,17 +165,51 @@
     return parseFloat(form.elements.cm.value);
   }
 
+  function inPounds(form) {
+    var unit = form.querySelector('input[name="wunit"]:checked');
+    return !!(unit && unit.value === 'lb');
+  }
+
+  // The weight in kilograms, whichever unit it was typed in. Every formula
+  // here is in kilograms.
+  function readWeight(form) {
+    var w = parseFloat(form.elements.weight.value);
+    return inPounds(form) ? w * LB : w;
+  }
+
   function wireUnits(form) {
     var cm = form.querySelector('[data-unit="cm"]');
     var ft = form.querySelector('[data-unit="ft"]');
     if (!cm || !ft) return;
+    var weight = form.elements.weight, mark = form.querySelector('[data-wunit]');
+    // Somebody who switches height to feet almost always means pounds too, so
+    // the weight follows the height - until they pick its unit themselves, and
+    // only while nothing is typed in it, so a number is never re-read
+    // (2026-12-09: a US visitor typed pounds into the kg box and was told
+    // "Obese class 3").
+    var picked = false;
+    function syncWeight() {
+      var lb = inPounds(form);
+      if (mark) mark.textContent = lb ? 'lb' : 'kg';
+      if (weight) {
+        weight.placeholder = lb ? 'e.g. 154' : 'e.g. 70';
+        weight.min = lb ? '55' : '25';
+        weight.max = lb ? '660' : '300';
+      }
+    }
     function sync() {
       var useFt = form.querySelector('input[name="hunit"]:checked').value === 'ft';
       cm.hidden = useFt;
       ft.hidden = !useFt;
+      var follow = form.querySelector('input[name="wunit"][value="' + (useFt ? 'lb' : 'kg') + '"]');
+      if (follow && !picked && weight && weight.value === '') follow.checked = true;
+      syncWeight();
     }
     Array.prototype.forEach.call(form.querySelectorAll('input[name="hunit"]'), function (r) {
       r.addEventListener('change', sync);
+    });
+    Array.prototype.forEach.call(form.querySelectorAll('input[name="wunit"]'), function (r) {
+      r.addEventListener('change', function () { picked = true; syncWeight(); });
     });
     sync();
   }
@@ -194,7 +232,7 @@
 
     function render() {
       var age = parseFloat(form.elements.age.value);
-      var weight = parseFloat(form.elements.weight.value);
+      var weight = readWeight(form);
       var height = readHeight(form);
       var sexEl = form.querySelector('input[name="sex"]:checked');
       var actEl = form.querySelector('input[name="activity"]:checked');
@@ -254,9 +292,8 @@
         t.carbs + ' g</span>. Fibre: <span>' + t.fibre + ' g</span>');
       $('r-steps').innerHTML = steps.map(function (s) { return '<li>' + s + '</li>'; }).join('');
 
-      var range = healthyRange(height);
       $('r-bmi').innerHTML = 'Your BMI is <b>' + t.bmi.toFixed(1) + '</b> (' + band(t.bmi) +
-        ', WHO Asian). Healthy for your height is <b>' + range[0] + '–' + range[1] + ' kg</b>. ' +
+        ', WHO Asian). Healthy for your height is <b>' + healthyRange(height, inPounds(form)) + '</b>. ' +
         '<a href="/blog/bmi-calculator">How BMI is worked out</a>.';
     }
 
@@ -276,7 +313,7 @@
     var lo = 15, hi = 35;
 
     function render() {
-      var weight = parseFloat(form.elements.weight.value);
+      var weight = readWeight(form);
       var height = readHeight(form);
       var ok = inRange(weight, 25, 300) && inRange(height, 120, 230);
       setInvalid(form.elements.weight, form.elements.weight.value !== '' && !inRange(weight, 25, 300));
@@ -285,12 +322,11 @@
       out.hidden = false;
       var value = bmi(weight, height);
       var name = band(value);
-      var range = healthyRange(height);
       $('bmi-value').textContent = value.toFixed(1);
       $('bmi-band').textContent = name;
       $('bmi-band').style.color = name === 'normal' ? 'var(--healthy)' : (name.indexOf('obese') === 0 ? 'var(--warn)' : 'var(--caution)');
       var nb = normalBand();
-      $('bmi-range').innerHTML = 'Healthy for your height: <b>' + range[0] + '–' + range[1] + ' kg</b> (a BMI of ' + nb[0] + ' to ' + nb[1] + ').';
+      $('bmi-range').innerHTML = 'Healthy for your height: <b>' + healthyRange(height, inPounds(form)) + '</b> (a BMI of ' + nb[0] + ' to ' + nb[1] + ').';
       var pos = (Math.max(lo, Math.min(hi, value)) - lo) / (hi - lo) * 100;
       $('bmi-marker').style.left = pos + '%';
     }
