@@ -1456,16 +1456,40 @@
       '<button type="button" class="btn btn-quiet" data-act="retry">Back to my plan</button></div></section>' + footer();
   }
 
-  // The day after tomorrow and the six days after it (owner, 2026-12-08: not
-  // the very next day). Bud's server takes exactly these - a test reads both
-  // (health_plan.FIRST_SLOT_DAY, SLOT_DAYS).
-  var FIRST_SLOT_DAY = 2, SLOT_DAYS = 7;
+  // Which days and windows a home blood test may be asked for (owner,
+  // 2026-12-08), in India's time whatever the phone's zone: today only for a
+  // window starting at least BUFFER_HOURS from now, nothing before the lab
+  // starts collecting on COLLECTION_STARTS, and SLOT_DAYS days from the first
+  // one with a window left. Bud's server takes these - a test reads both
+  // (health_plan.COLLECTION_STARTS, SLOT_DAYS, SLOT_BUFFER).
+  var COLLECTION_STARTS = '2026-12-13', SLOT_DAYS = 7, BUFFER_HOURS = 2;
+  function isoUTC(x) {
+    return x.getUTCFullYear() + '-' + String(x.getUTCMonth() + 1).padStart(2, '0') + '-' + String(x.getUTCDate()).padStart(2, '0');
+  }
+  function addDays(v, n) {
+    var p = v.split('-');
+    return isoUTC(new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n)));
+  }
+  function indiaNow() {
+    var x = new Date(Date.now() + 330 * 60000);
+    return { day: isoUTC(x), mins: x.getUTCHours() * 60 + x.getUTCMinutes() };
+  }
+  // The windows open on a day: all of them on a later day, those starting at
+  // least BUFFER_HOURS from now today. No day picked yet shows them all.
+  function windowsFor(day) {
+    var now = indiaNow();
+    return Object.keys(WINDOWS).filter(function (w) {
+      return !day || day !== now.day || parseInt(w, 10) * 60 >= now.mins + BUFFER_HOURS * 60;
+    });
+  }
   function dayList() {
-    var out = [], d = new Date();
-    for (var i = FIRST_SLOT_DAY; i < FIRST_SLOT_DAY + SLOT_DAYS; i++) {
-      var x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i);
-      out.push({ v: x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'),
-                 wd: x.toLocaleDateString('en-IN', { weekday: 'short' }), dm: x.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) });
+    var now = indiaNow(), out = [];
+    var start = now.day < COLLECTION_STARTS ? COLLECTION_STARTS : now.day;
+    if (!windowsFor(start).length) start = addDays(start, 1);
+    for (var i = 0; i < SLOT_DAYS; i++) {
+      var v = addDays(start, i), p = v.split('-'), x = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+      out.push({ v: v, wd: x.toLocaleDateString('en-IN', { weekday: 'short', timeZone: 'UTC' }),
+                 dm: x.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' }) });
     }
     return out;
   }
@@ -1473,11 +1497,13 @@
     var p = String(v || '').split('-');
     return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }) : v;
   }
-  // Hourly from 6 AM to noon (owner, 2026-12-07). Bud's server takes exactly
-  // these - a test reads both (health_plan.WINDOWS).
+  // Hourly from 6 AM to 2 PM (owner, 2026-12-07 and 2026-12-08), keyed by
+  // start and end hour. Bud's server takes exactly these - a test reads both
+  // (health_plan.WINDOWS).
   var WINDOWS = {
     '6-7': '6–7 AM', '7-8': '7–8 AM', '8-9': '8–9 AM',
-    '9-10': '9–10 AM', '10-11': '10–11 AM', '11-12': '11 AM–12 PM'
+    '9-10': '9–10 AM', '10-11': '10–11 AM', '11-12': '11 AM–12 PM',
+    '12-13': '12–1 PM', '13-14': '1–2 PM'
   };
   // Offered until 2026-12-07: a slot already asked for still reads as a time.
   var OLD_WINDOWS = { '7-9': '7–9 AM', '9-11': '9–11 AM' };
@@ -1541,12 +1567,8 @@
       var addr = draft.address || [c.address, c.city, c.pincode].filter(Boolean).join(', ');
       var addrKnown = addr.trim().length >= 10;
       book = '<div class="book"><h2>Book your home blood test</h2><p>Pick a day and a morning window. It’s usually done fasting.</p>' +
-        '<div class="pick"><span>Day</span><div class="days" role="group" aria-label="Day">' + dayList().map(function (d) {
-          return '<button type="button" class="chipb" data-act="pick-day" data-v="' + d.v + '" aria-label="' + esc(dayWords(d.v)) + '" aria-pressed="' + (draft.day === d.v) + '">' + esc(d.wd) + '<small>' + esc(d.dm) + '</small></button>';
-        }).join('') + '</div></div>' +
-        '<div class="pick"><span>Window</span><div class="wins" role="group" aria-label="Window">' + Object.keys(WINDOWS).map(function (w) {
-          return '<button type="button" class="chipb" data-act="pick-win" data-v="' + w + '" aria-pressed="' + (draft.window === w) + '">' + WINDOWS[w] + '</button>';
-        }).join('') + '</div></div>' +
+        '<div class="pick"><span>Day</span><div class="days" role="group" aria-label="Day">' + dayChips(draft) + '</div></div>' +
+        '<div class="pick"><span>Window</span><div class="wins" role="group" aria-label="Window">' + winChips(draft) + '</div></div>' +
         (addrKnown ? '<div class="pick" id="addr-line"><span>Address</span><div class="known"><span>' + esc(addr) + '</span>' +
           '<button type="button" class="linkb" data-act="edit-addr">Change</button></div></div>' : '') +
         '<div class="field" id="addr-field"' + (addrKnown ? ' hidden' : '') + '><label for="f-saddress">Address</label><textarea class="input" id="f-saddress" maxlength="300">' +
@@ -1581,13 +1603,37 @@
     window.scrollTo(0, 0);
   }
 
+  function dayChips(draft) {
+    return dayList().map(function (d) {
+      return '<button type="button" class="chipb" data-act="pick-day" data-v="' + d.v + '" aria-label="' + esc(dayWords(d.v)) + '" aria-pressed="' + (draft.day === d.v) + '">' + esc(d.wd) + '<small>' + esc(d.dm) + '</small></button>';
+    }).join('');
+  }
+  function winChips(draft) {
+    return windowsFor(draft.day).map(function (w) {
+      return '<button type="button" class="chipb" data-act="pick-win" data-v="' + w + '" aria-pressed="' + (draft.window === w) + '">' + WINDOWS[w] + '</button>';
+    }).join('');
+  }
+  // A day or window picked earlier may have gone since (kept in the browser,
+  // or today's next window passing while the page was open): forget it and
+  // redraw with only what is still open. A day just tapped keeps its chips
+  // (and its focus): only the windows change.
+  function refreshSlotPicker(windowsOnly) {
+    var d = r.slotDraft = r.slotDraft || {};
+    if (d.day && !dayList().some(function (x) { return x.v === d.day; })) delete d.day;
+    if (d.window && windowsFor(d.day).indexOf(d.window) < 0) delete d.window;
+    keep();
+    var days = document.querySelector('.book .days'), wins = document.querySelector('.book .wins');
+    if (days && !windowsOnly) days.innerHTML = dayChips(d);
+    if (wins) wins.innerHTML = winChips(d);
+  }
+
   function requestSlot(btn) {
-    var p = r.purchase, d = r.slotDraft || {};
+    var p = r.purchase;
     var addr = (document.getElementById('f-saddress') || {}).value || '';
     var errBox = document.getElementById('slot-err');
-    // A day picked earlier and kept in the browser may no longer be offered.
-    var offered = dayList().some(function (x) { return x.v === d.day; });
-    var problem = !offered ? 'Pick a day.' : !d.window ? 'Pick a window.' : addr.trim().length < 10 ? 'Add the address for the visit.' : '';
+    refreshSlotPicker();
+    var d = r.slotDraft;
+    var problem = !d.day ? 'Pick a day.' : !d.window ? 'Pick a window.' : addr.trim().length < 10 ? 'Add the address for the visit.' : '';
     errBox.innerHTML = problem ? '<p class="form-err" role="alert">' + esc(problem) + '</p>' : '';
     if (problem === 'Add the address for the visit.') openAddress();
     if (problem) return;
@@ -1603,6 +1649,8 @@
       btn.disabled = false;
       if (res.ok && res.data.slot) { p.slot = res.data.slot; keep(); renderPaid(); return; }
       var code = res.data && res.data.detail;
+      // A window the server found too soon has gone from the page too.
+      if (code === 'bad_day' || code === 'bad_window') { delete d[code === 'bad_day' ? 'day' : 'window']; refreshSlotPicker(); }
       errBox.innerHTML = '<p class="form-err" role="alert">' + esc({ bad_day: 'Pick a day in the next week.', bad_window: 'Pick a window.', bad_address: 'Add the address for the visit.' }[code] || 'Something went wrong. Try again in a minute.') + '</p>';
     });
   }
@@ -1641,6 +1689,8 @@
       if (ta) r.slotDraft.address = ta.value;
       keep();
       t.parentNode.querySelectorAll('.chipb').forEach(function (b) { b.setAttribute('aria-pressed', b === t ? 'true' : 'false'); });
+      // Today shows only the windows still far enough off.
+      if (act === 'pick-day') refreshSlotPicker(true);
     }
     else if (act === 'slot') requestSlot(t);
     else if (act === 'edit-addr') openAddress();
