@@ -15,6 +15,9 @@
  * site's bare host when it is one we do not name, our own ad and campaign
  * ids, and the day.
  *
+ * X, Threads and YouTube are named from their links (t.co, l.threads.com,
+ * youtube.com), their Android apps and, for Threads, its in-app browser.
+ *
  * The Instagram bio links to plain https://mybud.life (owner, 2026-12-09), so
  * a visit from inside Instagram that is not an ad reads "instagram" - bio,
  * story or DM, which look the same from here.
@@ -29,7 +32,7 @@
     'instagram', 'facebook', 'meta',
     'chatgpt', 'perplexity', 'gemini', 'claude', 'copilot',
     'google', 'bing', 'duckduckgo',
-    'reddit', 'linkedin', 'x', 'youtube', 'whatsapp', 'whatsapp_link', 'email',
+    'reddit', 'linkedin', 'x', 'threads', 'youtube', 'whatsapp', 'whatsapp_link', 'email',
     'other', 'direct'
   ];
 
@@ -71,6 +74,7 @@
     [/(^|\.)bing\.com$/, 'bing'],
     [/(^|\.)duckduckgo\.com$/, 'duckduckgo'],
     [/(^|\.)(reddit\.com|redd\.it)$|^reddit\.app\.link$/, 'reddit'],
+    [/(^|\.)threads\.(net|com)$/, 'threads'],
     [/(^|\.)instagram\.com$/, 'instagram'],
     [/(^|\.)(facebook\.com|fb\.com|fb\.me)$/, 'facebook'],
     [/(^|\.)(linkedin\.com|lnkd\.in)$/, 'linkedin'],
@@ -86,6 +90,7 @@
     'com.google.android.googlequicksearchbox': 'google',
     'com.google.android.gm': 'email',
     'com.reddit.frontpage': 'reddit',
+    'com.instagram.barcelona': 'threads',
     'com.instagram.android': 'instagram',
     'com.facebook.katana': 'facebook',
     'com.facebook.lite': 'facebook',
@@ -102,7 +107,8 @@
     gemini: 'gemini', claude: 'claude', copilot: 'copilot',
     google: 'google', bing: 'bing', reddit: 'reddit',
     instagram: 'instagram', ig: 'instagram', facebook: 'facebook', fb: 'facebook',
-    linkedin: 'linkedin', twitter: 'x', x: 'x', youtube: 'youtube',
+    linkedin: 'linkedin', twitter: 'x', x: 'x', threads: 'threads', 'threads.net': 'threads',
+    youtube: 'youtube', yt: 'youtube',
     whatsapp: 'whatsapp', email: 'email', newsletter: 'email'
   };
   var PAID = /^(paid|paid_social|paidsocial|cpc|ppc|cpm|ads?|display)$/;
@@ -155,6 +161,7 @@
     }
 
     // 3. The app the page opened inside, when it said nothing else.
+    if (/Barcelona|Threads/.test(ua)) return { s: 'threads' };
     if (/Instagram/.test(ua)) return { s: 'instagram' };
     if (/FBAN|FBAV|FB_IAB/.test(ua)) return { s: 'facebook' };
     if (/LinkedInApp/.test(ua)) return { s: 'linkedin' };
