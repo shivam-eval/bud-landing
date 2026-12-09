@@ -58,7 +58,10 @@ ones in India (overweight from 23, obese from 25), WHO's international ones
 elsewhere (overweight from 25, obese from 30) - in the assessment's BMI box and
 in the report. Both tables are copies of `body.BMI_BANDS` and
 `body.BMI_BANDS_WHO` in the backend, which checks the assessment's copy. The
-blog calculators ask no country and stay on the Asian bands.
+blog calculators ask no country, so they have an "India / Outside India" switch
+(starting on India) that picks between the method block's `bmi_bands` and
+`bmi_bands_who`; it changes the BMI band, the scale and the healthy range,
+never the calorie targets.
 
 ## The calculators must give the bot's numbers
 

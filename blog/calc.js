@@ -48,19 +48,32 @@
     return round1(weight / (m * m));
   }
 
-  function band(value) {
-    for (var i = 0; i < M.bmi_bands.length; i++) {
-      var ceiling = M.bmi_bands[i][0];
-      if (ceiling === null || value < ceiling) return M.bmi_bands[i][1];
+  // WHO's Asian bands for somebody in India, its international ones for
+  // anybody who switches to "Outside India" (owner, 2026-12-09) - the same two
+  // tables the health assessment uses. Both come off the method block.
+  function abroad(form) {
+    var r = form && form.querySelector('input[name="region"]:checked');
+    return !!(r && r.value === 'elsewhere');
+  }
+  function bandsFor(form) {
+    return abroad(form) && M.bmi_bands_who ? M.bmi_bands_who : M.bmi_bands;
+  }
+
+  function band(value, bands) {
+    bands = bands || M.bmi_bands;
+    for (var i = 0; i < bands.length; i++) {
+      var ceiling = bands[i][0];
+      if (ceiling === null || value < ceiling) return bands[i][1];
     }
-    return M.bmi_bands[M.bmi_bands.length - 1][1];
+    return bands[bands.length - 1][1];
   }
 
   // The weight range that reads "normal": from the line below that band to
   // a tenth under its own ceiling, read off the bands rather than written in.
-  function normalBand() {
-    for (var i = 0; i < M.bmi_bands.length; i++) {
-      if (M.bmi_bands[i][1] === 'normal') return [i ? M.bmi_bands[i - 1][0] : 0, round1(M.bmi_bands[i][0] - 0.1)];
+  function normalBand(bands) {
+    bands = bands || M.bmi_bands;
+    for (var i = 0; i < bands.length; i++) {
+      if (bands[i][1] === 'normal') return [i ? bands[i - 1][0] : 0, round1(bands[i][0] - 0.1)];
     }
     return [0, 0];
   }
@@ -69,9 +82,13 @@
 
   // The healthy weight range for a height, in the unit they typed their
   // weight in: "47–59 kg", or "104–130 lb".
-  function healthyRange(height, pounds) {
-    var m = height / 100, b = normalBand(), k = pounds ? 1 / LB : 1;
+  function healthyRange(height, pounds, bands) {
+    var m = height / 100, b = normalBand(bands), k = pounds ? 1 / LB : 1;
     return pyRound(b[0] * m * m * k) + '–' + pyRound(b[1] * m * m * k) + (pounds ? ' lb' : ' kg');
+  }
+
+  function bandColour(name) {
+    return name === 'normal' ? 'var(--healthy)' : (name.indexOf('obese') === 0 ? 'var(--warn)' : 'var(--caution)');
   }
 
   function bmrFor(weight, age, sex) {
@@ -292,8 +309,10 @@
         t.carbs + ' g</span>. Fibre: <span>' + t.fibre + ' g</span>');
       $('r-steps').innerHTML = steps.map(function (s) { return '<li>' + s + '</li>'; }).join('');
 
-      $('r-bmi').innerHTML = 'Your BMI is <b>' + t.bmi.toFixed(1) + '</b> (' + band(t.bmi) +
-        ', WHO Asian). Healthy for your height is <b>' + healthyRange(height, inPounds(form)) + '</b>. ' +
+      var bands = bandsFor(form);
+      $('r-bmi').innerHTML = 'Your BMI is <b>' + t.bmi.toFixed(1) + '</b> (' + band(t.bmi, bands) +
+        (abroad(form) ? ', WHO' : ', WHO Asian') + '). Healthy for your height is <b>' +
+        healthyRange(height, inPounds(form), bands) + '</b>. ' +
         '<a href="/blog/bmi-calculator">How BMI is worked out</a>.';
     }
 
@@ -312,7 +331,35 @@
     var empty = $('bmi-empty');
     var lo = 15, hi = 35;
 
+    // The coloured scale and its ticks follow the chosen table: a segment per
+    // band between 15 and 35, neighbours of one colour merged, a tick at each
+    // line inside the scale. For the Asian table this draws exactly what the
+    // page's own markup draws without JavaScript.
+    function drawScale(bands) {
+      var track = out.querySelector('.track'), ticks = out.querySelector('.ticks');
+      if (track && ticks) {
+        var segs = [], from = lo;
+        for (var i = 0; i < bands.length && from < hi; i++) {
+          var to = bands[i][0] === null ? hi : Math.min(hi, bands[i][0]);
+          if (to <= from) continue;
+          var colour = bandColour(bands[i][1]), last = segs[segs.length - 1];
+          if (last && last.colour === colour) last.to = to; else segs.push({ from: from, to: to, colour: colour });
+          from = to;
+        }
+        track.innerHTML = segs.map(function (s) {
+          return '<i style="width:' + ((s.to - s.from) / (hi - lo) * 100) + '%;background:' + s.colour + '"></i>';
+        }).join('');
+        ticks.innerHTML = bands.filter(function (b) { return b[0] !== null && b[0] > lo && b[0] < hi; }).map(function (b) {
+          return '<span style="left:' + ((b[0] - lo) / (hi - lo) * 100) + '%">' + b[0] + '</span>';
+        }).join('');
+      }
+      var head = $('bmi-scale-name');
+      if (head) head.textContent = bands === M.bmi_bands ? 'WHO Asian categories' : 'WHO categories';
+    }
+
     function render() {
+      var bands = bandsFor(form);
+      drawScale(bands);
       var weight = readWeight(form);
       var height = readHeight(form);
       var ok = inRange(weight, 25, 300) && inRange(height, 120, 230);
@@ -321,12 +368,12 @@
       empty.hidden = true;
       out.hidden = false;
       var value = bmi(weight, height);
-      var name = band(value);
+      var name = band(value, bands);
       $('bmi-value').textContent = value.toFixed(1);
       $('bmi-band').textContent = name;
-      $('bmi-band').style.color = name === 'normal' ? 'var(--healthy)' : (name.indexOf('obese') === 0 ? 'var(--warn)' : 'var(--caution)');
-      var nb = normalBand();
-      $('bmi-range').innerHTML = 'Healthy for your height: <b>' + healthyRange(height, inPounds(form)) + '</b> (a BMI of ' + nb[0] + ' to ' + nb[1] + ').';
+      $('bmi-band').style.color = bandColour(name);
+      var nb = normalBand(bands);
+      $('bmi-range').innerHTML = 'Healthy for your height: <b>' + healthyRange(height, inPounds(form), bands) + '</b> (a BMI of ' + nb[0] + ' to ' + nb[1] + ').';
       var pos = (Math.max(lo, Math.min(hi, value)) - lo) / (hi - lo) * 100;
       $('bmi-marker').style.left = pos + '%';
     }
