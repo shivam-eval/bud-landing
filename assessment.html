@@ -481,6 +481,12 @@
   // body.BMI_BANDS on the server, so the dashboard and WhatsApp say what this
   // page says. A value on a line goes up a band: 23.0 is overweight.
   var BMI_BANDS = [[18.5, 'Underweight'], [23, 'Normal'], [25, 'Overweight'], [30, 'Obese class 1'], [35, 'Obese class 2'], [null, 'Obese class 3']];
+  // Somebody living outside India gets WHO's international bands (owner,
+  // 2026-12-09) - body.BMI_BANDS_WHO. The Asian lines are lower because South
+  // Asians carry more visceral fat at the same BMI; a US visitor at 25.8 had
+  // read "Obese class 1".
+  var BMI_BANDS_WHO = [[18.5, 'Underweight'], [25, 'Normal'], [30, 'Overweight'], [35, 'Obese class 1'], [40, 'Obese class 2'], [null, 'Obese class 3']];
+  function abroad(a) { return !!(a.country && a.country !== 'india'); }
   // One decimal, ties to even as Python's round() does (the blog calculator's
   // helper), so a BMI on a band line lands in the same band here and on the
   // server.
@@ -496,8 +502,9 @@
     if (!cm || !kg || cm < 100 || cm > 250 || kg < 25 || kg > 300) return null;
     return round1(kg / Math.pow(cm / 100, 2));
   }
-  function bmiBand(v) {
-    for (var i = 0; i < BMI_BANDS.length; i++) if (BMI_BANDS[i][0] === null || v < BMI_BANDS[i][0]) return BMI_BANDS[i][1];
+  function bmiBand(v, elsewhere) {
+    var t = elsewhere ? BMI_BANDS_WHO : BMI_BANDS;
+    for (var i = 0; i < t.length; i++) if (t[i][0] === null || v < t[i][0]) return t[i][1];
     return '';
   }
   function ageOf(a) {
@@ -1060,10 +1067,10 @@
     function showBmi() {
       var v = bmiOf(a);
       if (v === null) { bmiBox.hidden = true; bmiBox.innerHTML = ''; return; }
-      var band = bmiBand(v);
+      var elsewhere = abroad(a), band = bmiBand(v, elsewhere);
       bmiBox.className = 'bmi-box ' + (band === 'Normal' ? 'ok' : band.indexOf('Obese') === 0 ? 'high' : 'mid');
       bmiBox.innerHTML = '<span class="bmi-k">Your BMI</span><b class="bmi-v">' + v.toFixed(1) + '</b>' +
-        '<span class="bmi-band">' + esc(band) + '</span><span class="bmi-src">WHO Asian BMI</span>';
+        '<span class="bmi-band">' + esc(band) + '</span><span class="bmi-src">' + (elsewhere ? 'WHO BMI' : 'WHO Asian BMI') + '</span>';
       bmiBox.hidden = false;
     }
     function redraw() {

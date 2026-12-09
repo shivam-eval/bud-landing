@@ -668,9 +668,11 @@
     var poorSleep = sym('sleep') || anyOf('sleep_hours', ['lt5', '5to6']);
     var known = function (k) { return has('deficiencies', k); };
     // WHO Asian BMI bands (owner, 2026-12-05), as the assessment shows them:
-    // overweight from 23, obese from 25.
-    var overweight = bmi !== null && bmi >= 23 && bmi < 25;
-    var obese = bmi !== null && bmi >= 25;
+    // overweight from 23, obese from 25. Outside India WHO's international
+    // ones, overweight from 25, obese from 30 (owner, 2026-12-09).
+    var elsewhere = !!(a.country && a.country !== 'india');
+    var overweight = bmi !== null && bmi >= (elsewhere ? 25 : 23) && bmi < (elsewhere ? 30 : 25);
+    var obese = bmi !== null && bmi >= (elsewhere ? 30 : 25);
 
     // ---------- areas ----------
     // Each area starts at 100 and loses points for answers linked to it. On

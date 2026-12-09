@@ -53,6 +53,13 @@ ahead of the nutrient cards. Before this, a tired user sleeping 5-6 hours was
 told Sleep was Good and "Nothing stands out", and 29 of 32 test profiles -
 diabetes and a BMI of 32 among them - read "Strong foundation".
 
+BMI bands follow the country picked in the assessment (2026-12-09): WHO's Asian
+ones in India (overweight from 23, obese from 25), WHO's international ones
+elsewhere (overweight from 25, obese from 30) - in the assessment's BMI box and
+in the report. Both tables are copies of `body.BMI_BANDS` and
+`body.BMI_BANDS_WHO` in the backend, which checks the assessment's copy. The
+blog calculators ask no country and stay on the Asian bands.
+
 ## The calculators must give the bot's numbers
 
 Weight can be typed in kg or lb (2026-12-09); the formulas always get
