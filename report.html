@@ -54,8 +54,17 @@
   .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
   .logo { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font: 700 19px/1 var(--sans); letter-spacing: -0.02em; }
   .logo svg { width: 26px; height: 26px; }
-  .exit { font: 600 14px/1 var(--sans); color: var(--muted); text-decoration: none; }
-  .exit:hover { color: var(--ink); }
+  /* Top right (owner, 2026-12-09): an outlined pill whose words say where it
+     goes - Close (home), Your plan (mybud.life/me) or Back to WhatsApp. */
+  .exit { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 15px 0 12px; border-radius: 100px; box-shadow: inset 0 0 0 1px var(--hair); color: var(--ink); font: 600 13.5px/1 var(--sans); text-decoration: none; white-space: nowrap; transition: background-color .2s ease; }
+  .exit:hover { background: var(--surface); }
+  .exit:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+  .exit svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .exit svg.wa { width: 17px; height: 17px; fill: #25d366; stroke: none; }
+  @media (max-width: 640px) {
+    .exit { height: 34px; padding: 0 12px 0 10px; font-size: 12.5px; }
+    .exit .long { display: none; }
+  }
 
   /* ---------- buttons ---------- */
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 26px; border: 0; border-radius: 100px; background: var(--green); color: #fff; font: 600 15.5px/1.2 var(--sans); text-decoration: none; cursor: pointer; transition: background-color .2s ease, transform .2s ease; }
@@ -168,7 +177,6 @@
   .own.on svg { width: 15px; height: 15px; color: var(--green); }
   .own.on u { margin-left: 6px; color: var(--green); font-weight: 600; text-underline-offset: 3px; }
   .offer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--hair-2); font-size: 13.5px; color: var(--muted); }
-  .offer b { color: var(--warn); font-weight: 600; }
   .total { display: flex; align-items: baseline; justify-content: space-between; margin-top: 10px; }
   .total span { color: var(--muted); font-size: 14px; }
   .total strong { font: 700 24px/1 var(--sans); letter-spacing: -0.02em; }
@@ -349,7 +357,7 @@
         <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 29V14.5" stroke="#12201b" stroke-width="2.6" stroke-linecap="round"/><path d="M16 17c0-5.6-3.4-9.7-9.8-10.6C5.3 13 8.5 17 16 17Z" fill="#25705c"/><path d="M16 14.6c.6-4.7 3.8-8 9.4-8C25.4 13 22.1 14.6 16 14.6Z" fill="#25705c" fill-opacity="0.6"/></svg>
         Bud
       </a>
-      <a class="exit" href="/">Exit</a>
+      <a class="exit" href="/"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg><span>Close</span></a>
     </div>
   </header>
 
@@ -540,12 +548,27 @@
     return;
   }
   var saved = load(STORE);
-  // Somebody who came from their WhatsApp chat goes back to it - from Exit,
-  // and from the last screen after paying.
+  // Somebody who came from their WhatsApp chat goes back to it - from the
+  // link at the top right, and from the last screen after paying.
   var WA_BUD = 'https://wa.me/15672352765';
   var WA_START = WA_BUD + '?text=Hi%20bud%2C%20lets%20get%20started%21';
   var fromChat = !!(saved && saved.t);
-  if (fromChat) { var exitLink = document.querySelector('.top .exit'); if (exitLink) exitLink.href = WA_BUD; }
+  // The top-right link says where it goes (owner, 2026-12-09): back to the
+  // chat they came from, back to their plan on mybud.life/me, or else Close
+  // to the home page - which is also where somebody signed in with only a
+  // report goes (no Sign out here, by the owner's choice).
+  (function () {
+    var exitLink = document.querySelector('.top .exit');
+    if (!exitLink) return;
+    if (fromChat) {
+      exitLink.href = WA_BUD;
+      exitLink.setAttribute('aria-label', 'Back to WhatsApp');
+      exitLink.innerHTML = '<svg class="wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg><span><span class="long">Back to </span>WhatsApp</span>';
+    } else if (saved && saved.owned) {
+      exitLink.href = '/me';
+      exitLink.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4"/></svg><span>Your plan</span>';
+    }
+  })();
   var a = null, sample = '';
   if (!LIVE && params.get('sample')) { sample = SAMPLES[params.get('sample')] ? params.get('sample') : '1'; a = SAMPLES[sample]; }
   else if (saved && saved.done && saved.answers) a = saved.answers;
@@ -979,7 +1002,6 @@
   function offerOn() { return Date.now() < OFFER_ENDS.getTime(); }
   function planOf(key) { return PLANS[key] || LEGACY[key] || PLANS.m3_test; }
   function total(key) { return offerOn() ? planOf(key).price : planOf(key).regular; }
-  function saving(key) { return planOf(key).regular - planOf(key).price; }
   // What a month costs. Every plan is shown per month (owner, 2026-12-07:
   // "₹2,666 per month" rather than the whole ₹7,999), rounded down as Bud
   // says it on WhatsApp (paywall.monthly_price). The total, paid once, is
@@ -1116,7 +1138,8 @@
                : '<span>Already have a blood test from last 3 months?</span>') + '</button>';
     var span = planOf(key).months === 1 ? '1 month' : planOf(key).months + ' months';
     return head +
-      (offerOn() ? '<div class="offer"><span>Launch price · ends ' + OFFER_ENDS_TEXT + '</span><b id="save">You save ' + money(saving(key), key) + '</b></div>' : '') +
+      // No "You save ₹4,000" beside it (owner, 2026-12-09).
+      (offerOn() ? '<div class="offer"><span>Launch price · ends ' + OFFER_ENDS_TEXT + '</span></div>' : '') +
       '<div class="total"><span>' + span + ', paid once</span><strong id="total">' + money(total(key), key) + '</strong></div>' +
       '<button type="button" class="btn btn-block" data-act="checkout">Start my plan' + ico('arrow') + '</button>' +
       // Tapping it goes straight to Razorpay now (2026-12-08), so the line the

@@ -56,7 +56,14 @@
   .h-xl { margin: 0; font: 400 clamp(42px, 5.6vw, 64px)/1.0 var(--serif); letter-spacing: -0.015em; }
   .lede { margin: 16px 0 0; max-width: 44ch; color: var(--ink-2); font-size: 17.5px; line-height: 1.55; }
   .err { margin: 14px 0 0; color: var(--warn); font-size: 14.5px; }
-  .loading { padding-top: 96px; color: var(--muted); }
+  /* Between the code and the page (owner, 2026-12-09): the sprout from the
+     logo, gently growing, with one line under it. Fixed under the header, so
+     a phone never scrolls an empty page. */
+  .splash { position: fixed; inset: 64px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding-bottom: 64px; }
+  .splash svg { width: 54px; height: 54px; transform-origin: 50% 90%; animation: breathe 1.8s ease-in-out infinite; }
+  .splash p { margin: 0; color: var(--ink-2); font: italic 400 24px/1.2 var(--serif); }
+  @keyframes breathe { 0%, 100% { transform: scale(0.92); opacity: 0.65; } 50% { transform: scale(1.04); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .splash svg { animation: none; } }
 
   /* ---------- sign in ---------- */
   .auth { max-width: 520px; padding-top: 64px; }
@@ -215,7 +222,7 @@
   </div>
 </header>
 
-<main id="main"><p class="wrap loading">Loading…</p></main>
+<main id="main"><div class="splash" role="status"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 29V14.5" stroke="#12201b" stroke-width="2.6" stroke-linecap="round"/><path d="M16 17c0-5.6-3.4-9.7-9.8-10.6C5.3 13 8.5 17 16 17Z" fill="#25705c"/><path d="M16 14.6c.6-4.7 3.8-8 9.4-8C25.4 13 22.1 14.6 16 14.6Z" fill="#25705c" fill-opacity="0.6"/></svg><p>Opening your page</p></div></main>
 
 <script>
 (function () {
@@ -275,6 +282,8 @@
   }
 
   function setWho(html) { who.innerHTML = html || ''; }
+  var SPROUT = '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 29V14.5" stroke="#12201b" stroke-width="2.6" stroke-linecap="round"/><path d="M16 17c0-5.6-3.4-9.7-9.8-10.6C5.3 13 8.5 17 16 17Z" fill="#25705c"/><path d="M16 14.6c.6-4.7 3.8-8 9.4-8C25.4 13 22.1 14.6 16 14.6Z" fill="#25705c" fill-opacity="0.6"/></svg>';
+  function splash(text) { return '<div class="splash" role="status">' + SPROUT + '<p>' + esc(text) + '</p></div>'; }
   function signOutLink() { return '<button type="button" data-act="signout">Sign out</button>'; }
   function chip(name) {
     var n = String(name || '').trim();
@@ -455,7 +464,7 @@
   function loadPage() {
     var s = session();
     if (!s) return renderSignIn();
-    main.innerHTML = '<p class="wrap loading">Loading…</p>';
+    main.innerHTML = splash('Opening your page');
     if (!API) return route(SAMPLES[SAMPLE] || SAMPLES.plan);
     post('/me', { session: s }).then(function (res) {
       if (res.status === 401) { drop(localStorage, SESSION); form.step = 'number'; return renderSignIn(); }
@@ -500,7 +509,7 @@
 
   function toReport(a, book, d) {
     if (!a) return renderNone(d || {});
-    main.innerHTML = '<p class="wrap loading">Opening your report…</p>';
+    main.innerHTML = splash('Opening your report');
     var state = { answers: answersOf(a), aid: a.aid, done: true, at: 'done', started: true, savedAt: Date.now() };
     if (d && d.view === 'report') state.welcome = { name: (d.first_name || ''), on: a.on || '' };
     // They already have the plan: the report page shows the report and the way
