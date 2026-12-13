@@ -361,6 +361,7 @@
   .intro .lead { margin: 16px 0 0; font: 600 19px/1.4 var(--sans); }
   .intro p { margin: 12px 0 0; color: var(--muted); font: 500 16px/1.65 var(--sans); }
   .intro-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 30px; }
+  .intro-gift { margin: 0 0 10px; color: var(--brand); font: 600 14px/1.4 var(--sans); }
   .intro-login { margin: 20px 0 0; color: var(--muted); font: 500 15px/1.5 var(--sans); }
   .intro-login a { color: var(--brand); font-weight: 600; text-decoration: none; }
   .intro-login a:hover { text-decoration: underline; }
@@ -618,6 +619,14 @@
   // ---------- State ----------
   var state = load() || { answers: {}, at: 'intro', started: false, done: false };
   var a = state.answers;
+  // Opened from a gift's link (mybud.life/g/<code>, 2026-12-13): the gift page
+  // cleared any assessment kept here and left the gift behind, so this one is
+  // taken FOR it - the report page opens the gift with it. Not from a
+  // WhatsApp user's own link, which is tied to their number.
+  var GIFT = (function () { try { return JSON.parse(localStorage.getItem('bud-gift-v1')) || null; } catch (e) { return null; } })();
+  if (GIFT && GIFT.code && !state.t && !LINK && !state.done && (!state.gift || state.gift === GIFT.code)) {
+    if (!state.gift) { state.gift = GIFT.code; save(); }
+  }
   // Sent here from mybud.life/me to carry on: straight to the question they
   // were on, rather than an intro asking whether to.
   if (state.jump) {
@@ -849,6 +858,7 @@
     var w = el('section', { class: 'intro' });
     w.innerHTML =
       '<div class="intro-banner"></div>' +
+      (state.gift && GIFT && GIFT.from ? '<p class="intro-gift">A gift from ' + esc(GIFT.from) + '</p>' : '') +
       '<h1>Your Personal <em>Health Assessment</em></h1>' +
       '<p class="lead">Let\'s understand your health better.</p>' +
       '<p>Answer a few questions about your lifestyle, nutrition and health history. This information will help us understand your needs.</p>' +
@@ -1157,7 +1167,7 @@
   // number, on question 1, before anything is saved. The server says yes or
   // no and nothing else; a code on WhatsApp is what opens the old one.
   function seenKey() { return (a.phone_code || '+91') + String(a.phone || '').replace(/\D/g, ''); }
-  function seenToCheck() { return !state.t && !LINK && (LIVE || SEEN_DEMO) && state.seenFor !== seenKey(); }
+  function seenToCheck() { return !state.t && !LINK && !state.gift && (LIVE || SEEN_DEMO) && state.seenFor !== seenKey(); }
   function checkSeen() {
     var key = seenKey();
     nextBtn.disabled = true;
@@ -1228,7 +1238,7 @@
   // their WhatsApp link, and never with an answer, a name or a number in it.
   // True when the event was handed to the pixel.
   function track(name, params, id) {
-    if (!LIVE || state.t || LINK || !window.budTrack) return false;
+    if (!LIVE || state.t || LINK || state.gift || !window.budTrack) return false;
     window.budTrack(name, params || {}, id);
     return true;
   }
@@ -1276,6 +1286,9 @@
       progress: { n: n, total: qs.length },
       completed: !!completed,
       t: state.t || undefined,
+      // The gift this assessment opens: Bud's server marks it and never tells
+      // Meta - a gift's partner is not an ad's lead.
+      gift: state.gift || undefined,
       meta: pixelCookies(),
       // Where this visitor came from - the first and latest visit (src.js).
       src: window.budSource ? window.budSource() : undefined

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>A gift for you - Bud</title>
+<meta name="description" content="Someone who cares about you gifted you a Bud plan.">
+<meta property="og:title" content="A gift for you, from someone who cares">
+<meta property="og:description" content="A Bud plan: a home blood test, a clinical nutritionist and your supplements, all taken care of.">
+<meta property="og:site_name" content="Bud">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://mybud.life/img/og-image.png">
+<meta name="theme-color" content="#f7f5f0">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<script src="/src.js"></script>
+<style>
+  :root {
+    --brand: #25705c;
+    --brand-700: #1d5a4a;
+    --band: #0f3a30;
+    --band-ink: #eef4f1;
+    --bg: #f7f5f0;
+    --ink: #12201b;
+    --ink-2: #34433d;
+    --muted: #5f6b67;
+    --hair: rgba(18, 32, 27, 0.1);
+    --sans: Manrope, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --serif: "Instrument Serif", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { min-height: 100svh; background: var(--bg); color: var(--ink); font: 400 15.5px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  button, input { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+  .wrap { width: 100%; max-width: 480px; margin: 0 auto; padding: 0 22px 48px; }
+  .top { display: flex; align-items: center; justify-content: center; height: 68px; }
+  .logo { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font: 700 20px/1 var(--sans); letter-spacing: -0.02em; }
+  .logo svg { width: 26px; height: 26px; }
+  .from { margin: 18px 0 0; color: var(--muted); font-size: 14px; font-weight: 600; }
+  h1 { margin: 8px 0 0; font: 400 clamp(40px, 10vw, 48px)/1 var(--serif); letter-spacing: -0.01em; }
+  h1 em { color: var(--brand); }
+  .note { margin-top: 24px; padding: 20px 22px; border-radius: 18px; background: var(--band); color: var(--band-ink); }
+  .note p { margin: 0; font: italic 400 24px/1.2 var(--serif); }
+  .note span { display: block; margin-top: 8px; color: rgba(238, 244, 241, 0.65); font-size: 13.5px; }
+  h2 { margin: 30px 0 0; font-size: 16px; }
+  .inside { margin: 8px 0 0; padding: 0; list-style: none; }
+  .inside li { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--hair); }
+  .inside li:last-child { border-bottom: 1px solid var(--hair); }
+  .inside svg { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 3px; }
+  .inside small { display: block; color: var(--muted); font-size: 14px; }
+  fieldset { margin: 30px 0 0; padding: 18px; border: 0; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1px var(--hair); }
+  legend { float: left; padding: 0; font-size: 16px; font-weight: 700; }
+  fieldset > p { clear: both; margin: 0; padding-top: 6px; color: #4e5b57; font-size: 14px; }
+  .choices { margin-top: 14px; display: grid; gap: 8px; }
+  .choice { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(18, 32, 27, 0.14); background: #fff; cursor: pointer; font-weight: 600; font-size: 14.5px; }
+  .choice.on { border-color: #1f5f4f; background: #f3f8f5; }
+  .choice input, .blood input { accent-color: #1f5f4f; width: 18px; height: 18px; margin: 0; flex: 0 0 auto; }
+  .blood { margin-top: 12px; display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--bg); cursor: pointer; font-size: 14px; line-height: 1.45; }
+  .blood input { margin-top: 1px; }
+  .blood small { display: block; color: var(--muted); font-size: 14px; }
+  .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; margin-top: 20px; border: 0; border-radius: 100px; background: var(--brand); color: #fff; font-size: 15.5px; font-weight: 600; text-decoration: none; cursor: pointer; }
+  .btn:hover { background: var(--brand-700); }
+  .btn[disabled] { background: #9fb8ae; cursor: not-allowed; }
+  .btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+  .hint { margin: 10px 0 0; text-align: center; color: var(--muted); font-size: 13px; }
+  .state { padding: 80px 0; text-align: center; }
+  .state h1 { font-size: 40px; }
+  .state p { color: #4e5b57; }
+  .state .btn { max-width: 280px; margin: 24px auto 0; }
+  .pill { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 8px 14px; border-radius: 100px; background: #12201b; color: #fff; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="logo" href="/" aria-label="Bud home">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 29V14.5" stroke="#0f1f1a" stroke-width="2.6" stroke-linecap="round"/><path d="M16 17c0-5.6-3.4-9.7-9.8-10.6C5.3 13 8.5 17 16 17Z" fill="#25705c"/><path d="M16 14.6c.6-4.7 3.8-8 9.4-8C25.4 13 22.1 14.6 16 14.6Z" fill="#25705c" fill-opacity="0.6"/></svg>
+      Bud
+    </a>
+  </div>
+  <main id="main"><p class="state" role="status">Opening your gift…</p></main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // The page a gift's link opens: mybud.life/g/<code> (2026-12-13). Bud's
+  // server says who it is from; the partner says whether to share their
+  // progress with them, and goes on to the assessment. The gift is opened -
+  // and their plan begins - when they finish it (report.html claims it).
+  var LIVE = /(^|\.)mybud\.life$/.test(location.hostname);
+  var params = new URLSearchParams(location.search);
+  var API = LIVE ? 'https://api.mybud.life' : (params.get('api') || '');
+  var GIFT = 'bud-gift-v1';
+  var STORE = 'bud-assessment-v1';
+  var RSTORE = 'bud-report-v2';
+  var main = document.getElementById('main');
+
+  var code = ((location.pathname.match(/\/g\/([A-Za-z0-9]{4,12})/) || [])[1] || params.get('code') || '').toUpperCase();
+  var gift = null, pick = '', blood = false;
+
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function kept() { try { return JSON.parse(localStorage.getItem(GIFT)) || null; } catch (e) { return null; } }
+
+  var TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="#1f5f4f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+  function state(title, line, button) {
+    main.innerHTML = '<section class="state"><h1>' + esc(title) + '</h1><p>' + line + '</p>' + (button || '') + '</section>';
+  }
+
+  function render() {
+    var from = gift.from || 'Someone';
+    var three = gift.months !== 1;
+    var what = three ? gift.months + ' months of Bud' : '1 month of Bud';
+    main.innerHTML =
+      '<p class="from">A gift from ' + esc(from) + '</p>' +
+      '<h1>' + esc(what) + ', <em>all paid for.</em></h1>' +
+      '<div class="note">' + (gift.note ? '<p>“' + esc(gift.note) + '”</p><span>' + esc(from) + '</span>'
+        : '<p>With love.</p><span>' + esc(from) + '</span>') + '</div>' +
+      '<h2>What’s inside</h2><ul class="inside">' +
+        '<li>' + TICK + '<span><b>A home blood test</b><small>At a time you pick.</small></span></li>' +
+        '<li>' + TICK + '<span><b>A clinical nutritionist</b><small>Reads your results and sets your plan.</small></span></li>' +
+        '<li>' + TICK + '<span><b>Supplements, delivered</b><small>' + (three ? 'For all ' + gift.months + ' months.' : 'For the month.') + '</small></span></li>' +
+        '<li>' + TICK + '<span><b>Bud on WhatsApp</b><small>Your food and supplements, every day.</small></span></li>' +
+      '</ul>' +
+      '<fieldset><legend>Share your progress with ' + esc(from) + '?</legend>' +
+        '<p>' + esc(from) + ' would see your appointments, supplements and daily nutrition, with a WhatsApp at each step. Your assessment answers stay private. You can stop any time.</p>' +
+        '<div class="choices">' +
+          '<label class="choice' + (pick === 'yes' ? ' on' : '') + '"><input type="radio" name="share" value="yes"' + (pick === 'yes' ? ' checked' : '') + '>Yes, share it</label>' +
+          '<label class="choice' + (pick === 'no' ? ' on' : '') + '"><input type="radio" name="share" value="no"' + (pick === 'no' ? ' checked' : '') + '>No, keep it to myself</label>' +
+        '</div>' +
+        (pick === 'yes' ? '<label class="blood"><input type="checkbox" name="blood"' + (blood ? ' checked' : '') + '><span><b>Also share my blood results</b><small>' + esc(from) + ' would see your markers and what’s low or high.</small></span></label>' : '') +
+      '</fieldset>' +
+      '<button type="button" class="btn" data-act="start"' + (pick ? '' : ' disabled') + '>Start my assessment</button>' +
+      '<p class="hint">' + (pick ? '2 minutes. Nothing to pay.' : 'Pick one above to start. 2 minutes, nothing to pay.') + '</p>' +
+      (gift.preview ? '<div class="pill">Preview: a sample gift</div>' : '');
+  }
+
+  function start() {
+    // A gift always starts a FRESH assessment in this browser: one kept here
+    // from before may be somebody else's (the buyer's own, on their phone),
+    // and the plan is claimed against the assessment taken for it.
+    try {
+      localStorage.setItem(GIFT, JSON.stringify({ code: code, from: gift.from || '', months: gift.months, share: pick === 'yes', blood: pick === 'yes' && blood, at: Date.now() }));
+      localStorage.removeItem(STORE); sessionStorage.removeItem(STORE); sessionStorage.removeItem(RSTORE);
+      // A gift's partner is not an ad's result: px.js stays off in this tab.
+      sessionStorage.setItem('bud-px-off', '1');
+    } catch (e) {}
+    location.href = '/assessment' + (API && !LIVE ? '?api=' + encodeURIComponent(API) : '');
+  }
+
+  document.addEventListener('change', function (ev) {
+    var t = ev.target;
+    if (t.name === 'share') { pick = t.value; if (pick !== 'yes') blood = false; render(); var c = main.querySelector('input[value="' + pick + '"]'); if (c) c.focus(); }
+    if (t.name === 'blood') blood = t.checked;
+  });
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest('[data-act="start"]');
+    if (t && !t.disabled) start();
+  });
+
+  if (!API) {
+    // A preview off mybud.life: a sample gift.
+    gift = { code: 'K7P2QX', from: 'Shivam', to: 'Asha', note: 'Here’s to many more years.', months: 3, opened: false, preview: true };
+    code = code || 'K7P2QX';
+    return render();
+  }
+  if (!/^[A-Z0-9]{6}$/.test(code)) return state('This link doesn’t work', 'Check the link, or ask whoever sent it to send it again.');
+  fetch(API + '/gift/lookup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code }) })
+    .then(function (res) { return res.json().catch(function () { return {}; }).then(function (d) { return { ok: res.ok, status: res.status, data: d || {} }; }); })
+    .catch(function () { return { ok: false, status: 0, data: {} }; })
+    .then(function (res) {
+      if (res.ok) {
+        gift = res.data;
+        if (gift.opened) {
+          var mine = kept();
+          if (mine && mine.code === code) {
+            return state('Your gift is open', 'Your plan from ' + esc(gift.from || 'them') + ' is ready.',
+              '<a class="btn" href="/report">Go to your plan</a>');
+          }
+          return state('This gift has been opened', 'If it’s yours, log in to see your plan.', '<a class="btn" href="/me">Log in</a>');
+        }
+        return render();
+      }
+      if (res.status === 404) return state('This link doesn’t work', 'Check the link, or ask whoever sent it to send it again.');
+      state('Couldn’t open your gift', 'Check your connection and try again.', '<button type="button" class="btn" onclick="location.reload()">Try again</button>');
+    });
+})();
+</script>
+</body>
+</html>

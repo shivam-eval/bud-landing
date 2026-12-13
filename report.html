@@ -266,6 +266,7 @@
   .done-ico svg { width: 24px; height: 24px; stroke-width: 2.2; }
   .done h1 { margin: 26px 0 0; font: 400 clamp(40px, 6vw, 60px)/1.02 var(--serif); letter-spacing: -0.015em; }
   .done > p { margin: 14px 0 0; color: var(--ink-2); font-size: 17px; }
+  .done > p.gift-from { margin: 26px 0 -12px; color: var(--green); font: 600 14px/1.4 var(--sans); }
   .book { margin-top: 30px; padding: 28px; border: 1px solid var(--hair); border-radius: 22px; background: #fff; }
   .book h2 { margin: 0; font: 600 20px/1.3 var(--sans); }
   .book > p { margin: 6px 0 0; color: var(--ink-2); font-size: 15px; }
@@ -594,6 +595,13 @@
   if (sample && r.sample !== sample) r = { sample: sample };
   if (!sample && r.sample) r = {};
   function keep() { store(RSTORE, r); }
+  // A gift (2026-12-13): an assessment taken from a gift's link opens that
+  // gift here once it is finished - Bud's server writes their plan, paid for,
+  // and the page books the blood test instead of selling a plan. Only an
+  // assessment taken FOR this gift (`saved.gift`, set by the assessment page
+  // after the gift page cleared any older one) can open it.
+  var GIFT = (function () { try { return JSON.parse(localStorage.getItem('bud-gift-v1')) || null; } catch (e) { return null; } })();
+  var giftCode = saved && saved.gift && GIFT && GIFT.code === saved.gift ? String(saved.gift) : '';
   // Meta's Purchase (px.js, 2026-12-07): once per payment link, under the id
   // Bud's server reports the same sale with, so Meta counts it once. Never for
   // somebody who came from their WhatsApp chat - that sale was not an ad's.
@@ -1344,6 +1352,18 @@
   }
 
   function renderReport() {
+    // Their plan was a gift: the report, and the way to the booking - never
+    // a plan to buy.
+    if (r.gift) {
+      var bookedGift = r.purchase && r.purchase.slot;
+      main.innerHTML = hero() + signals() + '<section class="wrap sec wa-alt"><div class="wa-row"><div><h2>Your plan is paid for</h2>' +
+        '<p>A gift from ' + esc(r.gift.from || 'someone') + '. ' + (bookedGift ? 'Follow every step on your Bud page.' : 'Book your home blood test to begin.') + '</p></div>' +
+        (bookedGift ? '<a class="btn" href="/me">Your plan</a>' : '<button type="button" class="btn" data-act="gift-book">Book your blood test</button>') +
+        '</div></section>' + footer();
+      stickyEl.innerHTML = '';
+      animate();
+      return;
+    }
     // Somebody who already has the plan, opening their report from
     // mybud.life/me (2026-12-08): the report, and the way back - never the
     // plan to buy again.
@@ -1733,7 +1753,9 @@
     var plan = planOf(key), three = plan.months === 3;
     var steps = [
       { state: 'done', title: 'Health assessment' },
-      { state: 'done', title: 'Plan paid', detail: esc(plan.title + ' · ' + money(p.amount || total(key), key)) + (p.preview ? ' (preview: no payment was taken)' : '') }
+      p.gift
+        ? { state: 'done', title: 'Gift from ' + (p.gift.from || 'someone'), detail: esc(plan.title) + (p.preview ? ' (preview)' : '') }
+        : { state: 'done', title: 'Plan paid', detail: esc(plan.title + ' · ' + money(p.amount || total(key), key)) + (p.preview ? ' (preview: no payment was taken)' : '') }
     ];
     var nutri = { title: 'Clinical nutritionist', detail: plan.blood
       ? 'Reads your blood report and your wellness assessment, and prescribes your supplements.'
@@ -1791,7 +1813,7 @@
           '<button type="button" class="linkb" data-act="edit-addr">Change</button></div></div>' : '') +
         (line || ask ? '<div id="addr-field"' + (line ? ' hidden' : '') + '>' + placeFields(c, 'Address for the visit and your supplements') + '</div>' : '') +
         '<div id="form-err"></div>' +
-        '<button type="submit" class="btn btn-block" style="margin-top:18px">Request this slot</button></form>';
+        '<button type="submit" class="btn btn-block" style="margin-top:18px">' + (p.gift ? 'Book my blood test' : 'Request this slot') + '</button></form>';
     } else if (blood !== 'test' && (needsPlace(p) || r.editPlace)) {
       book = '<form class="book" id="place" data-kind="address" novalidate><h2>Where should we send your supplements?</h2>' +
         placeFields(c, 'Address') +
@@ -1807,8 +1829,11 @@
     }
     var top = booked
       ? '<h1>You’re all set' + (name ? ', ' + esc(name) : '') + '.</h1>'
-      : '<h1>You’re in' + (name ? ', ' + esc(name) : '') + '.</h1>' +
-        '<p>Payment received for your ' + esc(what.replace(/^Bud /, '')) + '.</p>';
+      : p.gift
+        ? '<p class="gift-from">A gift from ' + esc(p.gift.from || 'someone') + '</p><h1>Your plan is paid for.</h1>' +
+          '<p>' + esc(cap(planOf(key).title)) + ', home blood test included. Book your test to begin.</p>'
+        : '<h1>You’re in' + (name ? ', ' + esc(name) : '') + '.</h1>' +
+          '<p>Payment received for your ' + esc(what.replace(/^Bud /, '')) + '.</p>';
     // Bud carries on in the meantime (owner, 2026-12-07) - not yet while a
     // slot or the address is still to be given: that is the one thing to do
     // on this screen.
@@ -1980,6 +2005,8 @@
     else if (act === 'edit-place') { r.editPlace = true; keep(); renderPaid(); }
     else if (act === 'change-slot') { delete r.purchase.slot; keep(); renderPaid(); }
     else if (act === 'recheck') { renderConfirming(); confirmPaid(4); }
+    else if (act === 'gift-book') { renderPaid(); }
+    else if (act === 'gift-retry') { claimGift(); }
     else if (act === 'retry') { delete r.pending; keep(); renderReport(); }
     else if (act === 'back-to-report') { ev.preventDefault(); if (r.purchase && r.purchase.preview) delete r.purchase; keep(); renderReport(); window.scrollTo(0, 0); }
     else if (act === 'retake') {
@@ -2066,7 +2093,35 @@
     return;
   }
   R = buildReport();
-  if (r.purchase) {
+
+  // Open the gift this assessment was taken for (2026-12-13).
+  function claimGift() {
+    main.innerHTML = '<section class="wrap empty"><p>Setting up your plan…</p></section>';
+    var done = function (d) {
+      r.purchase = { plan: d.plan || 'm3_test', amount: 0, link: d.link, slot: d.slot || null, needs_address: d.needs_address,
+        gift: { from: (d.gift && d.gift.from) || GIFT.from || '' }, preview: !!d.preview };
+      r.gift = { from: r.purchase.gift.from };
+      keep();
+      try { GIFT.claimed = true; localStorage.setItem('bud-gift-v1', JSON.stringify(GIFT)); } catch (e) {}
+      renderPaid();
+    };
+    if (!API) return done({ plan: GIFT.months === 1 ? 'm1_test' : 'm3_test', link: 'preview', preview: true });
+    post('/gift/claim', { code: giftCode, id: aid, share: !!GIFT.share, blood: !!GIFT.blood }).then(function (res) {
+      if (res.ok && res.data.status === 'paid') return done(res.data);
+      var code = typeof res.data.detail === 'string' ? res.data.detail : '';
+      var msg = {
+        claimed: ['This gift has already been opened', 'If it’s yours, log in to see your plan.', '<a class="btn" href="/me">Log in</a>'],
+        india_only: ['This gift is for India', 'The home blood test is in India only. Message our team and we’ll sort it out.',
+          '<a class="btn" href="' + waTeam('Hi, I was gifted a Bud plan but I live outside India.') + '">Message our team</a>'],
+        no_gift: ['This gift link doesn’t work', 'Ask whoever sent it to send it again.', '']
+      }[code] || ['Couldn’t set up your plan', 'Check your connection and try again.', '<button type="button" class="btn" data-act="gift-retry">Try again</button>'];
+      main.innerHTML = '<section class="wrap empty"><h1>' + esc(msg[0]) + '</h1><p>' + esc(msg[1]) + '</p>' + msg[2] + '</section>' + footer();
+    });
+  }
+
+  if (giftCode && !r.purchase) {
+    claimGift();
+  } else if (r.purchase) {
     renderPaid();
     // Bring a paid order up to date with the server (a slot set elsewhere).
     if (API && aid && !r.purchase.preview) post('/plan/confirm', { id: aid, link: r.purchase.link }).then(function (res) {

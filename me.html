@@ -109,6 +109,18 @@
   .col-l { position: sticky; top: 84px; }
   .card { padding: 30px 32px; border: 1px solid var(--hair); border-radius: 24px; background: var(--surface); }
   .card + .card { margin-top: 20px; }
+  /* gifts (2026-12-13) */
+  .gifts { margin-top: 40px; }
+  .h-gifts { margin: 0 0 18px; font: 400 34px/1.1 var(--serif); }
+  .share { margin-top: 24px; }
+  .sw { display: flex; align-items: flex-start; gap: 12px; margin-top: 14px; cursor: pointer; }
+  .sw input { accent-color: #1f5f4f; width: 18px; height: 18px; margin: 2px 0 0; flex: 0 0 auto; }
+  .sw small { display: block; color: var(--muted); font-size: 14px; }
+  .linkbox { margin-top: 16px; display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 16px; border-radius: 14px; background: var(--bg, #f7f5f0); box-shadow: inset 0 0 0 1px var(--hair); }
+  .linkbox span { flex: 1 1 auto; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .linkbox button { flex: 0 0 auto; height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #eef5f2; color: #1f5f4f; font-weight: 600; cursor: pointer; }
+  .gift-plan .track { margin: 16px 0 6px; }
+  .card p.plain.small { font-size: 13.5px; color: var(--muted); }
   .card-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
   .card-h h2 { margin: 0; font: 400 30px/1.1 var(--serif); letter-spacing: -0.01em; }
   .card-h .muted, .card-h .link { font-size: 14px; white-space: nowrap; }
@@ -481,6 +493,9 @@
   var data = null;
   function route(d) {
     data = d;
+    // Gifts this number bought (2026-12-13) take the page unless they have a
+    // plan of their own, which shows them below it.
+    if ((d.gifts || []).length && d.view !== 'plan') return renderGifts(d);
     if (d.view === 'plan') return renderPlan(d);
     if (d.view === 'report') return toReport(d.assessment, null, d);
     if (d.view === 'partway') return renderPartway(d);
@@ -549,14 +564,14 @@
     return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
   }
 
-  function stepsHtml(steps) {
+  function stepsHtml(steps, theirs) {
     var doneCount = steps.filter(function (s) { return s.state === 'done'; }).length;
     var lastDone = -1;
     steps.forEach(function (s, i) { if (s.state === 'done') lastDone = i; });
     var fold = doneCount >= 3 ? '<button type="button" class="fold" data-act="unfold">' + doneCount + ' of ' + steps.length + ' steps done <span>· show all</span></button>' : '';
     return fold + '<ol class="flow" aria-label="Your plan, step by step">' + steps.map(function (s, i) {
       var st = s.state || 'later';
-      var tag = st === 'now' ? ' <i class="tag">You are here</i>' : st === 'next' ? ' <i class="tag soft">Next</i>' : '';
+      var tag = st === 'now' ? ' <i class="tag">' + (theirs ? 'Now' : 'You are here') + '</i>' : st === 'next' ? ' <i class="tag soft">Next</i>' : '';
       var act = '';
       if (s.action === 'book' && st !== 'done') act = '<button type="button" class="link act" data-act="book">Pick a day and time</button>';
       // Asked after paying since 2026-12-08: the report page's address form.
@@ -652,8 +667,112 @@
       '</div>' +
       '<section class="cta-band"><div class="wrap"><div><h2>Log today’s meals on WhatsApp.</h2><p>Everything you send Bud shows up here.</p></div>' +
         '<div class="acts"><a class="btn btn-light" href="' + WA_BUD + '">Open Bud on WhatsApp</a><a class="t" href="' + WA_TEAM + '">Message our team</a></div></div></section>' +
-      '<div class="wrap pfoot"><span>Only you and your care team can see this page.</span>' +
+      (p.gift ? shareCard(p.gift) : '') +
+      giftsHtml(d.gifts) +
+      '<div class="wrap pfoot"><span>' + (p.gift && p.gift.share ? 'You, your care team and ' + esc(p.gift.from || 'the person who gifted it') + ' (as you chose) can see this.'
+        : 'Only you and your care team can see this page.') + '</span>' +
         (d.assessment ? '<button type="button" class="link" data-act="report">Your assessment report</button>' : '') + '</div>';
+  }
+
+  // ---------- gifts (2026-12-13) ----------
+  // The partner of a gift says what the person who gifted it may see.
+  function shareCard(g) {
+    var from = esc(g.from || 'them');
+    return '<section class="wrap"><article class="card share"><div class="card-h"><h2>Sharing with ' + from + '</h2></div>' +
+      '<p class="plain">' + from + ' gifted your plan. Choose what they can see. Your assessment answers always stay private.</p>' +
+      '<label class="sw"><input type="checkbox" data-share="share"' + (g.share ? ' checked' : '') + '><span><b>Share my progress</b><small>Appointments, supplements and daily nutrition, with a WhatsApp to them at each step.</small></span></label>' +
+      '<label class="sw"><input type="checkbox" data-share="blood"' + (g.blood ? ' checked' : '') + (g.share ? '' : ' disabled') + '><span><b>Also share my blood results</b><small>Your markers and what’s low or high.</small></span></label>' +
+      '</article></section>';
+  }
+
+  // The buyer of a gift: one card per gift, what the partner shares.
+  function giftsHtml(gifts) {
+    if (!(gifts || []).length) return '';
+    return '<section class="wrap gifts"><h2 class="h-gifts">Your gifts</h2>' + gifts.map(giftCard).join('') + '</section>';
+  }
+
+  function giftCard(g) {
+    var to = esc(g.to || 'them');
+    if (g.status === 'waiting') {
+      return '<article class="card"><div class="card-h"><h2>Your gift for ' + to + '</h2><span class="muted">' + esc(g.title) + '</span></div>' +
+        '<p class="plain">Not opened yet. Send ' + to + ' this link whenever you like.</p>' +
+        '<div class="linkbox"><span>' + esc(String(g.url || '').replace(/^https?:\/\//, '')) + '</span><button type="button" data-act="gift-copy" data-url="' + esc(g.url) + '">Copy</button></div>' +
+        '<a class="btn" style="margin-top:12px" href="https://wa.me/?text=' + encodeURIComponent('I got you something 💚 ' + (/^1-/.test(g.title) ? '1 month' : '3 months') + ' of Bud: a home blood test, a clinical nutritionist and your supplements, all taken care of. Open it here: ' + g.url) + '" target="_blank" rel="noopener">Send on WhatsApp</a></article>';
+    }
+    if (g.status !== 'sharing' || !g.plan) {
+      return '<article class="card"><div class="card-h"><h2>' + to + '’s plan</h2>' + (g.opened_on ? '<span class="muted">Opened ' + esc(g.opened_on) + '</span>' : '') + '</div>' +
+        '<p class="plain">' + (g.status === 'closed' ? to + '’s plan is no longer shared here.'
+          : to + ' opened your gift and chose to keep their progress private.') + '</p></article>';
+    }
+    var p = g.plan, pct = Math.min(100, Math.round(p.day / p.days * 100));
+    var rx = (p.supplements || []).length ? '<h3 class="sub">Supplements</h3><ul class="rx">' + p.supplements.map(function (x) {
+      return '<li><b>' + esc(x.name) + '</b><span>' + esc(x.how) + '</span></li>'; }).join('') + '</ul>' : '';
+    return '<article class="card gift-plan"><div class="card-h"><h2>' + to + '’s plan</h2><span class="muted">' +
+        (p.ended ? 'Ended ' + esc(p.ends_on) : 'Day ' + p.day + ' of ' + p.days) + '</span></div>' +
+      '<div class="track" aria-hidden="true"><i style="width:' + (p.ended ? 100 : pct) + '%"></i></div>' +
+      stepsHtml(p.steps, true) + rx + (g.report ? giftReport(g) : '') + giftWeek(g) +
+      '<p class="plain small">' + to + ' chose to share this with you' + (g.report ? ', blood results included' : '') + '. Their assessment answers stay private.</p></article>';
+  }
+
+  function giftReport(g) {
+    var r = g.report;
+    var rows = (r.markers || []).map(function (m) {
+      var word = m.status === 'low' ? 'Low' : m.status === 'high' ? 'High' : m.status === 'normal' ? 'Normal' : '';
+      return '<li><div class="n"><b>' + esc(m.name) + '</b>' + (m.range ? '<small>' + esc(m.range) + '</small>' : '') + '</div>' +
+        '<div><div class="v">' + esc(m.value) + (m.unit ? '<small>' + esc(m.unit) + '</small>' : '') + '</div>' +
+        (word ? '<div class="w"><i class="dot ' + esc(m.status) + '"></i>' + word + '</div>' : '') + '</div>' +
+        '<div class="rb"><span class="ok" style="left:' + (+m.band[0]) + '%;width:' + (+m.band[1]) + '%"></span><span class="pt ' + esc(m.status) + '" style="left:' + (+m.point) + '%"></span></div></li>';
+    }).join('');
+    return '<div class="card-h" style="margin-top:22px"><h3 class="sub" style="margin:0">Blood results</h3>' +
+      (r.file ? '<button type="button" class="link" data-act="gift-file" data-code="' + esc(g.code) + '">View full report</button>' : '') + '</div>' +
+      (rows ? '<ul class="mk">' + rows + '</ul>' : '');
+  }
+
+  function giftWeek(g) {
+    var w = g.week, to = esc(g.to || 'they');
+    if (!w) return '<h3 class="sub">Last 7 days</h3><p class="plain">' + to + ' hasn’t started logging on WhatsApp yet.</p>';
+    var dots = '<div class="wk" aria-label="Days logged">' + w.days.map(function (x) {
+      return '<i class="' + (x.logged ? 'y' : '') + (x.today ? ' t' : '') + '">' + esc(x.letter) + '</i>';
+    }).join('') + '<span>Logged ' + w.logged + ' of 7 days</span></div>';
+    var mx = (w.metrics || []).length ? '<ul class="mx">' + w.metrics.map(function (m) {
+      return '<li><div class="area-top"><b>' + esc(m.name) + '</b><span>' + esc(m.value) + '</span></div><div class="bar ' + esc(m.state) + '"><i style="width:' + (+m.pct) + '%"></i></div></li>';
+    }).join('') + '</ul>' : '';
+    return '<h3 class="sub">Last 7 days</h3>' + dots + mx;
+  }
+
+  function renderGifts(d) {
+    setWho(chip(d.first_name) + signOutLink());
+    var own = d.assessment && (d.view === 'report' || d.view === 'partway')
+      ? '<section class="wrap"><article class="card"><div class="card-h"><h2>Your own assessment</h2></div>' +
+        '<p class="plain">' + (d.view === 'report' ? 'Your report is ready.' : 'You’re part-way through.') + '</p>' +
+        '<button type="button" class="btn" style="margin-top:14px" data-act="' + (d.view === 'report' ? 'report' : 'resume') + '">' +
+        (d.view === 'report' ? 'See your report' : 'Continue the assessment') + '</button></article></section>' : '';
+    main.innerHTML = '<section class="wrap dash-hero"><p class="hello">' + greeting() + (d.first_name ? ', ' + esc(d.first_name) : '') + '</p>' +
+      '<h1 class="h-xl">Your gifts</h1></section>' + giftsHtml(d.gifts).replace('<h2 class="h-gifts">Your gifts</h2>', '') + own;
+  }
+
+  function setShare(input) {
+    var s = session(), g = data && data.plan && data.plan.gift;
+    if (!g) return;
+    var share = input.getAttribute('data-share') === 'share' ? input.checked : g.share;
+    var blood = input.getAttribute('data-share') === 'blood' ? input.checked : (share && g.blood);
+    if (!share) blood = false;
+    var apply = function (st) { data.plan.gift.share = st.share; data.plan.gift.blood = st.blood; renderPlan(data); };
+    if (!s || !API) return apply({ share: share, blood: blood });
+    input.disabled = true;
+    post('/me/gift-share', { session: s, share: share, blood: blood }).then(function (res) {
+      if (res.ok && res.data) apply(res.data); else renderPlan(data);
+    });
+  }
+
+  function giftFile(btn) {
+    var s = session();
+    if (!s || !API) return;
+    btn.disabled = true;
+    post('/me/gift-file', { session: s, code: btn.getAttribute('data-code') }).then(function (res) {
+      btn.disabled = false;
+      if (res.ok && res.data && res.data.url) location.href = res.data.url;
+    });
   }
 
   function signOut() {
@@ -679,6 +798,9 @@
   // ======================================================================
   // Events
   // ======================================================================
+  document.addEventListener('change', function (ev) {
+    if (ev.target.hasAttribute && ev.target.hasAttribute('data-share')) setShare(ev.target);
+  });
   document.addEventListener('submit', function (ev) {
     var f = ev.target.getAttribute('data-form');
     if (!f) return;
@@ -700,6 +822,12 @@
     if (act === 'report') return toReport(data.assessment, null, data);
     if (act === 'book') return toReport(data.assessment, data.plan && data.plan.book, data);
     if (act === 'file') return openFile(t);
+    if (act === 'gift-file') return giftFile(t);
+    if (act === 'gift-copy') {
+      var url = t.getAttribute('data-url') || '';
+      var ok = function () { t.textContent = 'Copied'; setTimeout(function () { t.textContent = 'Copy'; }, 2000); };
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(ok, ok); else ok();
+    }
   });
 
   // ======================================================================
@@ -751,8 +879,27 @@
         note: null, checkin_note: null, week: null } },
     partway: { ok: true, view: 'partway', name: 'Priya Nair', first_name: 'Priya',
       assessment: { aid: 'sample', done: false, name: 'Priya Nair', phone_code: '+91', phone: '98111 22334', answers: {}, at_question: 13, total: 20, step: 'sleep_hours', on: 'Fri 11 Dec' } },
-    none: { ok: true, view: 'none', name: '', first_name: '' }
+    none: { ok: true, view: 'none', name: '', first_name: '' },
+    // A gift's buyer (2026-12-13): ?sample=gifts, and ?sample=gifted for the partner.
+    gifts: { ok: true, view: 'gifts', name: 'Shivam Gupta', first_name: 'Shivam', gifts: [
+      { code: 'K7P2QX', to: 'Asha', title: '3-month plan', bought_on: 'Sun 13 Dec', opened_on: 'Mon 14 Dec', status: 'sharing',
+        plan: { day: 18, days: 90, ended: false, ends_on: 'Sun 14 Mar', supplements: [{ name: 'Vitamin D3', how: '60,000 IU once a week' }],
+          steps: [
+            { key: 'assessment', title: 'Health assessment', state: 'done', detail: 'Mon 14 Dec' },
+            { key: 'paid', title: 'Gift opened', state: 'done', detail: 'Mon 14 Dec' },
+            { key: 'book', title: 'Blood test booked', state: 'done', detail: 'Wed 16 Dec, 8–9 AM' },
+            { key: 'consult', title: 'Nutritionist consultation', state: 'done', detail: 'Fri 18 Dec' },
+            { key: 'follow', title: 'Following the plan', state: 'now', detail: 'Logging on WhatsApp, taking the supplements.' },
+            { key: 'checkin', title: 'Day 45 check-in', state: 'next', detail: 'Thu 28 Jan' }] },
+        report: { on: 'Thu 17 Dec', file: true, markers: [{ name: 'Vitamin D', value: '18', unit: 'ng/mL', range: 'Normal 30 to 100 ng/mL', status: 'low', band: [20, 55], point: 8 }] },
+        week: { logged: 6, days: 'FSSMTWT'.split('').map(function (l, i) { return { letter: l, logged: i !== 3, today: i === 6 }; }),
+          metrics: [{ name: 'Protein', value: '58 of 70 g a day', pct: 83, state: 'fair' }] } },
+      { code: 'H3MN8Q', to: 'Ravi', title: '1-month plan', bought_on: 'Sun 13 Dec', status: 'waiting', url: 'https://mybud.life/g/H3MN8Q' }] }
   };
+  if (SAMPLES.plan) {
+    SAMPLES.gifted = JSON.parse(JSON.stringify(SAMPLES.plan));
+    SAMPLES.gifted.plan.gift = { from: 'Shivam', share: true, blood: false };
+  }
 
   // ======================================================================
   // Start: a number handed over by the assessment ("You've taken this
