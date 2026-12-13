@@ -50,6 +50,8 @@
   button, input, textarea { font: inherit; color: inherit; }
   [hidden] { display: none !important; }
   .wrap { width: 100%; max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+  /* The tilted gift card spills past the edge; never let it scroll the page sideways. */
+  #landing, #flow { overflow-x: clip; }
   .narrow { max-width: 520px; }
   em { font-style: italic; }
   .serif { font-family: var(--serif); font-weight: 400; }
@@ -80,13 +82,11 @@
   .linkb { padding: 0; border: 0; background: none; color: var(--brand); font: 600 13.5px/1.4 var(--sans); cursor: pointer; text-decoration: underline; text-decoration-color: rgba(37, 112, 92, 0.35); text-underline-offset: 3px; }
 
   /* ---------- hero ---------- */
-  .hero { display: flex; flex-wrap: wrap; align-items: center; gap: 56px; padding: 40px 0 96px; }
+  .hero { display: flex; flex-wrap: wrap; align-items: center; gap: 56px; padding-block: 40px 96px; }
   .hero > div { flex: 1 1 420px; min-width: 0; }
   h1 { margin: 0; font: 400 clamp(52px, 6.4vw, 86px)/0.98 var(--serif); letter-spacing: -0.015em; }
   h1 em, h2 em { color: var(--brand); }
   .lede { margin: 24px 0 0; max-width: 44ch; color: #4e5b57; font-size: 18px; }
-  .cta { margin-top: 32px; }
-  .small { margin: 16px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
   .stack { position: relative; width: 100%; max-width: 460px; margin: 24px auto; }
   .stack::before { content: ""; position: absolute; inset: 0; border-radius: 24px; background: #e7e1d3; transform: rotate(5deg) translate(14px, 6px); box-shadow: 0 20px 50px -30px rgba(15, 31, 26, 0.5); }
 
@@ -109,7 +109,7 @@
   .card-gift.mini .note small { font-size: 16px; }
 
   /* ---------- sections ---------- */
-  .sec { padding: 0 0 104px; }
+  .sec { padding-bottom: 104px; }
   h2 { margin: 0; font: 400 clamp(38px, 4.4vw, 54px)/1.02 var(--serif); }
   .split { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px 64px; }
   .split > .grow { flex: 1 1 440px; min-width: 0; }
@@ -139,10 +139,7 @@
   .opt strong { font-size: 19px; letter-spacing: -0.02em; }
   .opt small { color: var(--muted); font-size: 12.5px; }
   .price .btn { margin-top: 18px; }
-  .perks { margin-top: 16px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; color: #4e5b57; font-size: 13px; }
-  .perks span { display: inline-flex; align-items: center; gap: 6px; }
-  .perks svg { width: 15px; height: 15px; }
-  .price .offer { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--hair-2); text-align: center; color: var(--muted); font-size: 12.5px; }
+  .price .total { margin-top: 18px; padding-top: 14px; }
 
   .how { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 28px 32px; }
   .how > div { flex: 1 1 260px; padding-top: 18px; border-top: 1px solid rgba(15, 31, 26, 0.14); }
@@ -154,7 +151,6 @@
   .follow > .grow { flex: 1 1 400px; min-width: 0; }
   .follow p { max-width: 44ch; }
   .follow .p1 { margin: 20px 0 0; color: #4e5b57; font-size: 17px; }
-  .follow .p2 { margin: 14px 0 0; color: var(--muted); font-size: 14px; }
   .mock { flex: 0 1 380px; min-width: 0; padding: 24px; border-radius: 24px; background: var(--surface); box-shadow: 0 30px 60px -44px rgba(15, 31, 26, 0.55); font-size: 14px; }
   .mock .hd { display: flex; align-items: baseline; justify-content: space-between; }
   .mock .hd b { font-size: 16px; }
@@ -186,7 +182,7 @@
   .foot nav { display: flex; gap: 18px; }
 
   /* ---------- the checkout and after ---------- */
-  .flow { padding: 24px 0 72px; }
+  .flow { padding-block: 24px 72px; }
   .flow h1 { font-size: clamp(38px, 5vw, 52px); line-height: 1.02; }
   .back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 18px; padding: 0; border: 0; background: none; font: 600 14px/1 var(--sans); cursor: pointer; }
   .back svg { width: 16px; height: 16px; }
@@ -228,7 +224,7 @@
   @media (max-width: 640px) {
     .top .wrap { height: 64px; }
     .login { display: none; }
-    .hero { padding: 24px 0 72px; gap: 40px; }
+    .hero { padding-block: 24px 72px; gap: 40px; }
     .lede { font-size: 17px; }
     .card-gift { padding: 24px; }
     .card-gift .what { margin-top: 34px; font-size: 38px; }
@@ -259,10 +255,6 @@
     <div>
       <h1>Give them <em>more good years.</em></h1>
       <p class="lede">Gift your partner a Bud plan. A home blood test, a clinical nutritionist, supplements delivered to their door, and Bud on WhatsApp to keep them going every day.</p>
-      <div class="cta">
-        <a class="btn arrow" href="#plans" data-act="gift"><span id="hero-cta">Gift Bud from ₹3,499</span><span class="ar"><svg viewBox="0 0 24 24" fill="none" stroke="#25705c" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-      </div>
-      <p class="small">You get a link to send them, today or on the day.<span class="offer-line"><br>Launch prices until 31 Dec.</span></p>
     </div>
     <div>
       <div class="stack">
@@ -292,12 +284,8 @@
         <h3>Bud plan, as a gift</h3>
         <p class="incl">Home blood test included.</p>
         <div class="opts" role="radiogroup" aria-label="Plan" id="land-opts"></div>
+        <div class="total" id="land-total"></div>
         <button type="button" class="btn block" data-act="gift">Gift Bud</button>
-        <div class="perks">
-          <span><svg viewBox="0 0 24 24" fill="none" stroke="#25705c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a3.5 3.5 0 0 0 5 0l3-3a3.5 3.5 0 0 0-5-5l-1 1"/><path d="M14 10a3.5 3.5 0 0 0-5 0l-3 3a3.5 3.5 0 0 0 5 5l1-1"/></svg>Sent as a link</span>
-          <span><svg viewBox="0 0 24 24" fill="none" stroke="#25705c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Send it now or on the day</span>
-        </div>
-        <p class="offer offer-line">Launch prices until 31 Dec.</p>
       </div>
     </div>
   </section>
@@ -316,7 +304,6 @@
       <div class="grow">
         <h2>Be there for <em>every step.</em></h2>
         <p class="p1">When they open the gift, they can share their progress with you: their appointments, supplements, how they eat each day, and their blood results if they choose. We’ll WhatsApp you at each step.</p>
-        <p class="p2">Their assessment answers stay theirs, and they can stop sharing any time.</p>
       </div>
       <div class="mock" aria-label="An example of what you see">
         <div class="hd"><b>Asha's plan</b><span>Day 18 of 90</span></div>
@@ -388,6 +375,9 @@
   function offerOn() { return Date.now() < OFFER_ENDS.getTime(); }
   function total(key) { return offerOn() ? PLANS[key].price : PLANS[key].regular; }
   function inr(n) { return '₹' + Number(n).toLocaleString('en-IN'); }
+  // What a month costs, rounded down as the report page and Bud on WhatsApp
+  // say it (paywall.monthly_price): ₹7,999 over 3 months is ₹2,666.
+  function monthly(n, key) { return Math.floor(n / PLANS[key].months); }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function firstName(n) { return String(n || '').trim().split(/\s+/)[0] || ''; }
   function load() { try { return JSON.parse(sessionStorage.getItem(BUY)) || {}; } catch (e) { return {}; } }
@@ -420,16 +410,22 @@
     return ['m3_test', 'm1_test'].map(function (key) {
       var p = PLANS[key], on = g.plan === key;
       return '<label class="opt' + (on ? ' on' : '') + '"><input type="radio" name="' + name + '" value="' + key + '"' + (on ? ' checked' : '') + '><span class="tick"></span>' +
-        '<b>' + esc(p.title) + '</b><span class="p">' + (offerOn() ? '<s>' + inr(p.regular) + '</s>' : '') +
-        '<strong>' + inr(total(key)) + '</strong> <small>paid once</small></span></label>';
+        '<b>' + esc(p.title) + '</b><span class="p">' + (offerOn() ? '<s>' + inr(monthly(p.regular, key)) + '</s>' : '') +
+        '<strong>' + inr(monthly(total(key), key)) + '</strong><small> /month</small></span></label>';
     }).join('');
+  }
+
+  // The whole plan, paid once, under the per-month options - as the report
+  // page shows it.
+  function totalHtml(key) {
+    var m = PLANS[key].months;
+    return '<span>' + (m === 1 ? '1 month' : m + ' months') + ', paid once</span><strong>' + inr(total(key)) + '</strong>';
   }
 
   // ---------- the landing page ----------
   function paintLanding() {
     document.getElementById('land-opts').innerHTML = optionsHtml('plan');
-    document.getElementById('hero-cta').textContent = 'Gift Bud from ' + inr(total('m1_test'));
-    if (!offerOn()) [].forEach.call(document.querySelectorAll('.offer-line'), function (n) { n.hidden = true; });
+    document.getElementById('land-total').innerHTML = totalHtml(g.plan);
   }
 
   function show(which) {
@@ -466,7 +462,7 @@
       '<label class="f" for="f-phone">Your WhatsApp number</label>' +
       '<div class="tel"><span class="cc">+91</span><input class="input" id="f-phone" name="f-phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="16" value="' + esc(f.phone || '') + '"></div>' +
       '<span class="help">We send the gift link and their updates here.</span>' + err('phone') +
-      '<div class="total"><span>Today</span><span>' + (offerOn() ? '<s>' + inr(PLANS[key].regular) + '</s>' : '') + '<strong>' + inr(total(key)) + '</strong></span></div>' +
+      '<div class="total">' + totalHtml(key) + '</div>' +
       (general ? '<div class="gen-err" role="alert">' + esc(general) + '</div>' : '') +
       '<button type="submit" class="btn block" style="margin-top:16px">Pay ' + inr(total(key)) + '</button>' +
       '<p class="fine">Secure payment by Razorpay. By paying you agree to our <a href="/terms">Terms</a>.</p>' +
