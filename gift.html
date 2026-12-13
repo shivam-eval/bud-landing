@@ -293,7 +293,7 @@
   <section class="wrap sec">
     <h2>How gifting works</h2>
     <div class="how">
-      <div><span class="n">1</span><b>You pick their plan</b><span>Pay once, with your email and WhatsApp number.</span></div>
+      <div><span class="n">1</span><b>You pick their plan</b><span>Pay once, then tell us who it’s for.</span></div>
       <div><span class="n">2</span><b>You send them the link</b><span>We show it right away and send it to your email and WhatsApp. Send it when you like.</span></div>
       <div><span class="n">3</span><b>They start</b><span>A 2-minute assessment, then they book their home blood test. Nothing to pay.</span></div>
     </div>
@@ -452,10 +452,7 @@
       '<button type="button" class="back" data-act="home">' + BACK + 'Back</button>' +
       '<h1>Your gift</h1>' +
       '<div class="opts" role="radiogroup" aria-label="Plan">' + optionsHtml('plan2') + '</div>' +
-      '<p class="help" style="margin-top:10px">Home blood test included.</p>' +
-      '<h2 class="q">Who is it for?</h2>' +
-      field('f-to', 'Their first name', f.to || '', { auto: 'off', max: 40 }) + err('to') +
-      field('f-note', 'A note for them <span>(optional)</span>', f.note || '', { area: true, help: 'It goes on their gift card.' }) +
+      '<p class="help" style="margin-top:10px">Home blood test included. You tell us who it’s for right after paying.</p>' +
       '<h2 class="q">Your details</h2>' +
       field('f-name', 'Your name', f.name || '', { auto: 'name', max: 80 }) + err('name') +
       field('f-email', 'Email', f.email || '', { type: 'email', auto: 'email', max: 190, help: 'We send the gift link here too.' }) + err('email') +
@@ -478,8 +475,8 @@
 
   function readForm() {
     g.form = {
-      to: (document.getElementById('f-to') || {}).value || '',
-      note: (document.getElementById('f-note') || {}).value || '',
+      to: (g.form || {}).to || '',
+      note: (g.form || {}).note || '',
       name: (document.getElementById('f-name') || {}).value || '',
       email: (document.getElementById('f-email') || {}).value || '',
       phone: (document.getElementById('f-phone') || {}).value || ''
@@ -505,7 +502,6 @@
 
   function check(v) {
     var e = {};
-    if (String(v.to).trim().length < 2) e.to = ERRORS.bad_to[1];
     if (String(v.name).trim().length < 2) e.name = ERRORS.bad_name[1];
     if (!/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(String(v.email).trim())) e.email = ERRORS.bad_email[1];
     if (!phoneOk(v.phone)) e.phone = ERRORS.bad_phone[1];
@@ -517,21 +513,21 @@
     if (Object.keys(errors).length) return renderCheckout(errors);
     if (!API) {
       // A preview off mybud.life: show what comes after paying, take nothing.
-      g.paid = { code: 'K7P2QX', url: 'https://mybud.life/g/K7P2QX', to: v.to.trim(), plan: g.plan, preview: true };
+      g.paid = { code: 'K7P2QX', url: 'https://mybud.life/g/K7P2QX', to: '', plan: g.plan, preview: true };
       keep();
-      return renderDone();
+      return afterPaid();
     }
     btn.disabled = true;
     btn.textContent = 'Taking you to payment…';
     if (!g.gid) { g.gid = newId(); keep(); }
     var phone = String(v.phone).trim();
     post('/gift/checkout', {
-      id: g.gid, plan: g.plan, to: v.to.trim(), note: v.note.trim(),
+      id: g.gid, plan: g.plan,
       buyer: { name: v.name.trim(), email: v.email.trim(), phone: phone.charAt(0) === '+' ? phone : '+91 ' + phone },
       meta: pixelCookies()
     }).then(function (res) {
       var d = res.data || {};
-      if (res.ok && d.status === 'paid') { g.paid = d; keep(); return renderDone(); }
+      if (res.ok && d.status === 'paid') { g.paid = d; keep(); return afterPaid(); }
       if (res.ok && d.url) {
         g.pending = { link: d.link, amount: d.amount };
         keep();
@@ -559,13 +555,65 @@
         keep();
         // Meta's Purchase, under the id Bud's server reports the same sale with.
         if (!g.tracked) { g.tracked = d.link; keep(); track('Purchase', { value: d.amount, currency: 'INR' }, d.link); }
-        return renderDone();
+        return afterPaid();
       }
       if (tries < 6) { setTimeout(function () { confirmPaid(tries + 1); }, 2000); return; }
       flow.innerHTML = '<section class="wrap narrow flow"><h1>Not paid yet</h1>' +
         '<p class="lead2">We haven’t seen your payment. If you paid, give it a minute and check again.</p>' +
         '<button type="button" class="btn" style="margin-top:22px" data-act="recheck">Check again</button>' +
         '<p class="fine" style="text-align:left"><button type="button" class="linkb" data-act="restart">Start over</button></p></section>';
+    });
+  }
+
+  // ---------- who it is for, right after paying (2026-12-14) ----------
+  // Asked here rather than at the checkout, to keep the checkout short. The
+  // name is needed; the note is not. The link's WhatsApp and email wait for
+  // the name (Bud's server sends them 30 minutes after paying, without it, if
+  // nobody comes back).
+  function afterPaid() {
+    if (g.paid && String(g.paid.to || '').trim()) return renderDone();
+    renderName();
+    show('flow');
+  }
+
+  function renderName(errors, general) {
+    errors = errors || {};
+    var f = g.form || {}, plan = PLANS[(g.paid || {}).plan] || PLANS.m3_test;
+    var what = plan.months === 1 ? '1 month of Bud' : plan.months + ' months of Bud';
+    flow.innerHTML = '<section class="wrap narrow flow"><form id="name" novalidate>' +
+      '<span class="done-ico">' + CHECK + '</span>' +
+      '<h1 style="margin-top:16px">Paid. Who is it for?</h1>' +
+      '<p class="lead2">We put their name on the gift card and send you the link.</p>' +
+      field('f-to', 'Their first name', f.to || '', { auto: 'off', max: 40 }) +
+      (errors.to ? '<span class="err" role="alert">' + esc(errors.to) + '</span>' : '') +
+      field('f-note', 'A note for them <span>(optional)</span>', f.note || '', { area: true, help: 'It goes on their gift card.' }) +
+      (general ? '<div class="gen-err" role="alert">' + esc(general) + '</div>' : '') +
+      '<button type="submit" class="btn block" style="margin-top:22px">Make their gift</button>' +
+      '<p class="fine">' + esc(what) + ' · paid</p>' +
+      '</form></section>' + ((g.paid || {}).preview ? '<div class="pill">Preview: no payment was taken</div>' : '');
+    var bad = document.getElementById('f-to');
+    if (errors.to && bad) { bad.classList.add('bad'); bad.setAttribute('aria-invalid', 'true'); bad.focus(); }
+  }
+
+  function saveName(btn) {
+    var to = ((document.getElementById('f-to') || {}).value || '').trim();
+    var note = ((document.getElementById('f-note') || {}).value || '').trim();
+    g.form = g.form || {};
+    g.form.to = to; g.form.note = note;
+    keep();
+    if (to.length < 2) return renderName({ to: ERRORS.bad_to[1] });
+    if (!API || (g.paid || {}).preview) { g.paid.to = to; keep(); return renderDone(); }
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+    post('/gift/details', { id: g.gid, link: g.paid.link, to: to, note: note }).then(function (res) {
+      var d = res.data || {};
+      if (res.ok && d.status === 'paid') { g.paid = d; keep(); return renderDone(); }
+      var code = typeof d.detail === 'string' ? d.detail : '';
+      if (code === 'bad_to') return renderName({ to: ERRORS.bad_to[1] });
+      // Already opened by them: the gift is theirs, and its name stands.
+      if (code === 'claimed') { g.paid.to = to; keep(); return renderDone(); }
+      renderName({}, res.status === 429 ? 'Too many tries. Wait a few minutes and try again.'
+        : 'We couldn’t save that just now. Please try again in a moment.');
     });
   }
 
@@ -637,12 +685,16 @@
     }
   });
   document.addEventListener('submit', function (ev) {
+    if (ev.target.id === 'name') {
+      ev.preventDefault();
+      return saveName(ev.target.querySelector('button[type="submit"]'));
+    }
     if (ev.target.id !== 'buy') return;
     ev.preventDefault();
     pay(ev.target.querySelector('button[type="submit"]'));
   });
   window.addEventListener('popstate', function () {
-    if (g.paid) return renderDone();
+    if (g.paid) return afterPaid();
     if (location.hash === '#checkout') { renderCheckout(); show('flow'); } else show('landing');
   });
 
@@ -651,7 +703,7 @@
   var params = new URLSearchParams(location.search);
   if (params.get('razorpay_payment_link_id') && history.replaceState) history.replaceState(null, '', location.pathname);
   if (g.paid && g.paid.code) {
-    renderDone();
+    afterPaid();
   } else if (g.pending && g.pending.link && g.gid && API) {
     show('flow');
     renderConfirming();
