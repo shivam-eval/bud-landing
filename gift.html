@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="index, follow">
 <title>Gift Bud - give them more good years</title>
-<meta name="description" content="Gift your partner a Bud plan: a home blood test, a clinical nutritionist, supplements delivered to their door, and Bud on WhatsApp every day.">
+<meta name="description" content="Gift your family a Bud plan: a home blood test, a clinical nutritionist, supplements delivered to their door, and Bud on WhatsApp every day.">
 <link rel="canonical" href="https://mybud.life/gift">
 <meta property="og:title" content="Gift Bud - give them more good years">
 <meta property="og:description" content="A home blood test, a clinical nutritionist and supplements, all taken care of. A gift for the one you want to grow old with.">
@@ -20,7 +20,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Caveat:wght@500&display=swap" rel="stylesheet">
 <script src="/src.js"></script>
 <script src="/px.js" defer></script>
 <style>
@@ -221,6 +221,59 @@
   .pill { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 8px 14px; border-radius: 100px; background: #12201b; color: #fff; font-size: 12.5px; z-index: 30; }
   .spin { padding: 120px 0; text-align: center; color: var(--muted); }
 
+
+  /* ---------- the family album hero (2026-12-14) ----------
+     Six polaroids around the headline, Superpower-style. Stock photos from
+     Pexels (free licence, no credit needed), cropped square, in img/gift/.
+     They drop in one after another, then drift gently; on phones they run
+     as a slow strip above the headline. No motion under reduced motion. */
+  .album { position: relative; min-height: 720px; padding-block: 190px 140px; text-align: center; }
+  .album .txt { position: relative; z-index: 2; max-width: 560px; margin: 0 auto; }
+  .album h1 { font-size: clamp(50px, 6vw, 82px); }
+  .album .lede { margin-left: auto; margin-right: auto; }
+  .pols { position: absolute; inset: 0; pointer-events: none; }
+  .pol { position: absolute; width: clamp(130px, 15vw, 196px); margin: 0; padding: 9px 9px 0; background: #fff; box-shadow: 0 22px 44px -24px rgba(15, 31, 26, 0.6); transform: rotate(var(--r)); }
+  .pol img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; background: #e9e4d8; }
+  .pol figcaption { padding: 8px 2px 10px; font: 500 21px/1 Caveat, "Segoe Print", cursive; color: #33443e; text-align: center; white-space: nowrap; }
+  .pol:nth-child(1) { left: 0; top: 34px; }
+  .pol:nth-child(2) { left: 13%; top: 290px; width: clamp(120px, 13vw, 170px); }
+  .pol:nth-child(3) { left: 1%; top: 470px; width: clamp(110px, 12vw, 158px); }
+  .pol:nth-child(4) { right: 0; top: 24px; }
+  .pol:nth-child(5) { right: 12%; top: 286px; width: clamp(120px, 13vw, 170px); }
+  .pol:nth-child(6) { right: 2%; top: 470px; width: clamp(110px, 12vw, 158px); }
+  .pol.copy { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .pol { animation: pol-in .8s cubic-bezier(.2, .8, .2, 1) both, pol-float 7s ease-in-out infinite; animation-delay: calc(var(--i) * .12s), calc(var(--i) * -1.1s); }
+    .album .txt { animation: txt-in .9s .25s ease both; }
+  }
+  @keyframes pol-in { from { opacity: 0; transform: translateY(-34px) rotate(calc(var(--r) * -1.6)) scale(.92); } to { opacity: 1; transform: rotate(var(--r)); } }
+  @keyframes pol-float { 50% { translate: 0 -9px; } }
+  @keyframes txt-in { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+  @media (max-width: 900px) {
+    .album { min-height: 0; padding-block: 0 72px; }
+    .pols { position: relative; inset: auto; margin: 0 -24px 10px; overflow: hidden; padding: 26px 0 44px; }
+    .pols .track { display: flex; gap: 18px; width: max-content; }
+    .pol, .pol:nth-child(n) { position: relative; inset: auto; width: 150px; flex: none; }
+    .pol.copy { display: block; }
+    @media (prefers-reduced-motion: no-preference) {
+      .pols .track { animation: pol-strip 46s linear infinite; }
+      .pol { animation: pol-in .8s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * .1s); }
+    }
+  }
+  @keyframes pol-strip { to { transform: translateX(-50%); } }
+
+  /* social proof in the plan card: real customers, with their consent */
+  .proof { margin-top: 14px; display: flex; align-items: center; gap: 10px; color: #4e5b57; font-size: 13.5px; }
+  .faces { display: flex; flex: none; }
+  .faces img { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; margin-left: -9px; }
+  .faces img:first-child { margin-left: 0; }
+
+  /* the gift card beside "How gifting works" */
+  .how-split { display: flex; flex-wrap: wrap; align-items: center; gap: 40px 64px; }
+  .how-split > .grow { flex: 1 1 440px; min-width: 0; }
+  .how-split .how > div { flex-basis: 100%; }
+  .how-split .stack { flex: 0 1 420px; margin: 10px auto; }
+
   @media (max-width: 640px) {
     .top .wrap { height: 64px; }
     .login { display: none; }
@@ -251,20 +304,11 @@
 </header>
 
 <main id="landing">
-  <section class="wrap hero">
-    <div>
+  <section class="wrap album">
+    <div class="pols"><div class="track"><figure class="pol" style="--i:0;--r:-7deg"><img src="/img/gift/grandparents.jpg" alt="Grandparents playing with their grandson in a garden" width="720" height="720"><figcaption>Dadu’s favourite</figcaption></figure><figure class="pol" style="--i:1;--r:5deg"><img src="/img/gift/diwali-mother-daughter.jpg" alt="A mother and daughter at home on Diwali" width="720" height="720"><figcaption>Diwali at home</figcaption></figure><figure class="pol" style="--i:2;--r:-3deg"><img src="/img/gift/nani.jpg" alt="A grandmother holding her grandchild" width="720" height="720"><figcaption>Nani and me</figcaption></figure><figure class="pol" style="--i:3;--r:6deg"><img src="/img/gift/couple-home.jpg" alt="A couple laughing together on a sofa" width="720" height="720"><figcaption>Still laughing</figcaption></figure><figure class="pol" style="--i:4;--r:-5deg"><img src="/img/gift/family-laughing.jpg" alt="A family laughing together outdoors" width="720" height="720"><figcaption>All of us</figcaption></figure><figure class="pol" style="--i:5;--r:4deg"><img src="/img/gift/mother-daughter.jpg" alt="A mother and her grown-up daughter smiling at each other" width="720" height="720"><figcaption>Maa and me</figcaption></figure><figure class="pol copy" style="--i:6;--r:-7deg" aria-hidden="true"><img src="/img/gift/grandparents.jpg" alt="" width="720" height="720" loading="lazy"><figcaption>Dadu’s favourite</figcaption></figure><figure class="pol copy" style="--i:7;--r:5deg" aria-hidden="true"><img src="/img/gift/diwali-mother-daughter.jpg" alt="" width="720" height="720" loading="lazy"><figcaption>Diwali at home</figcaption></figure><figure class="pol copy" style="--i:8;--r:-3deg" aria-hidden="true"><img src="/img/gift/nani.jpg" alt="" width="720" height="720" loading="lazy"><figcaption>Nani and me</figcaption></figure><figure class="pol copy" style="--i:9;--r:6deg" aria-hidden="true"><img src="/img/gift/couple-home.jpg" alt="" width="720" height="720" loading="lazy"><figcaption>Still laughing</figcaption></figure><figure class="pol copy" style="--i:10;--r:-5deg" aria-hidden="true"><img src="/img/gift/family-laughing.jpg" alt="" width="720" height="720" loading="lazy"><figcaption>All of us</figcaption></figure><figure class="pol copy" style="--i:11;--r:4deg" aria-hidden="true"><img src="/img/gift/mother-daughter.jpg" alt="" width="720" height="720" loading="lazy"><figcaption>Maa and me</figcaption></figure></div></div>
+    <div class="txt">
       <h1>Give them <em>more good years.</em></h1>
-      <p class="lede">Gift your partner a Bud plan. A home blood test, a clinical nutritionist, supplements delivered to their door, and Bud on WhatsApp to keep them going every day.</p>
-    </div>
-    <div>
-      <div class="stack">
-        <div class="card-gift" aria-label="A Bud gift card">
-          <div class="row"><span class="brand"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 29V14.5" stroke="#eef4f1" stroke-width="2.6" stroke-linecap="round"/><path d="M16 17c0-5.6-3.4-9.7-9.8-10.6C5.3 13 8.5 17 16 17Z" fill="#7fbfa6"/><path d="M16 14.6c.6-4.7 3.8-8 9.4-8C25.4 13 22.1 14.6 16 14.6Z" fill="#7fbfa6" fill-opacity="0.65"/></svg>Bud</span><span class="for">For Asha</span></div>
-          <p class="what">3 months of Bud</p>
-          <p class="sub">A home blood test, a clinical nutritionist and supplements, all taken care of.</p>
-          <div class="foot"><span class="note">Here's to many more years.<small>Shivam</small></span><span class="url">mybud.life/g/K7P2QX</span></div>
-        </div>
-      </div>
+      <p class="lede">Gift your family a Bud plan. A home blood test, a clinical nutritionist, supplements delivered to their door, and Bud on WhatsApp to keep them going every day.</p>
     </div>
   </section>
 
@@ -283,6 +327,7 @@
       <div class="price" id="price">
         <h3>Bud plan, as a gift</h3>
         <p class="incl">Home blood test included.</p>
+        <div class="proof"><span class="faces"><img src="/img/testimonials/deepakshi-face.jpg" alt="" width="60" height="60"><img src="/img/testimonials/mansi-face.jpg" alt="" width="60" height="60"><img src="/img/testimonials/anju-face.jpg" alt="" width="60" height="60"></span>130+ people have purchased this plan</div>
         <div class="opts" role="radiogroup" aria-label="Plan" id="land-opts"></div>
         <div class="total" id="land-total"></div>
         <button type="button" class="btn block" data-act="gift">Gift Bud</button>
@@ -291,11 +336,22 @@
   </section>
 
   <section class="wrap sec">
+    <div class="how-split"><div class="grow">
     <h2>How gifting works</h2>
     <div class="how">
       <div><span class="n">1</span><b>You pick their plan</b><span>Pay once, then tell us who it’s for.</span></div>
       <div><span class="n">2</span><b>You send them the link</b><span>We show it right away and send it to your email and WhatsApp. Send it when you like.</span></div>
       <div><span class="n">3</span><b>They start</b><span>A 2-minute assessment, then they book their home blood test. Nothing to pay.</span></div>
+    </div>
+    </div>
+      <div class="stack">
+        <div class="card-gift" aria-label="A Bud gift card">
+          <div class="row"><span class="brand"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 29V14.5" stroke="#eef4f1" stroke-width="2.6" stroke-linecap="round"/><path d="M16 17c0-5.6-3.4-9.7-9.8-10.6C5.3 13 8.5 17 16 17Z" fill="#7fbfa6"/><path d="M16 14.6c.6-4.7 3.8-8 9.4-8C25.4 13 22.1 14.6 16 14.6Z" fill="#7fbfa6" fill-opacity="0.65"/></svg>Bud</span><span class="for">For Asha</span></div>
+          <p class="what">3 months of Bud</p>
+          <p class="sub">A home blood test, a clinical nutritionist and supplements, all taken care of.</p>
+          <div class="foot"><span class="note">Here's to many more years.<small>Shivam</small></span><span class="url">mybud.life/g/K7P2QX</span></div>
+        </div>
+      </div>
     </div>
   </section>
 
