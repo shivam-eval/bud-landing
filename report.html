@@ -471,14 +471,14 @@
   // ======================================================================
 
   var SAMPLES = {
-    '1': { name: 'Nikita Sharma', phone_code: '+91', phone: '98765 43210', country: 'india', dob: { d: '14', m: '3', y: '1997' }, sex: 'female',
+    '1': { name: 'Nikita Sharma', phone_code: '+91', phone: '98765 43210', country: 'india', age: '29', sex: 'female',
       height: { unit: 'cm', cm: '162' }, weight: { unit: 'kg', v: '58' }, goals: ['energy', 'sleep'],
       symptoms: ['tired', 'hair', 'sleep', 'focus'],
       diet: 'ovo_veg', meals_per_day: 'irregular', meal_source: ['home', 'delivery'], food_allergies: ['none'],
       activity: 'lt60', sleep_hours: '5to6', tobacco: 'never', alcohol: 'lt1',
       conditions: ['none'], gi_surgery: 'no',
       medicines: 'no', supplements: ['none'], allergies: 'no', deficiencies: ['not_sure'] },
-    '2': { name: 'Rohan Mehta', phone_code: '+91', phone: '99876 54321', country: 'india', dob: { d: '2', m: '8', y: '1985' }, sex: 'male',
+    '2': { name: 'Rohan Mehta', phone_code: '+91', phone: '99876 54321', country: 'india', age: '41', sex: 'male',
       height: { unit: 'cm', cm: '175' }, weight: { unit: 'kg', v: '86' }, goals: ['weight', 'energy'],
       symptoms: ['tired', 'muscle', 'bloating'],
       diet: 'omnivore', meals_per_day: 'two_main', meal_source: ['canteen', 'restaurants'], food_allergies: ['none'],
@@ -486,21 +486,21 @@
       conditions: ['cholesterol'], gi_surgery: 'no',
       medicines: 'yes', medicines_details: 'Atorvastatin 10 mg once a day; pantoprazole 40 mg before breakfast',
       supplements: ['none'], allergies: 'no', deficiencies: ['none_known'] },
-    '3': { name: 'Aditi Rao', phone_code: '+91', phone: '91234 56789', country: 'india', dob: { d: '9', m: '1', y: '1994' }, sex: 'female',
+    '3': { name: 'Aditi Rao', phone_code: '+91', phone: '91234 56789', country: 'india', age: '32', sex: 'female',
       height: { unit: 'cm', cm: '158' }, weight: { unit: 'kg', v: '61' }, goals: ['energy'],
       symptoms: ['tired', 'bloating'],
       diet: 'veg_no_eggs', meals_per_day: 'three_main', meal_source: ['home'], food_allergies: ['dairy'],
       activity: '60to149', sleep_hours: '7to9', tobacco: 'never', alcohol: 'never',
       conditions: ['thyroid'], gi_surgery: 'no',
       medicines: 'yes', medicines_details: 'Thyronorm 50 mcg', supplements: ['multivitamin'], allergies: 'no', deficiencies: ['none_known'] },
-    '4': { name: 'Maya Iyer', phone_code: '+1', phone: '415 555 0100', country: 'us', dob: { d: '21', m: '6', y: '1990' }, sex: 'female',
+    '4': { name: 'Maya Iyer', phone_code: '+1', phone: '415 555 0100', country: 'us', age: '36', sex: 'female',
       height: { unit: 'ft', ft: '5', in: '5' }, weight: { unit: 'lb', v: '138' }, goals: ['energy', 'strength'],
       symptoms: ['tired', 'hair', 'cramps'],
       diet: 'vegan', meals_per_day: 'three_snacks', meal_source: ['home', 'restaurants'], food_allergies: ['nuts'],
       activity: '60to149', sleep_hours: '7to9', tobacco: 'never', alcohol: 'lt1',
       conditions: ['none'], gi_surgery: 'no',
       medicines: 'no', supplements: ['none'], allergies: 'no', deficiencies: ['not_sure'] },
-    '5': { name: 'Priya Nair', phone_code: '+91', phone: '98111 22334', country: 'india', dob: { d: '5', m: '5', y: '1995' }, sex: 'female',
+    '5': { name: 'Priya Nair', phone_code: '+91', phone: '98111 22334', country: 'india', age: '31', sex: 'female',
       height: { unit: 'cm', cm: '160' }, weight: { unit: 'kg', v: '62' }, goals: ['weight', 'energy'],
       symptoms: ['none'],
       diet: 'veg_no_eggs', meals_per_day: 'three_main', meal_source: ['home'], food_allergies: ['none'],
@@ -668,7 +668,11 @@
     var w = String(n || '').trim().split(/\s+/).filter(function (x) { return /\p{L}/u.test(x); })[0] || '';
     return w ? w.charAt(0).toUpperCase() + w.slice(1) : '';
   }
+  // The age they typed; before 2026-12-14 the assessment asked a date of
+  // birth, and the age is worked out from it.
   function ageOf() {
+    var typed = parseInt(a.age, 10);
+    if (typed > 0) return typed;
     var d = a.dob || {}, y = +d.y, m = +d.m, day = +d.d;
     if (!y || !m || !day) return null;
     var now = new Date(), g = now.getFullYear() - y;

@@ -225,8 +225,7 @@
   .lock-hint { margin: 10px 0 0; color: var(--muted); font: 500 14px/1.5 var(--sans); }
   .f-err { margin: 8px 0 0; color: #b4472f; font: 600 13.5px/1.4 var(--sans); }
   .input.bad { border-color: #b4472f; }
-  .dob-row .input { text-align: center; }
-  .dob-row .y { flex: 1.5; }
+  .age-row .input { max-width: 9rem; }
   .follow {
     margin-top: 18px;
     padding: 18px;
@@ -509,7 +508,11 @@
     for (var i = 0; i < t.length; i++) if (t[i][0] === null || v < t[i][0]) return t[i][1];
     return '';
   }
+  // The age they typed; an assessment saved before 2026-12-14 carries a date
+  // of birth instead, and the age is worked out from it.
   function ageOf(a) {
+    var g = parseInt(a.age, 10);
+    if (g > 0) return g;
     var d = a.dob || {};
     var y = +d.y, m = +d.m, day = +d.d;
     if (!y || !m || !day) return null;
@@ -528,8 +531,8 @@
       title: 'Which country do you currently live in?',
       options: [o('india', 'India'), o('us', 'United States'), o('other', 'Other')] },
 
-    { id: 'dob', sec: 0, type: 'dob', req: true,
-      title: 'What is your date of birth?',
+    { id: 'age', sec: 0, type: 'age', req: true,
+      title: 'What is your age?',
       note: 'Bud is currently designed for adults aged 18 and above.' },
 
     { id: 'stop_age', type: 'stop', show: function (a) { var g = ageOf(a); return g !== null && g < 18; } },
@@ -720,12 +723,9 @@
         // A number from their WhatsApp link is right by definition; a typed
         // one has to look like a real one (owner, 2026-12-07).
         return filled(a.name) && a.name.trim().length >= 2 && (state.lock ? !!String(a.phone || '').replace(/\D/g, '') : phoneValid());
-      case 'dob':
-        var d = a.dob || {}, y = +d.y, m = +d.m, day = +d.d;
-        if (!y || !m || !day || m > 12 || day > 31 || y < 1900) return false;
-        var dt = new Date(y, m - 1, day);
-        if (dt.getMonth() !== m - 1 || dt > new Date()) return false;
-        return true;
+      case 'age':
+        var g = +a.age;
+        return /^[0-9]{1,3}$/.test(String(a.age || '')) && g >= 1 && g <= 120;
       case 'hw':
         var h = a.height || {}, w = a.weight || {};
         var hOk = h.unknown || (h.unit === 'ft' ? (+h.ft > 0) : (+h.cm >= 50 && +h.cm <= 260));
@@ -899,8 +899,8 @@
       '<h2>Bud is currently designed for adults aged 18 and above.</h2>' +
       '<div class="actions"></div>';
     var actions = w.querySelector('.actions');
-    var change = el('button', { type: 'button', class: 'btn btn-ghost' }, 'Change date of birth');
-    change.addEventListener('click', function () { go('dob', 'back'); });
+    var change = el('button', { type: 'button', class: 'btn btn-ghost' }, 'Change age');
+    change.addEventListener('click', function () { go('age', 'back'); });
     actions.appendChild(change);
     actions.appendChild(el('a', { class: 'btn btn-primary btn-plain', href: '/' }, 'Back to home'));
     return w;
@@ -985,22 +985,21 @@
         sel.addEventListener('change', function () { a.phone_code = sel.value; save(); inp.placeholder = hint()[0]; refreshNav(); showPhoneErr(false); });
         row.appendChild(sel); row.appendChild(inp); f.appendChild(row); f.appendChild(perr);
         body.appendChild(f);
-      } else if (step.type === 'dob') {
-        var d = a.dob || (a.dob = {});
+      } else if (step.type === 'age') {
+        // An assessment saved before 2026-12-14 has a date of birth: start
+        // from the age it gives, so nobody is asked again from scratch.
+        if (!a.age && ageOf(a) !== null) { a.age = String(ageOf(a)); save(); }
         var r = el('div', { class: 'field' });
-        r.appendChild(el('span', { class: 'flabel' }, 'Date / Month / Year'));
-        var rr = el('div', { class: 'row dob-row' });
-        [['d', 'DD', 2, 'Date'], ['m', 'MM', 2, 'Month'], ['y', 'YYYY', 4, 'Year']].forEach(function (p, idx, all) {
-          var i = el('input', { class: 'input' + (p[0] === 'y' ? ' y' : ''), inputmode: 'numeric', placeholder: p[1], maxlength: p[2], 'aria-label': p[3] });
-          i.value = d[p[0]] || '';
-          i.addEventListener('input', function () {
-            i.value = i.value.replace(/\D/g, '');
-            d[p[0]] = i.value; save(); refreshNav();
-            if (i.value.length === p[2] && idx < all.length - 1) rr.children[idx + 1].focus();
-          });
-          rr.appendChild(i);
+        r.appendChild(el('span', { class: 'flabel' }, 'Age in years'));
+        var rr = el('div', { class: 'row age-row' });
+        var ai = el('input', { class: 'input', inputmode: 'numeric', placeholder: 'e.g. 32', maxlength: 3, 'aria-label': 'Age in years' });
+        ai.value = a.age || '';
+        ai.addEventListener('input', function () {
+          ai.value = ai.value.replace(/\D/g, '');
+          a.age = ai.value; save(); refreshNav();
         });
-        r.appendChild(rr); body.appendChild(r);
+        rr.appendChild(ai); r.appendChild(rr); body.appendChild(r);
+        if (picked !== false) setTimeout(function () { if (!ai.value) ai.focus(); }, 30);
       } else if (step.type === 'hw') {
         body.appendChild(hwFields());
       }
