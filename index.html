@@ -652,12 +652,20 @@
   .glass .bar { height: 6px; margin-top: 12px; background: rgba(15, 31, 26, 0.1); }
   .glass p { margin: 10px 0 0; font: 500 12.5px/1.4 var(--sans); color: var(--muted); }
   .glass p b { color: var(--ink); font-weight: 700; }
-  .glass-supp { width: 214px; left: calc(50% - 505px); top: 574px; --delay: .3s; --bob: 8s; }
-  .glass-plan { width: 230px; left: calc(50% - 261px); top: 492px; --delay: .4s; --bob: 6.5s; }
+  .glass-supp { width: 238px; left: calc(50% - 512px); top: 548px; --delay: .3s; --bob: 8s; }
+  .glass-plan { width: 230px; left: calc(50% - 258px); top: 492px; --delay: .4s; --bob: 6.5s; }
   .glass-food { width: 220px; left: calc(50% - 1px); top: 550px; --delay: .5s; --bob: 7.5s; }
-  .glass-act { width: 236px; left: calc(50% + 249px); top: 508px; --delay: .6s; --bob: 7s; }
+  .glass-act { width: 262px; left: calc(50% + 234px); top: 466px; --delay: .6s; --bob: 7s; }
   .glass-supp ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 9px; }
   .glass-supp li { display: flex; align-items: center; gap: 9px; font: 600 13px/1.2 var(--sans); }
+  .glass-supp li span:last-child small { display: block; margin-top: 3px; font: 500 11.5px/1.2 var(--sans); color: var(--muted); }
+  .glass-supp li { align-items: flex-start !important; }
+  .glass-supp .from { display: flex; align-items: center; gap: 6px; margin-top: 11px; padding: 7px 9px; border-radius: 10px; background: rgba(37, 112, 92, 0.1); color: var(--brand-700); font: 700 11.5px/1.2 var(--sans); white-space: nowrap; }
+  .glass-supp .from svg { width: 15px; height: 15px; flex: 0 0 auto; }
+  .nutri-live { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: #2fb67c; vertical-align: 1px; }
+  .glass p.nutri-note { margin-top: 11px; padding: 10px 11px; border-radius: 4px 14px 14px 14px; background: rgba(255, 255, 255, 0.82); color: var(--ink); font: 500 12.5px/1.45 var(--sans); }
+  .glass p.nutri-note b { color: var(--brand-700); }
+  .glass-act p.sync { align-items: flex-start; font-size: 11.5px; }
   .act-row { display: flex; align-items: center; gap: 11px; margin-top: 12px; }
   .act-ico {
     width: 38px;
@@ -1555,10 +1563,11 @@
 
       <div class="hero-cards">
       <div class="glass glass-supp" aria-hidden="true">
-        <div class="k">Today's supplements</div>
+        <div class="k">Today's supplement stack</div>
+        <div class="from"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/><path d="M14 3v5h5"/><path d="M12 10.5s2.6 2.8 2.6 4.7a2.6 2.6 0 0 1-5.2 0c0-1.900 2.6-4.700 2.6-4.700z"/></svg>Based on your blood report</div>
         <ul>
-          <li><span class="tick"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2l2.3 2.3 4.7-4.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Vitamin D3</li>
-          <li><span class="tick"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2l2.3 2.3 4.7-4.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Omega-3</li>
+          <li><span class="tick"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2l2.3 2.3 4.7-4.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Vitamin D3<small>For your low vitamin D</small></span></li>
+          <li><span class="tick"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2l2.3 2.3 4.7-4.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Iron<small>For your low iron</small></span></li>
         </ul>
       </div>
 
@@ -1577,12 +1586,12 @@
       </div>
 
       <div class="glass glass-act" aria-hidden="true">
-        <div class="k">Physical activity</div>
+        <div class="k">Your clinical nutritionist</div>
         <div class="act-row">
-          <span class="act-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="4.5" r="2"/><path d="M8 21l3-6 3 2.5V22M6.5 12.5l2-4 4.5-1 2.5 3.5 3 1"/><path d="M11 15l1.5-5"/></svg></span>
-          <div><b>Morning run</b><small>5.2 km · 31 min</small></div>
+          <div><b>Ms. Konanki Amala</b><small><i class="nutri-live"></i>Monitoring your progress</small></div>
         </div>
-        <p class="sync"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6V3h6v3M9 18v3h6v-3M12 10v2.5l1.5 1"/></svg>Synced from your wearable</p>
+        <p class="nutri-note">Iron can slow your digestion. Let’s add a <b>20-min walk after dinner</b> this week.</p>
+        <p class="sync"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>Watching your food, activity and supplements for all 3 months</p>
       </div>
       </div>
 
