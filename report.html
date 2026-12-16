@@ -147,8 +147,6 @@
   .price { padding: 30px; border-radius: 24px; background: var(--surface); color: var(--ink); box-shadow: 0 30px 60px -40px rgba(0, 0, 0, 0.6); }
   .price h3 { margin: 0; font: 600 17px/1.3 var(--sans); }
   .incl { margin: 6px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; text-wrap: balance; }
-  /* Two lines kept either way, so ticking the blood-test box never moves the box. */
-  .incl.two { min-height: 2.9em; }
   .opts { display: grid; gap: 10px; margin-top: 18px; }
   .opt { position: relative; display: block; padding: 18px 18px 18px 52px; border: 1px solid var(--hair); border-radius: 16px; cursor: pointer; transition: border-color .2s ease, background-color .2s ease; }
   .opt:hover { border-color: rgba(31, 95, 79, 0.45); }
@@ -167,15 +165,14 @@
   .opt-price s { margin-right: 6px; color: var(--muted); font-size: 13px; }
   .opt-price strong { font: 700 19px/1 var(--sans); letter-spacing: -0.02em; }
   .opt-price small { color: var(--muted); font-size: 12.5px; }
-  /* The blood-test line: plain text to tap, never a checkbox. */
-  .own { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; padding: 2px 0; border: 0; background: none; color: var(--green); font: 600 13px/1.35 var(--sans); text-align: left; cursor: pointer; }
-  .own span { text-decoration: underline; text-decoration-color: rgba(31, 95, 79, 0.35); text-underline-offset: 3px; }
-  .own:hover span { text-decoration-color: var(--green); }
-  .own:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 4px; }
-  .own.on { color: var(--ink-2); font-weight: 500; }
-  .own.on span { text-decoration: none; }
-  .own.on svg { width: 15px; height: 15px; color: var(--green); }
-  .own.on u { margin-left: 6px; color: var(--green); font-weight: 600; text-underline-offset: 3px; }
+  /* Bud Pro's mark, and what sets the two plans apart (2026-12-17). */
+  .opt-badge { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--green); color: #fff; font: 600 11px/1.6 var(--sans); letter-spacing: 0.02em; vertical-align: 2px; }
+  .opt-feats { margin: 10px 0 0; padding: 0; list-style: none; }
+  .opt-feats li { position: relative; padding-left: 20px; color: var(--ink-2); font-size: 13.5px; line-height: 1.5; }
+  .opt-feats li + li { margin-top: 3px; }
+  .opt-feats svg { position: absolute; left: 0; top: 0.22em; width: 14px; height: 14px; color: var(--green); }
+  .opt-feats li.less { color: var(--muted); }
+  .opt-feats li.less svg { color: rgba(18, 32, 27, 0.32); }
   .offer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--hair-2); font-size: 13.5px; color: var(--muted); }
   .total { display: flex; align-items: baseline; justify-content: space-between; margin-top: 10px; }
   .total span { color: var(--muted); font-size: 14px; }
@@ -395,43 +392,48 @@
   // it, the regular price alone (owner, 2026-11-24).
   var OFFER_ENDS = new Date('2026-12-31T23:59:59+05:30');
   var OFFER_ENDS_TEXT = '31 Dec';
-  // India sees a 1-month and a 3-month plan, each with our home blood test -
-  // or, once they tick "I have a blood test", the same two with their
-  // own report, for less (owner, 2026-11-26). Anybody who chose another
-  // country in the assessment sees the one dollar plan, with no blood test
-  // (owner, 2026-11-24). Every price is the WHOLE plan, paid once; `regular`
-  // is the struck-through one, and what is charged from 1 Jan. The server
-  // holds the same figures and charges these.
+  // India sees two 3-month plans, both with our home blood test (owner,
+  // 2026-12-17): Bud Pro, the default and the more personal one - the
+  // clinical nutritionist at day 0 and day 45, and the supplements she
+  // prescribes delivered for all 3 months - and Bud Starter - the
+  // nutritionist once, at day 0, who suggests supplements they buy
+  // themselves. Anybody who chose another country in the assessment sees the
+  // one dollar plan, with no blood test (owner, 2026-11-24). Every price is
+  // the WHOLE plan, paid once; `regular` is the struck-through one, and what
+  // is charged from 1 Jan. The server holds the same figures and charges
+  // these. `supplements` is whether we deliver them.
   var PLANS = {
-    m1_test: {
-      months: 1, blood: 'test', title: '1-month plan',
-      order: '1-month plan, home blood test',
-      price: 3499, regular: 3999, cur: 'INR'
+    pro: {
+      months: 3, blood: 'test', supplements: true, title: 'Bud Pro', badge: 'Recommended',
+      order: 'Bud Pro, home blood test',
+      price: 6999, regular: 9000, cur: 'INR'
     },
-    m3_test: {
-      months: 3, blood: 'test', title: '3-month plan',
-      order: '3-month plan, home blood test',
-      price: 7999, regular: 11999, cur: 'INR'
-    },
-    m1_report: {
-      months: 1, blood: 'report', title: '1-month plan',
-      order: '1-month plan, your own blood report',
-      price: 2499, regular: 3499, cur: 'INR'
-    },
-    m3_report: {
-      months: 3, blood: 'report', title: '3-month plan',
-      order: '3-month plan, your own blood report',
-      price: 6999, regular: 7999, cur: 'INR'
+    starter: {
+      months: 3, blood: 'test', supplements: false, title: 'Bud Starter',
+      order: 'Bud Starter, home blood test',
+      price: 3000, regular: 4200, cur: 'INR'
     },
     abroad: {
-      months: 3, blood: '', title: '3-month plan', monthly: true,
+      months: 3, blood: '', supplements: true, title: '3-month plan', monthly: true,
       sub: 'No blood test needed. It starts with your clinical nutritionist.',
       order: '90-day plan',
       price: 237, regular: 297, cur: 'USD'
     }
   };
-  // Bought before 2026-11-26, and still on a buyer's paid screen.
+  // What sets the two apart, as each option lists it: Bud Pro shows all of
+  // it, Bud Starter what it has instead (owner, 2026-12-17).
+  var FEATURES = {
+    pro: [['Clinical nutritionist at day 0 and day 45'], ['Supplements prescribed and delivered for 3 months']],
+    starter: [['Clinical nutritionist once, at day 0'], ['Supplements suggested, you buy them', 'less']]
+  };
+  // No longer sold, and still on a buyer's paid screen: the first plan
+  // (2026-11-24 to 26), then the 1-month and 3-month plans (2026-11-26 to
+  // 2026-12-17), all of them shipping supplements.
   var LEGACY = {
+    m1_test: { months: 1, blood: 'test', title: '1-month plan', order: '1-month plan, home blood test', price: 3499, regular: 3999, cur: 'INR' },
+    m3_test: { months: 3, blood: 'test', title: '3-month plan', order: '3-month plan, home blood test', price: 7999, regular: 11999, cur: 'INR' },
+    m1_report: { months: 1, blood: 'report', title: '1-month plan', order: '1-month plan, your own blood report', price: 2499, regular: 3499, cur: 'INR' },
+    m3_report: { months: 3, blood: 'report', title: '3-month plan', order: '3-month plan, your own blood report', price: 6999, regular: 7999, cur: 'INR' },
     test: { months: 3, blood: 'test', title: '3-month plan', order: '90-day plan, home blood test', price: 13500, regular: 16500, cur: 'INR' },
     report: { months: 3, blood: 'report', title: '3-month plan', order: '90-day plan, your own blood report', price: 12000, regular: 15000, cur: 'INR' }
   };
@@ -1025,19 +1027,17 @@
   // ======================================================================
 
   function offerOn() { return Date.now() < OFFER_ENDS.getTime(); }
-  function planOf(key) { return PLANS[key] || LEGACY[key] || PLANS.m3_test; }
+  function planOf(key) { return PLANS[key] || LEGACY[key] || PLANS.pro; }
+  // Do we deliver this plan's supplements? Every plan but Bud Starter.
+  function ships(key) { return planOf(key).supplements !== false; }
   function total(key) { return offerOn() ? planOf(key).price : planOf(key).regular; }
   // What a month costs. Every plan is shown per month (owner, 2026-12-07:
   // "₹2,666 per month" rather than the whole ₹7,999), rounded down as Bud
   // says it on WhatsApp (paywall.monthly_price). The total, paid once, is
   // still the line under the options and the Pay button.
   function monthly(n, key) { return Math.floor(n / planOf(key).months); }
-  // The 3-month plan with our blood test until they choose otherwise - the
-  // blood-test box starts unticked for everybody (owner, 2026-11-26).
-  function months() { return r.months === 1 ? 1 : 3; }
-  function ownTest() { return r.own === true; }
-  function keyFor(m, own) { return 'm' + m + '_' + (own ? 'report' : 'test'); }
-  function chosen() { return R.abroad ? 'abroad' : keyFor(months(), ownTest()); }
+  // Bud Pro until they choose otherwise (owner, 2026-12-17: Pro is the default).
+  function chosen() { return R.abroad ? 'abroad' : r.tier === 'starter' ? 'starter' : 'pro'; }
   // A promo code typed on the card (2026-12-11), kept in this tab as Bud's
   // server described it: {code, pct, plans}. The page never holds a code of
   // its own - the server says whether one is real, and the checkout charges
@@ -1134,15 +1134,17 @@
 
   function option(key, solo) {
     var p = PLANS[key], on = chosen() === key;
-    var inner = '<b class="opt-title">' + esc(p.title) + '</b>' +
+    var feats = (FEATURES[key] || []).map(function (f) {
+      return '<li' + (f[1] ? ' class="' + f[1] + '"' : '') + '>' + ico('check') + esc(f[0]) + '</li>';
+    }).join('');
+    var inner = '<b class="opt-title">' + esc(p.title) + (p.badge ? '<span class="opt-badge">' + esc(p.badge) + '</span>' : '') + '</b>' +
       (p.sub ? '<span class="opt-sub">' + esc(p.sub) + '</span>' : '') +
-      '<span class="opt-price">' + priceHtml(key) + '</span>';
+      '<span class="opt-price">' + priceHtml(key) + '</span>' +
+      (feats ? '<ul class="opt-feats">' + feats + '</ul>' : '');
     // The only plan on offer (outside India): shown as chosen, with nothing to pick.
     if (solo) return '<div class="opt on solo">' + inner + '</div>';
-    // The radio names the LENGTH; the blood-test box below picks which of the
-    // two prices it carries.
     return '<label class="opt' + (on ? ' on' : '') + '">' +
-      '<input type="radio" name="plan" value="' + p.months + '"' + (on ? ' checked' : '') + '>' +
+      '<input type="radio" name="plan" value="' + key + '"' + (on ? ' checked' : '') + '>' +
       '<span class="tick" aria-hidden="true"></span>' + inner +
     '</label>';
   }
@@ -1151,23 +1153,17 @@
     return '<div class="price" id="price">' + priceInner() + '</div>';
   }
 
-  // The card's contents, rebuilt whole when they pick a length or tick the box.
+  // The card's contents, rebuilt whole when they pick a plan.
   function priceInner() {
-    var key = chosen(), own = ownTest();
+    var key = chosen();
     var head = R.abroad
       ? '<h3>Your plan</h3>' +
         '<p class="incl">Includes clinical nutritionist, supplements delivered for the whole plan, nutrition tracking and activity sync.</p>' +
         '<div class="opts">' + option('abroad', true) + '</div>'
       : '<h3>Choose your plan</h3>' +
-        // With their own report nothing says what is left out - the line just
-        // stops naming our blood test (owner, 2026-11-26).
-        '<p class="incl two">Both include ' + (own ? '' : 'a home blood test, ') + 'clinical nutritionist, supplements delivered for the whole plan, nutrition tracking and activity sync.</p>' +
-        '<div class="opts" role="radiogroup" aria-label="Plan">' + option(keyFor(1, own)) + option(keyFor(3, own)) + '</div>' +
-        // A line to tap, not a checkbox (owner, 2026-11-26): it switches both
-        // prices, and once on it says so with a way back.
-        '<button type="button" class="own' + (own ? ' on' : '') + '" data-act="own" aria-pressed="' + own + '">' +
-          (own ? ico('check') + '<span>Using your own blood test</span><u>Undo</u>'
-               : '<span>Already have a blood test from last 3 months?</span>') + '</button>' +
+        '<p class="incl">Both are 3 months, with a home blood test, nutrition tracking and activity sync.</p>' +
+        // Bud Pro first and chosen (owner, 2026-12-17).
+        '<div class="opts" role="radiogroup" aria-label="Plan">' + option('pro') + option('starter') + '</div>' +
         promoLine(key);
     var span = planOf(key).months === 1 ? '1 month' : planOf(key).months + ' months';
     return head +
@@ -1183,7 +1179,7 @@
       callme();
   }
 
-  // The promo code line under the blood-test line: a link to open a code box,
+  // The promo code line under the plans: a link to open a code box,
   // the box itself, or the code applied with a way to remove it. A real code
   // that does not cover the chosen plan says which plan it works on.
   function promoLine(key) {
@@ -1191,7 +1187,7 @@
     if (pr) {
       var fits = promoOn(key);
       return '<div class="promo on">' + ico('check') + '<span><b>' + esc(pr.code) + '</b> ' +
-        (fits ? 'applied · ' + esc(pr.pct) + '% off' : 'works on the 3-month plan with our home blood test') + '</span>' +
+        (fits ? 'applied · ' + esc(pr.pct) + '% off' : 'doesn’t work on this plan') + '</span>' +
         '<button type="button" class="linkb" data-act="promo-remove">Remove</button></div>';
     }
     if (!r.promoOpen) return '<div class="promo"><button type="button" class="linkb" data-act="promo">Have a promo code?</button></div>';
@@ -1272,29 +1268,37 @@
     });
   }
 
-  // What the plan holds, for the length they have picked.
+  // What the plan holds, for the plan they have picked.
   function stepsHtml() {
-    var one = !R.abroad && months() === 1;
     // Outside India there is no blood test: the plan starts with the
-    // clinical nutritionist, who also prescribes the supplements. The 1-month
-    // plan ends before day 45, so it has day 0 only.
+    // clinical nutritionist, who also prescribes the supplements. Bud
+    // Starter sees her once, at day 0, and buys what she suggests.
     var set = R.abroad ? 'Your supplements and food plan, set with you' : 'Your supplements and food plan, set from your report';
-    var steps = (R.abroad ? [] : [['Blood test at home', 'Or use a report from the last 3 months.']]).concat([
-      one ? ['Clinical nutritionist at day 0', set + '.']
-          : ['Clinical nutritionist at day 0 and day 45', set + ', then a check-in on how it’s going.'],
-      [one ? '1 month of supplements' : '3 months of supplements', 'Prescribed for you, delivered to you.'],
+    var steps = (R.abroad ? [] : [['Blood test at home', 'At your home, on a day and time you pick.']]).concat(ships(chosen()) ? [
+      ['Clinical nutritionist at day 0 and day 45', set + ', then a check-in on how it’s going.'],
+      ['3 months of supplements', 'Prescribed for you, delivered to you.'],
       ['Bud on WhatsApp, every day', 'Food, supplements and workouts tracked, with reminders.']
+    ] : [
+      ['Clinical nutritionist at day 0', 'Your food plan, set from your report, and the supplements she suggests for you to buy.'],
+      ['Bud on WhatsApp, every day', 'Food and workouts tracked, with reminders.']
     ]);
     return steps.map(function (s) {
       return '<li><div><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span></div></li>';
     }).join('');
   }
 
+  // What she does on the plan they have picked.
+  function expertWhat() {
+    if (R.abroad) return 'Goes through your wellness assessment with you, prescribes your supplements and continuously monitors how your body responds to them.';
+    return ships(chosen())
+      ? 'Reads your blood report and your wellness assessment, prescribes your supplements and continuously monitors how your body responds to them.'
+      : 'Reads your blood report and your wellness assessment, sets your food plan and suggests the supplements to take.';
+  }
+
   function plan() {
     var expert = '<div class="expert"><img src="' + EXPERT.photo + '" alt="' + esc(EXPERT.name) + '" width="64" height="64" loading="lazy" decoding="async">' +
       '<div><b>' + esc(EXPERT.name) + '</b><small>' + esc(EXPERT.creds) + '</small>' +
-      '<span>' + (R.abroad ? 'Goes through your wellness assessment with you, prescribes your supplements and continuously monitors how your body responds to them.'
-                           : 'Reads your blood report and your wellness assessment, prescribes your supplements and continuously monitors how your body responds to them.') + '</span>' +
+      '<span id="expert-what">' + esc(expertWhat()) + '</span>' +
       '<ul>' + EXPERT.points.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div></div>';
     return '<section class="band" id="plan"><div class="wrap plan">' +
       '<div>' +
@@ -1313,9 +1317,9 @@
       ['Do you deliver outside India?', 'Yes. Your supplements are delivered to the address you give us.'],
       safe
     ] : [
-      ['What happens after I pay?', 'We confirm your home blood test on WhatsApp. Once your report is in you see your clinical nutritionist, and we deliver your supplements for the whole plan.'],
+      ['What happens after I pay?', 'We confirm your home blood test on WhatsApp. Once your report is in you see your clinical nutritionist. On Bud Pro, we deliver your supplements for all 3 months.'],
+      ['What’s the difference between Bud Pro and Bud Starter?', 'Both are 3 months, with a home blood test and Bud on WhatsApp. Bud Pro is the more personal one: your clinical nutritionist sees you at day 0 and again at day 45, and we deliver the supplements she prescribes for all 3 months. On Bud Starter you see her once, at day 0, and buy the supplements she suggests yourself.'],
       ['Why do I need a blood test?', 'Your answers show signals; only your blood shows levels. Your nutritionist can’t set a safe dose of Vitamin D or iron without knowing where you start.'],
-      ['Can I use a report I already have?', 'Yes, if it’s from the last 3 months. Tick the box above and send it to us after you pay — we check it has the markers your nutritionist needs.'],
       safe
     ];
     return '<section class="wrap sec" id="faq"><div class="label">Questions</div><h2>Before you decide</h2>' +
@@ -1754,16 +1758,17 @@
   // The whole journey after paying, and where they stand on it (owner,
   // 2026-12-07): every step drawn, the one they are on marked.
   function journey(key, p) {
-    var plan = planOf(key), three = plan.months === 3;
+    var plan = planOf(key), ship = ships(key), three = ship && plan.months === 3;
     var steps = [
       { state: 'done', title: 'Health assessment' },
       p.gift
         ? { state: 'done', title: 'Gift from ' + (p.gift.from || 'someone'), detail: esc(plan.title) + (p.preview ? ' (preview)' : '') }
         : { state: 'done', title: 'Plan paid', detail: esc(plan.title + ' · ' + money(p.amount || total(key), key)) + (p.preview ? ' (preview: no payment was taken)' : '') }
     ];
-    var nutri = { title: 'Clinical nutritionist', detail: plan.blood
-      ? 'Reads your blood report and your wellness assessment, prescribes your supplements and continuously monitors how your body responds to them.'
-      : 'Goes through your wellness assessment with you, prescribes your supplements and continuously monitors how your body responds to them.' };
+    var nutri = { title: 'Clinical nutritionist', detail: !plan.blood
+      ? 'Goes through your wellness assessment with you, prescribes your supplements and continuously monitors how your body responds to them.'
+      : ship ? 'Reads your blood report and your wellness assessment, prescribes your supplements and continuously monitors how your body responds to them.'
+      : 'Reads your blood report and your wellness assessment, sets your food plan and suggests the supplements to take.' };
     // With no home test the address is a step of its own, first.
     var place = plan.blood !== 'test' && needsPlace(p);
     if (place) steps.push({ state: 'now', title: 'Add your address', detail: 'Where your supplements go. Fill it in above.' });
@@ -1783,7 +1788,8 @@
       if (!place) nutri.state = 'next';
       steps.push(nutri);
     }
-    steps.push({ title: 'Supplements delivered', detail: 'For the whole plan.' });
+    // Bud Starter ships nothing, and has no day 45 check-in (2026-12-17).
+    if (ship) steps.push({ title: 'Supplements delivered', detail: 'For the whole plan.' });
     if (three) steps.push({ title: 'Day 45 check-in', detail: 'With your clinical nutritionist.' });
     return steps;
   }
@@ -1797,8 +1803,9 @@
   }
 
   function renderPaid() {
-    var p = r.purchase, key = PLANS[p.plan] || LEGACY[p.plan] ? p.plan : 'm3_test';
-    var blood = planOf(key).blood, what = 'Bud ' + (planOf(key).monthly || LEGACY[key] ? '90-day plan' : planOf(key).title);
+    var p = r.purchase, key = PLANS[p.plan] || LEGACY[p.plan] ? p.plan : 'pro';
+    var pl = planOf(key), blood = pl.blood;
+    var what = pl.monthly ? 'Bud 90-day plan' : /^Bud /.test(pl.title) ? pl.title : 'Bud ' + pl.title;
     var name = firstName((r.contact || {}).name || a.name);
     var booked = blood === 'test' && p.slot;
     var book = '', c = r.contact || {}, line = knownPlace();
@@ -1815,7 +1822,7 @@
         '<div class="pick"><span>Window</span><div class="wins" role="group" aria-label="Window">' + winChips(draft) + '</div></div>' +
         (line ? '<div class="pick" id="addr-line"><span>Address</span><div class="known"><span>' + esc(line) + '</span>' +
           '<button type="button" class="linkb" data-act="edit-addr">Change</button></div></div>' : '') +
-        (line || ask ? '<div id="addr-field"' + (line ? ' hidden' : '') + '>' + placeFields(c, 'Address for the visit and your supplements') + '</div>' : '') +
+        (line || ask ? '<div id="addr-field"' + (line ? ' hidden' : '') + '>' + placeFields(c, ships(key) ? 'Address for the visit and your supplements' : 'Address for the visit') + '</div>' : '') +
         '<div id="form-err"></div>' +
         '<button type="submit" class="btn btn-block" style="margin-top:18px">' + (p.gift ? 'Book my blood test' : 'Request this slot') + '</button></form>';
     } else if (blood !== 'test' && (needsPlace(p) || r.editPlace)) {
@@ -1837,7 +1844,7 @@
         ? '<p class="gift-from">A gift from ' + esc(p.gift.from || 'someone') + '</p><h1>Your plan is paid for.</h1>' +
           '<p>' + esc(cap(planOf(key).title)) + ', home blood test included. Book your test to begin.</p>'
         : '<h1>You’re in' + (name ? ', ' + esc(name) : '') + '.</h1>' +
-          '<p>Payment received for your ' + esc(what.replace(/^Bud /, '')) + '.</p>';
+          '<p>Payment received for your ' + esc(what) + '.</p>';
     // Bud carries on in the meantime (owner, 2026-12-07) - not yet while a
     // slot or the address is still to be given: that is the one thing to do
     // on this screen.
@@ -1984,7 +1991,6 @@
     if (!t) return;
     var act = t.getAttribute('data-act');
     if (act === 'checkout') { ev.preventDefault(); if (!t.disabled) openCheckout(t); }
-    else if (act === 'own') { r.own = !ownTest(); replan('[data-act="own"]'); }
     else if (act === 'promo') { r.promoOpen = true; replan('#f-promo'); }
     else if (act === 'promo-remove') { delete r.promo; delete r.promoOpen; delete r.promoErr; replan('[data-act="promo"]'); }
     else if (act === 'callme') {
@@ -2034,11 +2040,13 @@
     }
     var steps = document.getElementById('steps');
     if (steps) steps.innerHTML = stepsHtml();
+    var what = document.getElementById('expert-what');
+    if (what) what.textContent = expertWhat();
     sticky();
   }
   document.addEventListener('change', function (ev) {
     if (ev.target.name !== 'plan') return;
-    r.months = +ev.target.value === 1 ? 1 : 3;
+    r.tier = ev.target.value === 'starter' ? 'starter' : 'pro';
     replan('input[name="plan"]:checked');
   });
 
@@ -2102,14 +2110,14 @@
   function claimGift() {
     main.innerHTML = '<section class="wrap empty"><p>Setting up your plan…</p></section>';
     var done = function (d) {
-      r.purchase = { plan: d.plan || 'm3_test', amount: 0, link: d.link, slot: d.slot || null, needs_address: d.needs_address,
+      r.purchase = { plan: d.plan || 'pro', amount: 0, link: d.link, slot: d.slot || null, needs_address: d.needs_address,
         gift: { from: (d.gift && d.gift.from) || GIFT.from || '' }, preview: !!d.preview };
       r.gift = { from: r.purchase.gift.from };
       keep();
       try { GIFT.claimed = true; localStorage.setItem('bud-gift-v1', JSON.stringify(GIFT)); } catch (e) {}
       renderPaid();
     };
-    if (!API) return done({ plan: GIFT.months === 1 ? 'm1_test' : 'm3_test', link: 'preview', preview: true });
+    if (!API) return done({ plan: GIFT.months === 1 ? 'm1_test' : 'pro', link: 'preview', preview: true });
     post('/gift/claim', { code: giftCode, id: aid, share: !!GIFT.share, blood: !!GIFT.blood }).then(function (res) {
       if (res.ok && res.data.status === 'paid') return done(res.data);
       var code = typeof res.data.detail === 'string' ? res.data.detail : '';

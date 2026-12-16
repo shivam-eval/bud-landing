@@ -590,11 +590,12 @@
       '<div><b>' + esc(n.name || 'Your nutritionist') + '</b><small>' + esc(n.role || 'Clinical nutritionist') + '</small></div></div>';
     if (!p.note) {
       return '<article class="card"><div class="card-h"><h2>Your nutritionist</h2></div>' + person +
-        '<p class="plain">' + (p.blood ? 'Reads your blood report and your assessment, and prescribes your supplements.'
-                                       : 'Goes through your assessment with you, and prescribes your supplements.') + '</p></article>';
+        '<p class="plain">' + (!p.blood ? 'Goes through your assessment with you, and prescribes your supplements.'
+                              : p.supplements === false ? 'Reads your blood report and your assessment, sets your food plan and suggests the supplements to take.'
+                              : 'Reads your blood report and your assessment, and prescribes your supplements.') + '</p></article>';
     }
     var rx = (p.note.supplements || []).length
-      ? '<h3 class="sub">Your supplements</h3><ul class="rx">' + p.note.supplements.map(function (s) {
+      ? '<h3 class="sub">' + (p.supplements === false ? 'Supplements to buy' : 'Your supplements') + '</h3><ul class="rx">' + p.note.supplements.map(function (s) {
           return '<li><b>' + esc(s.name) + '</b><span>' + esc(s.how) + '</span></li>';
         }).join('') + '</ul>'
       : '';
@@ -649,7 +650,8 @@
   function renderPlan(d) {
     var p = d.plan;
     setWho(signOutLink());
-    var three = p.days >= 90;
+    // A day 45 check-in: every 3-month plan but Bud Starter (2026-12-17).
+    var three = !!p.checkin_on;
     var pct = Math.min(100, Math.round(p.day / p.days * 100));
     var hero = p.ended
       ? '<div class="day"><h1 class="ended">Your ' + esc(p.title) + ' ended on ' + esc(p.ends_on) + '.</h1></div>'
@@ -836,10 +838,10 @@
   var SAMPLES = LIVE ? {} : {
     plan: { ok: true, view: 'plan', name: 'Priya Nair', first_name: 'Priya',
       assessment: { aid: 'sample', done: true, name: 'Priya Nair', phone_code: '+91', phone: '98111 22334', answers: {}, on: 'Sat 12 Dec' },
-      plan: { key: 'm3_test', title: '3-month plan', days: 90, blood: 'test', day: 18, ended: false, paid_on: 'Mon 14 Dec', ends_on: 'Sun 14 Mar', checkin_on: 'Thu 28 Jan',
+      plan: { key: 'pro', title: 'Bud Pro', days: 90, blood: 'test', supplements: true, day: 18, ended: false, paid_on: 'Mon 14 Dec', ends_on: 'Sun 14 Mar', checkin_on: 'Thu 28 Jan',
         steps: [
           { key: 'assessment', title: 'Health assessment', state: 'done', detail: 'Sat 12 Dec' },
-          { key: 'paid', title: 'Plan paid', state: 'done', detail: 'Mon 14 Dec · 3-month plan' },
+          { key: 'paid', title: 'Plan paid', state: 'done', detail: 'Mon 14 Dec · Bud Pro' },
           { key: 'book', title: 'Blood test booked', state: 'done', detail: 'Wed 16 Dec, 7–8 AM' },
           { key: 'sample', title: 'Blood sample collected', state: 'done', detail: 'Wed 16 Dec, at home' },
           { key: 'report', title: 'Blood report ready', state: 'done', detail: 'Fri 18 Dec' },
@@ -864,16 +866,15 @@
             { name: 'Supplements', value: 'logged on 6 of 7 days', pct: 86, state: 'good' }, { name: 'Water', value: '2.1 of 3 L a day', pct: 70, state: 'fair' }],
           signals: [{ state: 'fair', text: 'Protein was short on 5 of 6 days, by about 16 g a day.' }, { state: 'neutral', text: 'Weight 61.2 kg, down 0.8 kg since you started.' }] } } },
     fresh: { ok: true, view: 'plan', name: 'Rohan Mehta', first_name: 'Rohan',
-      plan: { key: 'm1_test', title: '1-month plan', days: 30, blood: 'test', day: 0, ended: false, paid_on: 'Tue 8 Dec', ends_on: 'Thu 7 Jan', checkin_on: '',
+      plan: { key: 'starter', title: 'Bud Starter', days: 90, blood: 'test', supplements: false, day: 0, ended: false, paid_on: 'Tue 8 Dec', ends_on: 'Mon 8 Mar', checkin_on: '',
         steps: [
           { key: 'assessment', title: 'Health assessment', state: 'done', detail: 'Tue 8 Dec' },
-          { key: 'paid', title: 'Plan paid', state: 'done', detail: 'Tue 8 Dec · 1-month plan' },
+          { key: 'paid', title: 'Plan paid', state: 'done', detail: 'Tue 8 Dec · Bud Starter' },
           { key: 'book', title: 'Book your blood test', state: 'now', detail: 'Pick a day and a time.', action: 'book' },
           { key: 'sample', title: 'Blood sample collected', state: 'next', detail: 'At your home, fasting.' },
           { key: 'report', title: 'Blood report ready', state: 'later', detail: '' },
           { key: 'consult', title: 'Nutritionist consultation', state: 'later', detail: '' },
-          { key: 'supplements', title: 'Supplements delivered', state: 'later', detail: '' },
-          { key: 'end', title: 'Plan ends', state: 'later', detail: 'Thu 7 Jan' }
+          { key: 'end', title: 'Plan ends', state: 'later', detail: 'Mon 8 Mar' }
         ],
         nutritionist: { name: 'Ms. Konanki Amala', role: 'Clinical nutritionist', photo: '/img/nutritionist-konanki-amala.jpg' },
         note: null, checkin_note: null, week: null } },
@@ -882,7 +883,7 @@
     none: { ok: true, view: 'none', name: '', first_name: '' },
     // A gift's buyer (2026-12-13): ?sample=gifts, and ?sample=gifted for the partner.
     gifts: { ok: true, view: 'gifts', name: 'Shivam Gupta', first_name: 'Shivam', gifts: [
-      { code: 'K7P2QX', to: 'Asha', title: '3-month plan', bought_on: 'Sun 13 Dec', opened_on: 'Mon 14 Dec', status: 'sharing',
+      { code: 'K7P2QX', to: 'Asha', title: 'Bud Pro', bought_on: 'Sun 13 Dec', opened_on: 'Mon 14 Dec', status: 'sharing',
         plan: { day: 18, days: 90, ended: false, ends_on: 'Sun 14 Mar', supplements: [{ name: 'Vitamin D3', how: '60,000 IU once a week' }],
           steps: [
             { key: 'assessment', title: 'Health assessment', state: 'done', detail: 'Mon 14 Dec' },
@@ -899,6 +900,18 @@
   if (SAMPLES.plan) {
     SAMPLES.gifted = JSON.parse(JSON.stringify(SAMPLES.plan));
     SAMPLES.gifted.plan.gift = { from: 'Shivam', share: true, blood: false };
+    // Bud Starter a few weeks in (2026-12-17): ?sample=starter. No
+    // supplements delivered and no day 45 check-in.
+    SAMPLES.starter = JSON.parse(JSON.stringify(SAMPLES.plan));
+    var st = SAMPLES.starter.plan;
+    st.key = 'starter'; st.title = 'Bud Starter'; st.supplements = false; st.checkin_on = '';
+    st.note.text = st.note.text.replace('at day 45', 'in a month');
+    st.steps = st.steps.filter(function (x) { return x.key !== 'supplements' && x.key !== 'checkin'; });
+    st.steps.forEach(function (x) {
+      if (x.key === 'paid') x.detail = 'Mon 14 Dec · Bud Starter';
+      if (x.key === 'follow') x.detail = 'Log on WhatsApp and follow your food plan.';
+      if (x.key === 'end') x.state = 'next';
+    });
   }
 
   // ======================================================================

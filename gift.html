@@ -133,6 +133,7 @@
   .opt.on .tick { border-color: #1f5f4f; }
   .opt.on .tick::after { transform: scale(1); }
   .opt input:focus-visible + .tick { outline: 2px solid #1f5f4f; outline-offset: 2px; }
+  .opt.solo { padding-left: 16px; cursor: default; }
   .opt b { display: block; font-size: 15.5px; }
   .opt .p { display: block; margin-top: 8px; }
   .opt s, .sum s { margin-right: 6px; color: var(--muted); font-size: 13px; }
@@ -321,11 +322,11 @@
           <li><b>A clinical nutritionist</b><span>Reads their results, sets their food plan, prescribes supplements and keeps monitoring how they’re working.</span></li>
           <li><b>Supplements, delivered</b><span>For the whole plan, to their door.</span></li>
           <li><b>Bud on WhatsApp</b><span>Tracks their food and supplements every day, with gentle reminders.</span></li>
-          <li><b>A check-in at day 45</b><span>To see what has changed. On the 3-month plan.</span></li>
+          <li><b>A check-in at day 45</b><span>To see what has changed.</span></li>
         </ul>
       </div>
       <div class="price" id="price">
-        <h3>Bud plan, as a gift</h3>
+        <h3>Bud Pro, as a gift</h3>
         <p class="incl">Home blood test included.</p>
         <div class="proof"><span class="faces"><img src="/img/testimonials/deepakshi-face.jpg" alt="" width="60" height="60"><img src="/img/testimonials/mansi-face.jpg" alt="" width="60" height="60"><img src="/img/testimonials/anju-face.jpg" alt="" width="60" height="60"></span>130+ people have purchased this plan</div>
         <div class="opts" role="radiogroup" aria-label="Plan" id="land-opts"></div>
@@ -411,15 +412,14 @@
   'use strict';
 
   // ======================================================================
-  // What can be gifted (2026-12-13): the website's two plans with our home
-  // blood test, at the same prices. Bud's server holds the same figures in
-  // app/services/health_plan.py and charges them; a test reads this block
-  // and fails on any difference, so change the two together.
+  // What can be gifted: Bud Pro, at the website's price (owner, 2026-12-17;
+  // until then the 1-month and 3-month plans). Bud's server holds the same
+  // figures in app/services/health_plan.py and charges them; a test reads
+  // this block and fails on any difference, so change the two together.
   // ======================================================================
   var OFFER_ENDS = new Date('2026-12-31T23:59:59+05:30');
   var PLANS = {
-    m3_test: { months: 3, title: '3-month plan', price: 7999, regular: 11999, cur: 'INR' },
-    m1_test: { months: 1, title: '1-month plan', price: 3499, regular: 3999, cur: 'INR' }
+    pro: { months: 3, title: 'Bud Pro · 3 months', price: 6999, regular: 9000, cur: 'INR' }
   };
 
   var LIVE = /(^|\.)mybud\.life$/.test(location.hostname);
@@ -432,7 +432,7 @@
   function total(key) { return offerOn() ? PLANS[key].price : PLANS[key].regular; }
   function inr(n) { return '₹' + Number(n).toLocaleString('en-IN'); }
   // What a month costs, rounded down as the report page and Bud on WhatsApp
-  // say it (paywall.monthly_price): ₹7,999 over 3 months is ₹2,666.
+  // say it (paywall.monthly_price): ₹6,999 over 3 months is ₹2,333.
   function monthly(n, key) { return Math.floor(n / PLANS[key].months); }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function firstName(n) { return String(n || '').trim().split(/\s+/)[0] || ''; }
@@ -454,7 +454,7 @@
   // What this tab is doing: the plan picked, the details typed, the order on
   // its way to Razorpay, and the paid gift.
   var g = load();
-  if (!g.plan || !PLANS[g.plan]) g.plan = 'm3_test';
+  if (!g.plan || !PLANS[g.plan]) g.plan = 'pro';
   if (!g.form) g.form = {};
 
   var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#1f5f4f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -462,13 +462,11 @@
   var BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
   var SPROUT = '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 29V14.5" stroke="#eef4f1" stroke-width="2.6" stroke-linecap="round"/><path d="M16 17c0-5.6-3.4-9.7-9.8-10.6C5.3 13 8.5 17 16 17Z" fill="#7fbfa6"/><path d="M16 14.6c.6-4.7 3.8-8 9.4-8C25.4 13 22.1 14.6 16 14.6Z" fill="#7fbfa6" fill-opacity="0.65"/></svg>';
 
-  function optionsHtml(name) {
-    return ['m3_test', 'm1_test'].map(function (key) {
-      var p = PLANS[key], on = g.plan === key;
-      return '<label class="opt' + (on ? ' on' : '') + '"><input type="radio" name="' + name + '" value="' + key + '"' + (on ? ' checked' : '') + '><span class="tick"></span>' +
-        '<b>' + esc(p.title) + '</b><span class="p">' + (offerOn() ? '<s>' + inr(monthly(p.regular, key)) + '</s>' : '') +
-        '<strong>' + inr(monthly(total(key), key)) + '</strong><small> /month</small></span></label>';
-    }).join('');
+  // One plan to gift (Bud Pro), shown as chosen with nothing to pick.
+  function optionsHtml() {
+    var key = 'pro', p = PLANS[key];
+    return '<div class="opt on solo"><b>' + esc(p.title) + '</b><span class="p">' + (offerOn() ? '<s>' + inr(monthly(p.regular, key)) + '</s>' : '') +
+      '<strong>' + inr(monthly(total(key), key)) + '</strong><small> /month</small></span></div>';
   }
 
   // The whole plan, paid once, under the per-month options - as the report
@@ -634,7 +632,7 @@
 
   function renderName(errors, general) {
     errors = errors || {};
-    var f = g.form || {}, plan = PLANS[(g.paid || {}).plan] || PLANS.m3_test;
+    var f = g.form || {}, plan = PLANS[(g.paid || {}).plan] || PLANS.pro;
     var what = plan.months === 1 ? '1 month of Bud' : plan.months + ' months of Bud';
     flow.innerHTML = '<section class="wrap narrow flow"><form id="name" novalidate>' +
       '<span class="done-ico">' + CHECK + '</span>' +
@@ -675,13 +673,13 @@
 
   // ---------- the gift is ready ----------
   function shareText(p) {
-    var plan = PLANS[p.plan] || PLANS.m3_test;
+    var plan = PLANS[p.plan] || PLANS.pro;
     var what = plan.months === 1 ? '1 month of Bud' : plan.months + ' months of Bud';
     return 'I got you something 💚 ' + what + ': a home blood test, a clinical nutritionist and your supplements, all taken care of. Open it here: ' + p.url;
   }
 
   function renderDone() {
-    var p = g.paid, plan = PLANS[p.plan] || PLANS.m3_test, to = p.to || (g.form || {}).to || 'them';
+    var p = g.paid, plan = PLANS[p.plan] || PLANS.pro, to = p.to || (g.form || {}).to || 'them';
     var from = firstName((g.form || {}).name);
     var note = String((g.form || {}).note || '').trim();
     var what = plan.months === 1 ? '1 month of Bud' : plan.months + ' months of Bud';
