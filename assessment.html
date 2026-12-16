@@ -337,6 +337,21 @@
   }
   .kbd-hint b { font-weight: 700; color: var(--ink); }
 
+  /* ---------- The clinical nutritionist, between Start and question 1 ---------- */
+  .meet { text-align: center; }
+  .meet .k { font: 600 11.5px/1 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--brand); }
+  .meet h1 { margin: 12px 0 0; font: 600 clamp(30px, 5vw, 42px)/1.08 var(--sans); letter-spacing: -0.04em; }
+  .meet h1 em { font: italic 400 1.1em/1 var(--serif); color: var(--brand); letter-spacing: -0.01em; }
+  .meet-card { position: relative; max-width: 440px; margin: 96px auto 0; padding: 88px 20px 20px; border-radius: 28px; color: #fff; background: radial-gradient(420px 300px at 90% -10%, rgba(76, 160, 132, 0.34), transparent 62%), #0e3128; }
+  .meet-card img { position: absolute; left: 50%; top: -72px; transform: translateX(-50%); width: 148px; height: 148px; border-radius: 50%; object-fit: cover; background: #fff; box-shadow: 0 0 0 3px #a6dcc7, 0 14px 32px rgba(0, 0, 0, 0.22); }
+  .meet-card h2 { margin: 0; font: 600 22px/1.2 var(--sans); letter-spacing: -0.025em; }
+  .meet-card .r { margin-top: 4px; font: italic 400 20px/1.2 var(--serif); color: #a6dcc7; }
+  .meet-card ul { list-style: none; margin: 16px 0 0; padding: 0; text-align: left; }
+  .meet-card li { padding: 10px 0; border-top: 1px solid rgba(255, 255, 255, 0.13); font: 500 13.5px/1.45 var(--sans); color: rgba(255, 255, 255, 0.72); }
+  .meet-card li b { display: block; font-weight: 600; color: #fff; }
+  .meet-card li:last-child { padding-bottom: 0; }
+  .meet p.t { max-width: 440px; margin: 18px auto 0; color: var(--muted); font: 500 15px/1.6 var(--sans); }
+
   /* ---------- Intro / notice / done ---------- */
   .intro-banner {
     position: relative;
@@ -838,6 +853,7 @@
     var s = state.at;
     var node;
     if (s === 'intro') node = renderIntro();
+    else if (s === 'meet') node = renderMeet();
     else {
       var step = stepById(s);
       if (!step || (step.show && !step.show(a))) { state.at = 'intro'; save(); return render(); }
@@ -869,7 +885,7 @@
       state.started = true;
       // Meta's ViewContent, once per tab: the ads' fallback event (px.js).
       if (!state.vc) { state.vc = true; track('ViewContent'); }
-      state.at = state.resumeAt && stepById(state.resumeAt) ? state.resumeAt : visible()[0].id;
+      state.at = resume && state.resumeAt && stepById(state.resumeAt) ? state.resumeAt : 'meet';
       save(); render();
     });
     actions.appendChild(start);
@@ -889,6 +905,22 @@
       });
       actions.appendChild(fresh);
     }
+    return w;
+  }
+
+  // Who they will be looked after by, on a screen of her own between Start
+  // and question 1 (owner, 2026-12-16). Not a question: it is in no count,
+  // nothing is saved for it, and carrying on part-way never shows it.
+  function renderMeet() {
+    var w = el('section', { class: 'meet' });
+    w.innerHTML =
+      '<div class="k">Before we begin</div>' +
+      '<h1>You’ll be in <em>qualified hands.</em></h1>' +
+      '<div class="meet-card"><img src="/img/nutritionist-konanki-amala.jpg" alt="Ms. Konanki Amala" width="320" height="320">' +
+        '<h2>Ms. Konanki Amala</h2><div class="r">Clinical Nutritionist</div>' +
+        '<ul><li><b>MSc in Nutrition and Dietetics</b>Gold Medalist, Mother Teresa Women’s University</li>' +
+        '<li><b>Previously</b>Sakra World Hospital · Vydehi Institute of Medical Sciences</li></ul></div>' +
+      '<p class="t">With a Bud plan, she goes through your answers and your blood report, prescribes your supplements and continuously monitors how your body responds.</p>';
     return w;
   }
 
@@ -1103,6 +1135,7 @@
   function current() { return state.done ? null : stepById(state.at); }
 
   function refreshNav() {
+    if (!state.done && state.at === 'meet') { nextBtn.disabled = false; nextLabel.textContent = 'Continue'; return; }
     var s = current();
     if (!s || s.type === 'stop') return;
     var vis = visible();
@@ -1126,7 +1159,7 @@
     bar.style.width = pct + '%';
     bar.parentNode.setAttribute('aria-valuenow', String(pct));
     // On the intro the track is empty and reads as a stray line under the header.
-    bar.parentNode.style.visibility = onIntro ? 'hidden' : 'visible';
+    bar.parentNode.style.visibility = onIntro || state.at === 'meet' ? 'hidden' : 'visible';
     if (s && s.sec !== undefined) secLabel.textContent = 'Section ' + (s.sec + 1) + ' of ' + SECTIONS.length + ' · ' + SECTIONS[s.sec];
     else if (state.done) secLabel.textContent = 'Complete';
     else secLabel.textContent = '';
@@ -1144,6 +1177,7 @@
 
   function next() {
     clearTimeout(autoTimer);
+    if (!state.done && state.at === 'meet') return go(visible()[0].id);
     var s = current();
     if (!s || !valid(s)) return;
     if (s.type === 'contact' && seenToCheck()) return checkSeen();
@@ -1158,7 +1192,8 @@
     var s = current();
     var vis = visible();
     var i = vis.indexOf(s);
-    if (i <= 0) { state.at = 'intro'; save(); return render('back'); }
+    if (state.at === 'meet') { state.at = 'intro'; save(); return render('back'); }
+    if (i <= 0) { state.at = i === 0 ? 'meet' : 'intro'; save(); return render('back'); }
     go(vis[i - 1].id, 'back');
   }
 

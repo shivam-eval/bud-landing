@@ -946,118 +946,35 @@
   .j-loop b { color: #fff; font-weight: 700; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  /* ---------- Features ---------- */
-  .features { max-width: 1240px; margin: 0 auto; padding: clamp(80px, 10vw, 128px) 24px 0; }
-  .bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .f-card {
-    position: relative;
-    border-radius: 26px;
-    overflow: hidden;
-    background: #fff;
-    border: 1px solid var(--line);
-    isolation: isolate;
-  }
-  .f-card h3 { margin: 0; font: 600 24px/1.15 var(--sans); letter-spacing: -0.025em; }
-  .f-card p { margin: 10px 0 0; font: 500 15px/1.55 var(--sans); color: var(--muted); }
-  .f-icon {
-    width: 46px;
-    height: 46px;
-    display: grid;
-    place-items: center;
-    margin-bottom: 22px;
-    border-radius: 14px;
-    background: var(--brand-50);
-    color: var(--brand);
-  }
-  .f-icon svg { width: 24px; height: 24px; }
-
-  .f-photo { min-height: 420px; border: 0; color: #fff; background: var(--brand-900); }
-  .f-photo img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    z-index: -2;
-    transition: transform 1.2s cubic-bezier(.2, .7, .2, 1);
-  }
-  .f-photo::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(0deg, rgba(9, 34, 27, 0.9) 0%, rgba(9, 34, 27, 0.45) 35%, rgba(9, 34, 27, 0) 65%);
-  }
-  .f-photo:hover img, .f-split:hover img { transform: scale(1.05); }
-  .f-photo .f-text { position: absolute; left: 28px; right: 28px; bottom: 26px; max-width: 520px; }
-  .f-photo p { color: rgba(255, 255, 255, 0.82); }
-  .f-track { grid-column: span 2; }
-  .f-chip {
-    position: absolute;
-    top: 22px;
-    left: 22px;
-    display: block;
-    padding: 10px 14px;
-    border-radius: 100px;
-    background: rgba(255, 255, 255, 0.78);
-    border: 1px solid rgba(255, 255, 255, 0.9);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    color: var(--ink);
-    font: 500 13px/1.2 var(--sans);
-    box-shadow: 0 16px 36px -20px rgba(0, 0, 0, 0.5);
-  }
-  .f-chip b { font-weight: 700; }
-  .f-dot { display: inline-block; vertical-align: 1px; margin-right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 4px rgba(37, 112, 92, 0.18); }
-
-  .f-dark {
-    padding: 30px;
-    border: 0;
+  /* ---------- Clinical nutritionist ---------- */
+  .expert { padding: clamp(64px, 8vw, 104px) 24px 0; }
+  .expert-inner {
+    max-width: 1140px; margin: 0 auto; border-radius: 28px; color: #fff;
+    display: grid; grid-template-columns: 1.12fr 0.88fr; align-items: center; gap: clamp(28px, 5vw, 64px);
+    padding: clamp(36px, 4vw, 52px) clamp(22px, 5vw, 64px);
     background:
-      radial-gradient(420px 300px at 100% 0%, rgba(76, 160, 132, 0.35), transparent 65%),
+      radial-gradient(900px 500px at 85% -10%, rgba(76, 160, 132, 0.28), transparent 60%),
+      radial-gradient(700px 500px at -10% 110%, rgba(37, 112, 92, 0.35), transparent 60%),
       var(--brand-900);
-    color: #fff;
-    display: flex;
-    flex-direction: column;
   }
-  .f-dark p { color: rgba(255, 255, 255, 0.72); }
-  .f-dark .f-icon { background: rgba(143, 209, 184, 0.16); color: #a6dcc7; }
-  .board { list-style: none; margin: auto 0 0; padding: 22px 0 0; display: grid; gap: 8px; }
-  .board li {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 11px 14px;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.07);
-    font: 600 14px/1 var(--sans);
-  }
-  .board li span {
-    width: 24px;
-    height: 24px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.12);
-    font-size: 12px;
-  }
-  .board li b { margin-left: auto; font-weight: 700; color: #a6dcc7; }
-  .board li.me { background: #e6f3ed; color: var(--brand-900); }
-  .board li.me span { background: var(--brand); color: #fff; }
-  .board li.me b { color: var(--brand); }
-
-  .f-split { display: flex; flex-direction: column; }
-  .f-split img { width: 100%; height: auto; aspect-ratio: 16 / 10.5; object-fit: cover; transition: transform 1.2s cubic-bezier(.2, .7, .2, 1); }
-  .f-body { padding: 24px 26px 28px; }
-  .f-plain { padding: 30px; display: flex; flex-direction: column; }
-  .f-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 22px; }
-  .f-tags span {
-    padding: 8px 12px;
-    border-radius: 100px;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    font: 600 12.5px/1 var(--sans);
-    color: var(--ink);
+  .expert .eyebrow { color: #8fd1b8; }
+  .expert h2 { margin: 14px 0 0; font: 600 clamp(29px, 3.2vw, 42px)/1.06 var(--sans); letter-spacing: -0.04em; }
+  .expert h2 em { font: italic 400 1.1em/1 var(--serif); letter-spacing: -0.01em; color: #a6dcc7; }
+  .expert-copy > p { margin: 18px 0 26px; max-width: 450px; color: rgba(255, 255, 255, 0.72); font: 500 16px/1.6 var(--sans); }
+  .expert-btn { display: inline-flex; align-items: center; gap: 10px; padding: 13px 21px; border-radius: 999px; background: #a6dcc7; color: var(--brand-900); text-decoration: none; font: 600 14.5px/1 var(--sans); transition: background-color .2s ease; }
+  .expert-btn:hover { background: #bfe8d8; }
+  .expert-btn svg { width: 16px; height: 16px; }
+  .expert-profile { width: 100%; max-width: 326px; justify-self: center; padding-top: 80px; }
+  .expert-top { position: relative; padding: 96px 20px 20px; border-radius: 28px 28px 8px 8px; background: #a6dcc7; color: var(--brand-900); text-align: center; }
+  .expert-top img { position: absolute; left: 50%; top: -80px; transform: translateX(-50%); width: 160px; height: 160px; border-radius: 50%; object-fit: cover; background: #fff; box-shadow: 0 0 0 2px #a6dcc7, 0 14px 32px rgba(0, 0, 0, 0.25); }
+  .expert-top h3 { margin: 0; font: 600 21px/1.2 var(--sans); letter-spacing: -0.025em; }
+  .expert-top p { margin: 4px 0 0; font: italic 400 19px/1.2 var(--serif); color: var(--brand); }
+  .expert-bio { margin-top: 10px; padding: 17px 20px 19px; border-radius: 8px 8px 28px 28px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.1); }
+  .expert-bio p { margin: 0; color: rgba(255, 255, 255, 0.82); font: 500 13.5px/1.58 var(--sans); }
+  .expert-bio p + p { margin-top: 10px; }
+  @media (max-width: 860px) {
+    .expert { padding-left: 12px; padding-right: 12px; }
+    .expert-inner { grid-template-columns: 1fr; padding: 36px 16px 20px; gap: 28px; }
   }
 
   /* ---------- Testimonials ---------- */
@@ -1508,20 +1425,11 @@
     .goal-grid::-webkit-scrollbar { display: none; }
     .goal { flex: 0 0 80%; aspect-ratio: 4 / 5; scroll-snap-align: start; }
   }
-  @media (max-width: 1100px) {
-    .bento { grid-template-columns: repeat(2, 1fr); }
-  }
   @media (max-width: 900px) {
     .faq { grid-template-columns: 1fr; }
     .faq-side { position: static; }
   }
   @media (max-width: 640px) {
-    .bento { grid-template-columns: 1fr; }
-    .f-track { grid-column: auto; }
-    .f-photo { min-height: 400px; }
-    .f-chip { right: 18px; left: 18px; top: 18px; font-size: 12px; line-height: 1.45; border-radius: 16px; }
-    .f-photo .f-text { left: 22px; right: 22px; bottom: 22px; }
-    .f-dark, .f-plain { padding: 24px; }
     .faq-list summary { font-size: 16px; padding: 20px 0; }
     .faq-list details p { padding-right: 8px; font-size: 15px; }
     .cta-band { padding-left: 8px; padding-right: 8px; }
@@ -1561,7 +1469,6 @@
         </a>
         <div class="nav-links">
           <a href="#journey">How it works</a>
-          <a href="#features">Features</a>
           <a href="#faq">FAQ</a>
           <a href="/gift">Gift health</a>
         </div>
@@ -1576,12 +1483,11 @@
           <button type="button" class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="menu-panel"><span></span><span></span></button>
           <div class="menu-panel" id="menu-panel">
             <a href="#journey" style="--i:0">How it works</a>
-            <a href="#features" style="--i:1">Features</a>
-            <a href="#faq" style="--i:2">FAQ</a>
-            <a href="/gift" style="--i:3">Gift health</a>
-            <button type="button" data-partner-open style="--i:4">Partner with us</button>
-            <a href="/me" style="--i:5">Log in</a>
-            <a class="menu-cta" href="/assessment" style="--i:6">Start the wellness assessment</a>
+            <a href="#faq" style="--i:1">FAQ</a>
+            <a href="/gift" style="--i:2">Gift health</a>
+            <button type="button" data-partner-open style="--i:3">Partner with us</button>
+            <a href="/me" style="--i:4">Log in</a>
+            <a class="menu-cta" href="/assessment" style="--i:5">Start the wellness assessment</a>
           </div>
         </div>
       </nav>
@@ -1745,6 +1651,28 @@
       </div>
     </section>
 
+    <section class="expert" id="expert" aria-labelledby="expert-title">
+      <div class="expert-inner">
+        <div class="expert-copy reveal">
+          <span class="eyebrow">Our expert</span>
+          <h2 id="expert-title">Your health, in <em>qualified hands.</em></h2>
+          <p>Every Bud plan comes with a clinical nutritionist. A real person who reads your blood report, understands how you live, decides what your body needs and keeps monitoring how it responds.</p>
+          <a class="expert-btn" href="/assessment">Start the wellness assessment <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        </div>
+        <div class="expert-profile reveal" style="--d:1">
+          <div class="expert-top">
+            <img src="/img/nutritionist-konanki-amala.jpg" alt="Ms. Konanki Amala, Clinical Nutritionist at Bud" width="320" height="320" loading="lazy" decoding="async">
+            <h3>Ms. Konanki Amala</h3>
+            <p>Clinical Nutritionist</p>
+          </div>
+          <div class="expert-bio">
+            <p>Amala holds an MSc in Nutrition and Dietetics and is a gold medalist from Mother Teresa Women’s University. She has worked as a Clinical Nutritionist at Sakra World Hospital and a Clinical Dietician at Vydehi Institute of Medical Sciences.</p>
+            <p>At Bud, she reads your blood report and your wellness assessment, and prescribes your supplements. She then continuously monitors the changes in your body and how the supplements are working for you.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="testimonials" id="testimonials" aria-labelledby="testimonials-title">
       <div class="section-head reveal">
         <div>
@@ -1862,7 +1790,7 @@
             <div class="j-main">
               <span class="j-num">Step 04</span>
               <h3>Expert Support</h3>
-              <p>Consultation with a clinical nutritionist, who prescribes your supplements. We deliver them to you for the length of your plan.</p>
+              <p>Consultation with a clinical nutritionist, who prescribes your supplements and continuously monitors how your body responds to them. We deliver them to you for the length of your plan.</p>
             </div>
           </article>
         </div>
@@ -1896,55 +1824,6 @@
         </div>
       </div>
     </section>
-    <section class="features" id="features" aria-labelledby="features-title">
-      <div class="section-head reveal">
-        <div>
-          <span class="eyebrow">Features</span>
-          <h2 id="features-title">Everything your health needs, <em>in one place.</em></h2>
-        </div>
-      </div>
-      <div class="bento">
-        <article class="f-card f-photo f-track reveal" style="--d:0">
-          <picture><source type="image/webp" srcset="/img/feat-track.webp"><img src="/img/feat-track.jpg" alt="A chickpea and quinoa bowl with avocado, roasted vegetables and greens" width="1300" height="860" loading="lazy"></picture>
-          <div class="f-chip"><span class="f-dot"></span>Chickpea quinoa bowl · <b>around 520 cal</b> · 22 g protein</div>
-          <div class="f-text">
-            <h3>Track</h3>
-            <p>Meals and workouts, logged by voice, chat or photo. Calories, protein, carbs, fat and fibre against targets worked out for your body and goal.</p>
-          </div>
-        </article>
-        <article class="f-card f-dark reveal" style="--d:1">
-          <span class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5M15 14.5c2.6 0 4.6 1.5 5 4.5"/></svg></span>
-          <h3>Buddies</h3>
-          <p>Take on the 21-day challenge with your buddies. Share one link with friends or a WhatsApp group, and everyone's progress and daily macros show up on one leaderboard.</p>
-          <ol class="board" aria-hidden="true">
-            <li><span>1</span>Priya<b>14/21</b></li>
-            <li class="me"><span>2</span>You<b>12/21</b></li>
-            <li><span>3</span>Rohan<b>9/21</b></li>
-          </ol>
-        </article>
-        <article class="f-card f-split reveal" style="--d:0">
-          <picture><source type="image/webp" srcset="/img/feat-supplements.webp"><img src="/img/feat-supplements.jpg" alt="Supplement capsules beside a white bottle" width="900" height="620" loading="lazy"></picture>
-          <div class="f-body">
-            <h3>Connect</h3>
-            <p>A clinical nutritionist studies your blood test and lifestyle, then recommends your supplements. We deliver them to your doorstep.</p>
-          </div>
-        </article>
-        <article class="f-card f-plain reveal" style="--d:1">
-          <span class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span>
-          <h3>Discover</h3>
-          <p>Makes the right restaurants, fitness studios, sports turfs and trainers easy to find and reach.</p>
-          <div class="f-tags"><span>Restaurants</span><span>Fitness studios</span><span>Sports turfs</span><span>Trainers</span></div>
-        </article>
-        <article class="f-card f-split reveal" style="--d:2">
-          <picture><source type="image/webp" srcset="/img/feat-sync.webp"><img src="/img/feat-sync.jpg" alt="A smartwatch on a runner's wrist" width="900" height="620" loading="lazy"></picture>
-          <div class="f-body">
-            <h3>Sync</h3>
-            <p>Pulls in activity from fitness tracking apps such as Strava.</p>
-          </div>
-        </article>
-      </div>
-    </section>
-
     <section class="faq" id="faq" aria-labelledby="faq-title">
       <div class="faq-side reveal">
         <span class="eyebrow">FAQ</span>
@@ -2008,7 +1887,7 @@
         <p class="foot-contact"><a href="mailto:hi@mybud.life">hi@mybud.life</a><br><a href="tel:+919041926882">+91 90419 26882</a></p>
       </div>
       <nav class="foot-cols" aria-label="Footer">
-        <div><h4>Explore</h4><a href="#journey">How it works</a><a href="#features">Features</a><a href="#faq">FAQ</a><a href="/blog">Blog</a></div>
+        <div><h4>Explore</h4><a href="#journey">How it works</a><a href="#faq">FAQ</a><a href="/blog">Blog</a></div>
         <div><h4>Company</h4><button type="button" data-partner-open>Partner with us</button><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
         <div><h4>Follow</h4><a href="https://www.instagram.com/mybud.life/">Instagram</a><a href="https://x.com/MyBudLife">X</a></div>
       </nav>

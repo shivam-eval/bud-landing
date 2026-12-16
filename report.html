@@ -1293,8 +1293,8 @@
   function plan() {
     var expert = '<div class="expert"><img src="' + EXPERT.photo + '" alt="' + esc(EXPERT.name) + '" width="64" height="64" loading="lazy" decoding="async">' +
       '<div><b>' + esc(EXPERT.name) + '</b><small>' + esc(EXPERT.creds) + '</small>' +
-      '<span>' + (R.abroad ? 'Goes through your wellness assessment with you and prescribes your supplements.'
-                           : 'Reads your blood report and your wellness assessment, and prescribes your supplements.') + '</span>' +
+      '<span>' + (R.abroad ? 'Goes through your wellness assessment with you, prescribes your supplements and continuously monitors how your body responds to them.'
+                           : 'Reads your blood report and your wellness assessment, prescribes your supplements and continuously monitors how your body responds to them.') + '</span>' +
       '<ul>' + EXPERT.points.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div></div>';
     return '<section class="band" id="plan"><div class="wrap plan">' +
       '<div>' +
@@ -1762,8 +1762,8 @@
         : { state: 'done', title: 'Plan paid', detail: esc(plan.title + ' · ' + money(p.amount || total(key), key)) + (p.preview ? ' (preview: no payment was taken)' : '') }
     ];
     var nutri = { title: 'Clinical nutritionist', detail: plan.blood
-      ? 'Reads your blood report and your wellness assessment, and prescribes your supplements.'
-      : 'Goes through your wellness assessment with you and prescribes your supplements.' };
+      ? 'Reads your blood report and your wellness assessment, prescribes your supplements and continuously monitors how your body responds to them.'
+      : 'Goes through your wellness assessment with you, prescribes your supplements and continuously monitors how your body responds to them.' };
     // With no home test the address is a step of its own, first.
     var place = plan.blood !== 'test' && needsPlace(p);
     if (place) steps.push({ state: 'now', title: 'Add your address', detail: 'Where your supplements go. Fill it in above.' });
