@@ -39,6 +39,8 @@
   img/goal-weight.jpg       https://unsplash.com/photos/photo-1477332552946-cfb384aeaf1c
   img/feat-supplements.jpg  https://unsplash.com/photos/beige-capsules-and-pine-needles-UTPZnnEVW4E
   img/testimonials/*.jpg    Bud users' own photos, shown with their consent (2026-12-07)
+  video/bud-flow-hero.*     Footage from Pexels (free licence, no attribution required): Tom Shutkin (35332003), Ivett M (35434114),
+                            Yaroslav Shuraev (8844681), SHVETS production (8928272). Cut and graded by Bud.
   Each photo also has a .webp copy (cwebp -q 80), and the goals a 600px one,
   which is what most browsers load; the .jpg is the fallback. Replace both.
 -->
@@ -454,180 +456,6 @@
   }
   .menu-panel .menu-cta:hover { background: var(--brand-700); }
 
-  /* ---------- Flow: day 1 -> through Bud -> day 90 ----------
-     Every class starts fl-. The script at the end of the page runs it on a
-     slow loop; with no script, or with reduced motion, the finished state
-     (.is-static) shows. */
-  .flow {
-    --leg: 1100ms;
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 106px;
-    z-index: 2;
-    width: min(1120px, calc(100% - 64px));
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(150px, 24%, 260px) minmax(0, 1fr);
-    align-items: center;
-    color: var(--ink);
-    animation: rise 1s cubic-bezier(.2, .7, .2, 1) both .15s;
-  }
-  .fl-card {
-    position: relative;
-    z-index: 1;
-    padding: 26px 26px 28px;
-    border-radius: 28px;
-    background: rgba(255, 255, 255, 0.66);
-    border: 1px solid rgba(255, 255, 255, 0.88);
-    box-shadow: 0 30px 60px -34px rgba(10, 35, 28, 0.45);
-    backdrop-filter: blur(20px) saturate(140%);
-    -webkit-backdrop-filter: blur(20px) saturate(140%);
-    transition: opacity .8s ease, transform .8s cubic-bezier(.2, .7, .2, 1), box-shadow .8s ease, border-color .8s ease;
-  }
-  .fl-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
-  .fl-tag { display: inline-flex; align-items: center; gap: 8px; font: 700 12px/1 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; }
-  .fl-tag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-  .fl-before .fl-tag { color: #b4492a; }
-  .fl-after .fl-tag { color: var(--brand); }
-  .fl-day { padding: 6px 12px; border-radius: 100px; background: rgba(15, 31, 26, 0.06); font: 700 12.5px/1 var(--sans); color: var(--muted); transition: background .8s ease, color .8s ease; }
-  .fl-rows { display: grid; gap: 18px; }
-  .fl-row {
-    display: grid;
-    grid-template-columns: 19px 1fr auto;
-    grid-template-areas: "ico name word" "meter meter meter";
-    align-items: center;
-    column-gap: 10px;
-    row-gap: 10px;
-  }
-  .fl-row svg { grid-area: ico; width: 19px; height: 19px; color: rgba(15, 31, 26, 0.45); }
-  .fl-name { grid-area: name; font: 600 15.5px/1.2 var(--sans); color: var(--muted); }
-  .fl-word { grid-area: word; font: 700 15.5px/1.2 var(--sans); white-space: nowrap; color: var(--w, var(--ink)); }
-  .fl-meter { grid-area: meter; display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
-  .fl-meter i { position: relative; height: 8px; border-radius: 4px; background: rgba(15, 31, 26, 0.09); overflow: hidden; }
-  .fl-meter i::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 4px;
-    background: var(--c, var(--brand));
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform .45s cubic-bezier(.3, .7, .2, 1);
-  }
-  .fl-meter i:nth-child(2) { --s: 1; }
-  .fl-meter i:nth-child(3) { --s: 2; }
-  .fl-meter i:nth-child(4) { --s: 3; }
-  .fl-before .fl-meter i.f::before { transform: scaleX(1); }
-
-  /* the day-90 card waits, faded, until the path reaches it */
-  .fl-after { opacity: 0.6; transform: scale(0.985); }
-  .fl-after .fl-word { color: rgba(15, 31, 26, 0.34); transition: color .6s ease; }
-  .flow.is-after .fl-after, .flow.is-static .fl-after {
-    opacity: 1;
-    transform: none;
-    border-color: rgba(255, 255, 255, 1);
-    box-shadow: 0 34px 70px -30px rgba(37, 112, 92, 0.62), 0 0 0 1px rgba(37, 112, 92, 0.14);
-  }
-  .flow.is-after .fl-after .fl-day, .flow.is-static .fl-after .fl-day { background: var(--brand-100); color: var(--brand-700); }
-  .flow.is-after .fl-after .fl-word, .flow.is-static .fl-after .fl-word { color: var(--brand-700); transition-delay: calc(var(--r) * 120ms); }
-  .flow.is-after .fl-after .fl-meter i.f::before, .flow.is-static .fl-after .fl-meter i.f::before {
-    transform: scaleX(1);
-    transition-delay: calc(var(--r) * 120ms + var(--s, 0) * 90ms + 150ms);
-  }
-  .flow.is-run .fl-before { opacity: 0.86; }
-
-  /* the path between the two days, through a glowing Bud */
-  .fl-mid { position: relative; z-index: 2; height: 88px; }
-  .fl-line, .fl-fill, .fl-run { position: absolute; left: 0; right: 0; top: 43px; height: 2px; }
-  .fl-line { background: rgba(15, 31, 26, 0.16); }
-  .fl-line::after {
-    /* arrowhead into the day-90 card */
-    content: "";
-    position: absolute;
-    right: -1px;
-    top: -4px;
-    border: 5px solid transparent;
-    border-right: 0;
-    border-left: 7px solid rgba(15, 31, 26, 0.28);
-    transition: border-left-color .5s ease;
-  }
-  .flow.is-after .fl-line::after, .flow.is-static .fl-line::after { border-left-color: var(--brand); }
-  .fl-fill {
-    background: linear-gradient(90deg, #c08a1e 0%, var(--brand) 50%, var(--brand) 100%);
-    clip-path: inset(0 100% 0 0);
-  }
-  .flow.is-run .fl-fill { clip-path: inset(0 50% 0 0); transition: clip-path var(--leg) cubic-bezier(.5, 0, .4, 1); }
-  .flow.is-run2 .fl-fill, .flow.is-static .fl-fill { clip-path: inset(0 0 0 0); }
-  .fl-run { opacity: 0; transform: translateX(0); }
-  .fl-run i {
-    position: absolute;
-    left: -6px;
-    top: -5px;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 0 0 4px rgba(37, 112, 92, 0.26), 0 0 22px 6px rgba(37, 112, 92, 0.5);
-  }
-  .fl-run i::before {
-    content: "";
-    position: absolute;
-    right: 6px;
-    top: 5px;
-    width: 48px;
-    height: 2px;
-    border-radius: 2px;
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.95));
-  }
-  .flow.is-run .fl-run { opacity: 1; transform: translateX(50%); transition: transform var(--leg) cubic-bezier(.5, 0, .4, 1), opacity .3s ease; }
-  .flow.is-run2 .fl-run { transform: translateX(100%); }
-  .flow.is-out .fl-run { opacity: 0; transition: opacity .35s ease; }
-
-  .fl-orb { position: absolute; left: 50%; top: 0; z-index: 1; width: 88px; height: 88px; margin-left: -44px; }
-  .fl-orb::before {
-    /* the glow, breathing slowly */
-    content: "";
-    position: absolute;
-    inset: -40px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(37, 112, 92, 0.52) 0%, rgba(37, 112, 92, 0.2) 45%, rgba(37, 112, 92, 0) 70%);
-    animation: flBreathe 3.4s ease-in-out infinite alternate;
-  }
-  .fl-orb::after {
-    /* a ripple when the path reaches Bud */
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    border: 2px solid rgba(37, 112, 92, 0.6);
-    opacity: 0;
-  }
-  .fl-core {
-    position: relative;
-    z-index: 1;
-    width: 100%;
-    height: 100%;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: radial-gradient(circle at 32% 28%, #fff 0%, #f4f8f6 55%, #dcebe5 100%);
-    border: 1px solid rgba(255, 255, 255, 0.95);
-    box-shadow: 0 18px 38px -14px rgba(10, 35, 28, 0.5), 0 0 0 7px rgba(255, 255, 255, 0.42);
-    transition: transform .6s cubic-bezier(.3, 1.5, .4, 1), box-shadow .6s ease;
-  }
-  .fl-core svg { width: 44px; height: 44px; }
-  .fl-orb.on .fl-core { transform: scale(1.1); box-shadow: 0 18px 40px -12px rgba(37, 112, 92, 0.65), 0 0 0 8px rgba(37, 112, 92, 0.14); }
-  .fl-orb.on::after { animation: flRipple 1.2s ease-out both; }
-  .fl-orb.on::before { animation: flFlare 1.4s ease-out both; }
-  @keyframes flBreathe { from { transform: scale(0.86); opacity: 0.7; } to { transform: scale(1.08); opacity: 1; } }
-  @keyframes flRipple { from { transform: scale(1); opacity: 0.75; } to { transform: scale(2.2); opacity: 0; } }
-  @keyframes flFlare { 0% { transform: scale(1); } 35% { transform: scale(1.5); } 100% { transform: scale(1.05); } }
-
-  /* the loop's reset: fade the lit path out, then snap back with no motion */
-  .flow.is-fade .fl-fill, .flow.is-fade .fl-run { opacity: 0; transition: opacity .7s ease; }
-  .flow.fl-snap, .flow.fl-snap *, .flow.fl-snap *::before, .flow.fl-snap *::after { transition: none !important; }
-
   .hero-cards { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
   .hero-cards .glass { pointer-events: auto; }
   .bar { height: 5px; border-radius: 5px; background: #eceae4; overflow: hidden; }
@@ -745,6 +573,127 @@
   }
   .hero-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
   .hero-cta-small { display: none; }
+
+  /* ---------- Hero film (2026-12-17) ----------
+     A 28 s product film (brand/flow-video in the app repo) replaces the old Before/After flow.
+     Desktop: "Meet Bud", the headline and the four glass cards on the left, the film on the right.
+     Tablet and phone: the film sits at the top, the rest stacks under it as before. */
+  .hero-video {
+    position: relative;
+    z-index: 2;
+    width: min(460px, calc(100% - 32px));
+    margin: 18px auto 0;
+    animation: rise 1s cubic-bezier(.2, .7, .2, 1) both .15s;
+  }
+  .hv-frame {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    border-radius: 26px;
+    overflow: hidden;
+    background: #16231e;
+    box-shadow: 0 44px 80px -34px rgba(8, 30, 23, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.4);
+  }
+  .hv-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hv-toggle {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(8, 30, 23, 0.42);
+    color: #fff;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    opacity: 0.72;
+    transition: opacity .2s ease, background-color .2s ease;
+  }
+  .hv-toggle:hover, .hv-toggle:focus-visible { opacity: 1; background: rgba(8, 30, 23, 0.62); }
+  .hv-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .hv-toggle svg { width: 16px; height: 16px; }
+  .hv-toggle .hv-play { display: none; }
+  .hv-toggle[aria-pressed="true"] .hv-pause { display: none; }
+  .hv-toggle[aria-pressed="true"] .hv-play { display: block; }
+  .hero-eyebrow { margin-bottom: 14px; color: rgba(255, 255, 255, 0.85); }
+  @media (max-width: 1100px) {
+    .hero-grid { display: flex; flex-direction: column; }
+    .hero-grid .hero-video { order: 1; }
+    .hero-grid .hero-cards { order: 2; }
+    .hero-grid .hero-bottom { order: 3; }
+    .hc-col { display: contents; }
+    .hero-cards .glass-supp { order: 1; }
+    .hero-cards .glass-plan { order: 2; }
+    .hero-cards .glass-food { order: 3; }
+    .hero-cards .glass-act { order: 4; }
+    .hero-cards .glass:nth-child(even) { margin-top: 0; }
+    .hero-cards .glass-plan, .hero-cards .glass-act { margin-top: 40px; }
+  }
+  @media (min-width: 1101px) {
+    .hero-frame { --gx: max(48px, calc((100% - 1240px) / 2)); }
+    .hero-grid {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 4;
+      padding: 108px var(--gx) 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto auto;
+      grid-template-areas: "text video" "cards video";
+      column-gap: clamp(36px, 4vw, 64px);
+      align-content: start;
+      pointer-events: none;
+    }
+    .hero-grid > * { pointer-events: auto; }
+    .hero-video {
+      grid-area: video;
+      margin: 0;
+      align-self: start;
+      /* the film is 4:5: as wide as the column allows, but never taller than the screen */
+      width: min(clamp(380px, 38vw, 540px), calc((100svh - 150px) * 0.8));
+    }
+    .hero-bottom { grid-area: text; position: static; display: block; padding: 0; max-width: 620px; }
+    .hero-title { max-width: none; color: var(--ink); }
+    .hero-eyebrow { color: var(--brand); margin-bottom: 18px; }
+    .hero-title h1 { font-size: clamp(42px, 4vw, 56px); line-height: 1.04; }
+    .hero-title h1 em { color: var(--brand-700); }
+    .hero-copy { max-width: 470px; margin-top: 18px; color: var(--ink); }
+    .hero-copy p { color: rgba(15, 31, 26, 0.78); text-shadow: none; font-size: 18px; }
+    .hero-cards {
+      grid-area: cards;
+      position: static;
+      inset: auto;
+      align-self: end;
+      margin-top: 28px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .hc-col { display: flex; flex-direction: column; gap: 12px; }
+    .hc-col:first-child { width: 238px; margin-top: 28px; }
+    .hc-col:last-child { width: 262px; }
+    .hero-cards .glass { position: relative; left: auto; top: auto; width: auto; margin-top: 0; }
+    .hero-title h1 em { display: block; }
+  }
+  /* short laptop windows: a little tighter, so the cards are mostly above the fold */
+  @media (min-width: 1101px) and (max-height: 820px) {
+    .hero-grid { padding-top: 96px; }
+    .hero-eyebrow { margin-bottom: 12px; }
+    .hero-title h1 { font-size: clamp(40px, 3.6vw, 50px); }
+    .hero-copy { margin-top: 14px; }
+    .hero-copy p { font-size: 16px; line-height: 1.45; }
+    .hero-cards { margin-top: 20px; }
+  }
+  @media (max-width: 760px) {
+    .hero-video { width: calc(100% - 24px); }
+    .hv-frame { border-radius: 22px; }
+  }
 
   /* ---------- Sections ---------- */
   .goals { max-width: 1240px; margin: 0 auto; padding: clamp(80px, 10vw, 128px) 24px 0; }
@@ -1327,7 +1276,6 @@
         linear-gradient(180deg, rgba(246, 245, 241, 0.5) 0%, rgba(246, 245, 241, 0) 30%),
         linear-gradient(0deg, rgba(8, 30, 23, 0.9) 0%, rgba(8, 30, 23, 0.55) 34%, rgba(8, 30, 23, 0) 58%);
     }
-    .flow { position: relative; top: auto; margin-top: 18px; }
     .hero-cards {
       position: relative;
       inset: auto;
@@ -1342,21 +1290,6 @@
     .glass:nth-child(even) { margin-top: 40px; }
     .hero-bottom { position: relative; padding: 70px 36px 0; align-items: flex-end; }
   }
-  @media (max-width: 980px) {
-    .flow { width: min(760px, calc(100% - 40px)); }
-    .fl-card { padding: 20px 20px 22px; border-radius: 24px; }
-    .fl-head { margin-bottom: 18px; }
-    .fl-rows { gap: 15px; }
-    .fl-row { grid-template-columns: 17px 1fr auto; column-gap: 8px; row-gap: 8px; }
-    .fl-row svg { width: 17px; height: 17px; }
-    .fl-name, .fl-word { font-size: 14px; }
-    .fl-meter i { height: 7px; }
-    .fl-mid { height: 72px; }
-    .fl-line, .fl-fill, .fl-run { top: 35px; }
-    .fl-orb { width: 72px; height: 72px; margin-left: -36px; }
-    .fl-orb::before { inset: -32px; }
-    .fl-core svg { width: 36px; height: 36px; }
-  }
   @media (max-width: 760px) {
     .hero { padding: 8px; }
     .hero-frame { border-radius: 26px; padding-bottom: 30px; background-size: auto 100%; }
@@ -1367,26 +1300,6 @@
     .nav .nav-cta { min-height: 40px; padding-left: 14px; gap: 8px; font-size: 13.5px; }
     .nav .nav-cta .btn-arrow { width: 28px; height: 28px; }
     .nav .nav-cta .btn-arrow svg { width: 14px; height: 14px; }
-    /* side by side on a phone, with Bud small between the two days */
-    .flow { --fl-compact: 1; width: calc(100% - 24px); grid-template-columns: minmax(0, 1fr) 38px minmax(0, 1fr); }
-    .fl-card { padding: 14px 12px 16px; border-radius: 18px; }
-    .fl-head { margin-bottom: 14px; gap: 6px; }
-    .fl-tag { gap: 5px; font-size: 10px; letter-spacing: 0.06em; }
-    .fl-tag::before { width: 6px; height: 6px; }
-    .fl-day { padding: 4px 7px; font-size: 10px; }
-    .fl-rows { gap: 11px; }
-    .fl-row { grid-template-columns: 13px 1fr; grid-template-areas: "ico name" "word word" "meter meter"; column-gap: 5px; row-gap: 4px; }
-    .fl-row svg { width: 13px; height: 13px; }
-    .fl-name { font-size: 11px; }
-    .fl-word { font-size: 12.5px; }
-    .fl-meter { gap: 3px; margin-top: 2px; }
-    .fl-meter i { height: 5px; }
-    .fl-mid { height: 38px; }
-    .fl-line, .fl-fill, .fl-run { display: none; }
-    .fl-orb { width: 38px; height: 38px; margin-left: -19px; }
-    .fl-orb::before { inset: -18px; }
-    .fl-core { box-shadow: 0 10px 22px -10px rgba(10, 35, 28, 0.5), 0 0 0 4px rgba(255, 255, 255, 0.42); }
-    .fl-core svg { width: 21px; height: 21px; }
     .hero-cards { display: none; }
     .hero-copy p { font-size: 17px; }
     .glass { width: auto; padding: 14px; border-radius: 18px; }
@@ -1501,103 +1414,10 @@
         </div>
       </nav>
 
-      <section class="flow is-static" role="img" aria-label="How Bud works. Day 1: low energy, irregular sleep, low vitamin D and slow recovery. Then Bud. Day 90: steady energy, deep and regular sleep, vitamin D in range and faster recovery.">
-        <div class="fl-card fl-before" aria-hidden="true">
-          <div class="fl-head"><span class="fl-tag">Before</span><span class="fl-day">Day 1</span></div>
-          <div class="fl-rows">
-            <div class="fl-row" style="--r:0; --c:#c95a36; --w:#b4492a">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12l1-8z"/></svg>
-              <span class="fl-name">Energy</span><span class="fl-word">Low</span>
-              <span class="fl-meter"><i class="f"></i><i></i><i></i><i></i><i></i></span>
-            </div>
-            <div class="fl-row" style="--r:1; --c:#c95a36; --w:#b4492a">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.6A7.8 7.8 0 1 1 9.4 4.5a6.3 6.3 0 0 0 10.1 10.1z"/></svg>
-              <span class="fl-name">Sleep</span><span class="fl-word">Irregular</span>
-              <span class="fl-meter"><i class="f"></i><i></i><i></i><i></i><i></i></span>
-            </div>
-            <div class="fl-row" style="--r:2; --c:#c08a1e; --w:#93630a">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2s5.8 6.2 5.8 10.6a5.8 5.8 0 0 1-11.6 0C6.2 9.4 12 3.2 12 3.2z"/></svg>
-              <span class="fl-name">Vitals</span><span class="fl-word">Vitamin D low</span>
-              <span class="fl-meter"><i class="f"></i><i class="f"></i><i></i><i></i><i></i></span>
-            </div>
-            <div class="fl-row" style="--r:3; --c:#c95a36; --w:#b4492a">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.8 12A7.8 7.8 0 1 1 17.5 6.5"/><path d="M19.5 3.8v3.9h-3.9"/></svg>
-              <span class="fl-name">Recovery</span><span class="fl-word">Slow</span>
-              <span class="fl-meter"><i class="f"></i><i></i><i></i><i></i><i></i></span>
-            </div>
-          </div>
-        </div>
-
-        <div class="fl-mid" aria-hidden="true">
-          <span class="fl-line"></span>
-          <span class="fl-fill"></span>
-          <span class="fl-run"><i></i></span>
-          <span class="fl-orb"><span class="fl-core"><svg viewBox="0 0 32 32" fill="none"><path d="M16 29V14.5" stroke="#0f1f1a" stroke-width="2.6" stroke-linecap="round"/><path d="M16 17c0-5.6-3.4-9.7-9.8-10.6C5.3 13 8.5 17 16 17Z" fill="#25705c"/><path d="M16 14.6c.6-4.7 3.8-8 9.4-8C25.4 13 22.1 14.6 16 14.6Z" fill="#25705c" fill-opacity="0.6"/></svg></span></span>
-        </div>
-
-        <div class="fl-card fl-after" aria-hidden="true">
-          <div class="fl-head"><span class="fl-tag">After</span><span class="fl-day">Day 90</span></div>
-          <div class="fl-rows">
-            <div class="fl-row" style="--r:0">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12l1-8z"/></svg>
-              <span class="fl-name">Energy</span><span class="fl-word">Steady</span>
-              <span class="fl-meter"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span>
-            </div>
-            <div class="fl-row" style="--r:1">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.6A7.8 7.8 0 1 1 9.4 4.5a6.3 6.3 0 0 0 10.1 10.1z"/></svg>
-              <span class="fl-name">Sleep</span><span class="fl-word">Deep and regular</span>
-              <span class="fl-meter"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span>
-            </div>
-            <div class="fl-row" style="--r:2">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2s5.8 6.2 5.8 10.6a5.8 5.8 0 0 1-11.6 0C6.2 9.4 12 3.2 12 3.2z"/></svg>
-              <span class="fl-name">Vitals</span><span class="fl-word">In range</span>
-              <span class="fl-meter"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span>
-            </div>
-            <div class="fl-row" style="--r:3">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.8 12A7.8 7.8 0 1 1 17.5 6.5"/><path d="M19.5 3.8v3.9h-3.9"/></svg>
-              <span class="fl-name">Recovery</span><span class="fl-word">Faster</span>
-              <span class="fl-meter"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div class="hero-cards">
-      <div class="glass glass-supp" aria-hidden="true">
-        <div class="k">Today's supplement stack</div>
-        <div class="from"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/><path d="M14 3v5h5"/><path d="M12 10.5s2.6 2.8 2.6 4.7a2.6 2.6 0 0 1-5.2 0c0-1.900 2.6-4.700 2.6-4.700z"/></svg>Based on your blood report</div>
-        <ul>
-          <li><span class="tick"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2l2.3 2.3 4.7-4.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Vitamin D3<small>For your low vitamin D</small></span></li>
-          <li><span class="tick"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2l2.3 2.3 4.7-4.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Iron<small>For your low iron</small></span></li>
-        </ul>
-      </div>
-
-      <div class="glass glass-plan" aria-hidden="true">
-        <div class="k">Your 90-day plan</div>
-        <div class="big">Day 32 <small>of 90</small></div>
-        <div class="bar"><i style="width: 36%"></i></div>
-        <p>Next: <b>45-day check-in</b> with your nutritionist</p>
-      </div>
-
-      <div class="glass glass-food" aria-hidden="true">
-        <div class="k">Food intake</div>
-        <div class="big">1,240 <small>of 1,900 cal</small></div>
-        <div class="bar"><i style="width: 65%"></i></div>
-        <p>Protein <b>62 / 96 g</b></p>
-      </div>
-
-      <div class="glass glass-act" aria-hidden="true">
-        <div class="k">Your clinical nutritionist</div>
-        <div class="act-row">
-          <div><b>Ms. Konanki Amala</b><small><i class="nutri-live"></i>Monitoring your progress</small></div>
-        </div>
-        <p class="nutri-note">Iron can slow your digestion. Let’s add a <b>20-min walk after dinner</b> this week.</p>
-        <p class="sync"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>Watching your food, activity and supplements for all 3 months</p>
-      </div>
-      </div>
-
+      <div class="hero-grid">
       <div class="hero-bottom">
         <div class="hero-title">
+          <span class="eyebrow hero-eyebrow">Meet Bud</span>
           <h1>Your personal <em>health companion.</em></h1>
         </div>
         <div class="hero-copy">
@@ -1610,6 +1430,58 @@
           </div>
         </div>
       </div>
+
+      <div class="hero-video">
+        <div class="hv-frame" role="img" aria-label="A 28 second film: you take the wellness assessment, get a blood test at home, a clinical nutritionist builds your plan, and Bud guides you every day.">
+          <video class="hv-video" muted loop playsinline preload="metadata" poster="/video/bud-flow-hero-poster.jpg" aria-hidden="true" tabindex="-1">
+            <source src="/video/bud-flow-hero.webm" type="video/webm">
+            <source src="/video/bud-flow-hero.mp4" type="video/mp4">
+          </video>
+        </div>
+        <button type="button" class="hv-toggle" aria-label="Pause video" aria-pressed="false">
+          <svg class="hv-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>
+          <svg class="hv-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8A.8.8 0 0 0 8 5.2z"/></svg>
+        </button>
+      </div>
+
+      <div class="hero-cards">
+      <div class="hc-col">
+      <div class="glass glass-supp" aria-hidden="true">
+        <div class="k">Today's supplement stack</div>
+        <div class="from"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/><path d="M14 3v5h5"/><path d="M12 10.5s2.6 2.8 2.6 4.7a2.6 2.6 0 0 1-5.2 0c0-1.900 2.6-4.700 2.6-4.700z"/></svg>Based on your blood report</div>
+        <ul>
+          <li><span class="tick"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2l2.3 2.3 4.7-4.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Vitamin D3<small>For your low vitamin D</small></span></li>
+          <li><span class="tick"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2l2.3 2.3 4.7-4.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Iron<small>For your low iron</small></span></li>
+        </ul>
+      </div>
+
+      <div class="glass glass-food" aria-hidden="true">
+        <div class="k">Food intake</div>
+        <div class="big">1,240 <small>of 1,900 cal</small></div>
+        <div class="bar"><i style="width: 65%"></i></div>
+        <p>Protein <b>62 / 96 g</b></p>
+      </div>
+      </div>
+      <div class="hc-col">
+      <div class="glass glass-plan" aria-hidden="true">
+        <div class="k">Your 90-day plan</div>
+        <div class="big">Day 32 <small>of 90</small></div>
+        <div class="bar"><i style="width: 36%"></i></div>
+        <p>Next: <b>45-day check-in</b> with your nutritionist</p>
+      </div>
+
+      <div class="glass glass-act" aria-hidden="true">
+        <div class="k">Your clinical nutritionist</div>
+        <div class="act-row">
+          <div><b>Ms. Konanki Amala</b><small><i class="nutri-live"></i>Monitoring your progress</small></div>
+        </div>
+        <p class="nutri-note">Iron can slow your digestion. Let’s add a <b>20-min walk after dinner</b> this week.</p>
+        <p class="sync"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>Watching your food, activity and supplements for all 3 months</p>
+      </div>
+      </div>
+      </div>
+
+      </div><!-- /hero-grid -->
     </div>
 
   </header>
@@ -2123,53 +1995,27 @@
     }
   })();
 
-  /* Hero flow: day 1 -> Bud -> day 90, on a slow loop. The page starts on
-     the finished state (.is-static), which is what shows with no script or
-     with reduced motion. */
+  /* Hero film: muted, on a loop, only while it is on screen and the tab is open.
+     With reduced motion it starts on the poster; the button is the visitor's own play and pause. */
   (function () {
-    var fl = document.querySelector('.flow');
-    if (!fl) return;
-    var orb = fl.querySelector('.fl-orb');
+    var box = document.querySelector('.hero-video');
+    if (!box) return;
+    var v = box.querySelector('video'), btn = box.querySelector('.hv-toggle');
     var still = window.matchMedia('(prefers-reduced-motion: reduce)');
-    var states = ['is-static', 'is-run', 'is-run2', 'is-out', 'is-after', 'is-fade'];
-    var timers = [];
-    function later(ms, fn) { timers.push(setTimeout(fn, ms)); }
-    function stop() { timers.forEach(clearTimeout); timers = []; }
-    function snap(state) {
-      fl.classList.add('fl-snap');
-      states.forEach(function (c) { fl.classList.remove(c); });
-      orb.classList.remove('on');
-      if (state) fl.classList.add(state);
-      void fl.offsetWidth;
-      fl.classList.remove('fl-snap');
+    var paused = still.matches, visible = true;
+    function sync() {
+      if (!paused && visible && !document.hidden) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      else v.pause();
+      btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      btn.setAttribute('aria-label', paused ? 'Play video' : 'Pause video');
     }
-    function cycle() {
-      stop();
-      snap();
-      // on a phone there is no path, just Bud lighting up between the days
-      var compact = getComputedStyle(fl).getPropertyValue('--fl-compact').trim() === '1';
-      var hold = 1000, leg = compact ? 0 : 1100, pause = compact ? 700 : 650;
-      fl.style.setProperty('--leg', leg + 'ms');
-      var reach = hold + leg, after = reach + pause + leg;
-      if (!compact) later(hold, function () { fl.classList.add('is-run'); });
-      later(reach, function () { orb.classList.add('on'); });
-      if (!compact) later(reach + pause, function () { fl.classList.add('is-run2'); });
-      later(after, function () { fl.classList.add('is-out', 'is-after'); });
-      later(after + 4200, function () {
-        fl.classList.add('is-fade');
-        fl.classList.remove('is-after');
-        orb.classList.remove('on');
-      });
-      later(after + 5000, cycle);
+    btn.addEventListener('click', function () { paused = !paused; sync(); });
+    if (still.addEventListener) still.addEventListener('change', function () { paused = still.matches; sync(); });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { visible = es[0].isIntersecting; sync(); }, { threshold: 0.15 }).observe(box);
     }
-    function decide() {
-      if (still.matches) { stop(); snap('is-static'); }
-      else if (document.hidden) stop();
-      else cycle();
-    }
-    document.addEventListener('visibilitychange', decide);
-    if (still.addEventListener) still.addEventListener('change', decide);
-    decide();
+    document.addEventListener('visibilitychange', sync);
+    sync();
   })();
 </script>
 </body>
