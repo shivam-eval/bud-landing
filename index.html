@@ -594,31 +594,29 @@
     box-shadow: 0 44px 80px -34px rgba(8, 30, 23, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.4);
   }
   .hv-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-  .hv-toggle {
+  /* a play mark, shown only when the phone refuses to autoplay (Low Power Mode, Auto-Play Video Previews off) or the
+     visitor asked for reduced motion: a tap starts the film. Otherwise it is never visible. */
+  .hv-start {
     position: absolute;
-    right: 12px;
-    bottom: 12px;
-    width: 38px;
-    height: 38px;
+    left: 50%;
+    top: 50%;
+    width: 68px;
+    height: 68px;
+    margin: -34px 0 0 -34px;
     display: grid;
     place-items: center;
-    padding: 0;
-    border: 0;
     border-radius: 50%;
-    background: rgba(8, 30, 23, 0.42);
+    background: rgba(8, 30, 23, 0.45);
     color: #fff;
-    cursor: pointer;
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    opacity: 0.72;
-    transition: opacity .2s ease, background-color .2s ease;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .25s ease;
   }
-  .hv-toggle:hover, .hv-toggle:focus-visible { opacity: 1; background: rgba(8, 30, 23, 0.62); }
-  .hv-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-  .hv-toggle svg { width: 16px; height: 16px; }
-  .hv-toggle .hv-play { display: none; }
-  .hv-toggle[aria-pressed="true"] .hv-pause { display: none; }
-  .hv-toggle[aria-pressed="true"] .hv-play { display: block; }
+  .hv-start svg { width: 26px; height: 26px; margin-left: 3px; }
+  .hero-video.is-idle { cursor: pointer; }
+  .hero-video.is-idle .hv-start { opacity: 1; }
   .hero-eyebrow { margin-bottom: 14px; color: rgba(255, 255, 255, 0.85); }
   @media (max-width: 1100px) {
     .hero-grid { display: flex; flex-direction: column; }
@@ -1433,15 +1431,12 @@
 
       <div class="hero-video">
         <div class="hv-frame" role="img" aria-label="A 28 second film: you take the wellness assessment, get a blood test at home, a clinical nutritionist builds your plan, and Bud guides you every day.">
-          <video class="hv-video" muted loop playsinline preload="metadata" poster="/video/bud-flow-hero-poster.jpg" aria-hidden="true" tabindex="-1">
-            <source src="/video/bud-flow-hero.webm" type="video/webm">
+          <video class="hv-video" muted loop playsinline autoplay preload="metadata" poster="/video/bud-flow-hero-poster.jpg" aria-hidden="true" tabindex="-1">
             <source src="/video/bud-flow-hero.mp4" type="video/mp4">
+            <source src="/video/bud-flow-hero.webm" type="video/webm; codecs=vp9">
           </video>
         </div>
-        <button type="button" class="hv-toggle" aria-label="Pause video" aria-pressed="false">
-          <svg class="hv-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>
-          <svg class="hv-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8A.8.8 0 0 0 8 5.2z"/></svg>
-        </button>
+        <span class="hv-start" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8A.8.8 0 0 0 8 5.2z"/></svg></span>
       </div>
 
       <div class="hero-cards">
@@ -1995,22 +1990,31 @@
     }
   })();
 
-  /* Hero film: muted, on a loop, only while it is on screen and the tab is open.
-     With reduced motion it starts on the poster; the button is the visitor's own play and pause. */
+  /* Hero film: muted, on a loop, only while it is on screen and the tab is open. With reduced motion it waits on the
+     poster. If a phone refuses autoplay (Low Power Mode, Auto-Play Video Previews off) a play mark shows, and the first
+     tap on the page starts the film. */
   (function () {
     var box = document.querySelector('.hero-video');
     if (!box) return;
-    var v = box.querySelector('video'), btn = box.querySelector('.hv-toggle');
+    var v = box.querySelector('video');
     var still = window.matchMedia('(prefers-reduced-motion: reduce)');
-    var paused = still.matches, visible = true;
-    function sync() {
-      if (!paused && visible && !document.hidden) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
-      else v.pause();
-      btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
-      btn.setAttribute('aria-label', paused ? 'Play video' : 'Pause video');
+    var allowed = !still.matches, visible = true;
+    v.muted = true; v.defaultMuted = true;           // Safari reads the property, not only the attribute
+    function start() {
+      var p = v.play();
+      if (p && p.then) p.then(function () { box.classList.remove('is-idle'); }, function () { box.classList.add('is-idle'); });
     }
-    btn.addEventListener('click', function () { paused = !paused; sync(); });
-    if (still.addEventListener) still.addEventListener('change', function () { paused = still.matches; sync(); });
+    function sync() {
+      if (allowed && visible && !document.hidden) start();
+      else { v.pause(); box.classList.toggle('is-idle', !allowed); }
+    }
+    v.addEventListener('playing', function () { box.classList.remove('is-idle'); });
+    v.addEventListener('canplay', function () { if (allowed && visible && !document.hidden && v.paused) start(); });
+    // a tap on the film starts it whatever the setting; the first tap anywhere starts it if autoplay was refused
+    box.addEventListener('click', function () { if (v.paused) { allowed = true; sync(); } });
+    function firstTap() { if (v.paused && allowed && visible) start(); }
+    ['touchend', 'click', 'keydown'].forEach(function (t) { document.addEventListener(t, firstTap, { passive: true }); });
+    if (still.addEventListener) still.addEventListener('change', function () { allowed = !still.matches; sync(); });
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (es) { visible = es[0].isIntersecting; sync(); }, { threshold: 0.15 }).observe(box);
     }
