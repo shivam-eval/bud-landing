@@ -1330,14 +1330,27 @@
       }).join('') + '</div></section>';
   }
 
-  // WhatsApp is only shown after the assessment (owner, 2026-12-07): here,
-  // below the plan, as the other way to carry on if they don't buy.
+  // WhatsApp is only shown after the assessment (owner, 2026-12-07): right
+  // under the plan and above "Before you decide" (2026-12-18), as the other
+  // way to carry on if they don't buy. Its button pre-fills a message with a
+  // short report code - the first 8 characters of this assessment's own id -
+  // so Bud sends THIS report to whichever number they message from, even one
+  // they did not type, and asks no "Is that you?". Owner's copy, word for word.
+  function reportCode() { return aid ? aid.replace(/-/g, '').slice(0, 8).toUpperCase() : ''; }
   function onWhatsApp() {
+    var code = reportCode();
+    if (fromChat || !code) {
+      return '<section class="wrap sec wa-alt"><div class="wa-row"><div>' +
+        '<h2>Not ready yet?</h2>' +
+        '<p>You can track your nutrition and activity with Bud on WhatsApp.</p></div>' +
+        '<a class="btn btn-quiet" href="' + (fromChat ? WA_BUD : WA_START) + '">' +
+          (fromChat ? 'Back to WhatsApp' : 'Chat with Bud on WhatsApp') + '</a></div></section>';
+    }
+    var href = WA_BUD + '?text=' + encodeURIComponent('Hi Bud! Please send my report (ref ' + code + ')');
     return '<section class="wrap sec wa-alt"><div class="wa-row"><div>' +
       '<h2>Not ready yet?</h2>' +
-      '<p>You can track your nutrition and activity with Bud on WhatsApp.</p></div>' +
-      '<a class="btn btn-quiet" href="' + (fromChat ? WA_BUD : WA_START) + '">' +
-        (fromChat ? 'Back to WhatsApp' : 'Chat with Bud on WhatsApp') + '</a></div></section>';
+      '<p>Get this report on WhatsApp and track your food with Bud, free.</p></div>' +
+      '<a class="btn btn-quiet" href="' + href + '">Get my report on WhatsApp</a></div></section>';
   }
 
   // Somebody whose answers have changed - or who is not the person whose
@@ -1385,7 +1398,7 @@
       animate();
       return;
     }
-    main.innerHTML = hero() + signals() + plan() + questions() + onWhatsApp() + retake() + footer() + previewPill();
+    main.innerHTML = hero() + signals() + plan() + onWhatsApp() + questions() + retake() + footer() + previewPill();
     sticky();
     animate();
     watchSticky();

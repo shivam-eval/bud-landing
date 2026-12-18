@@ -226,6 +226,7 @@
   }
   .lock-hint { margin: 10px 0 0; color: var(--muted); font: 500 14px/1.5 var(--sans); }
   .f-err { margin: 8px 0 0; color: #b4472f; font: 600 13.5px/1.4 var(--sans); }
+  .wa-note { margin: 8px 0 0; color: var(--muted); font: 500 13.5px/1.45 var(--sans); }
   .input.bad { border-color: #b4472f; }
   .age-row .input { max-width: 9rem; }
   .follow {
@@ -1018,6 +1019,12 @@
         inp.addEventListener('blur', function () { showPhoneErr(true); });
         sel.addEventListener('change', function () { a.phone_code = sel.value; save(); inp.placeholder = hint()[0]; refreshNav(); showPhoneErr(false); });
         row.appendChild(sel); row.appendChild(inp); f.appendChild(row); f.appendChild(perr);
+        // The consent WhatsApp needs before Bud messages somebody first
+        // (2026-12-18): the report goes to this number, and someone who
+        // stops partway gets one message to carry on. Every save says the
+        // line was shown (`wa_ok`); a row saved without it is never messaged.
+        f.appendChild(el('p', { class: 'wa-note' }, 'We’ll send your report to this number on WhatsApp.'));
+        if (!state.waSeen) { state.waSeen = true; save(); }
         body.appendChild(f);
       } else if (step.type === 'age') {
         // An assessment saved before 2026-12-14 has a date of birth: start
@@ -1325,6 +1332,9 @@
       // The gift this assessment opens: Bud's server marks it and never tells
       // Meta - a gift's partner is not an ad's lead.
       gift: state.gift || undefined,
+      // The consent line was on screen (2026-12-18) - never from a WhatsApp
+      // link, whose number is the person's own chat already.
+      wa_ok: !!state.waSeen && !state.t,
       meta: pixelCookies(),
       // Where this visitor came from - the first and latest visit (src.js).
       src: window.budSource ? window.budSource() : undefined
@@ -1409,6 +1419,13 @@
       a.goals = p.goals.filter(function (g) { return ['energy', 'sleep', 'strength', 'weight'].indexOf(g) > -1; }).slice(0, 2);
     }
     if (p.done) state.done = true;
+    // Stopped partway (the "Continue" button on WhatsApp, 2026-12-18, or
+    // their link opened again): straight to the question they stopped on,
+    // every answer before it kept - unless this browser is already further in.
+    var here = state.started && state.at && state.at !== 'intro';
+    if (!p.done && p.step && stepById(p.step) && !here) {
+      state.at = p.step; state.resumeAt = p.step; state.started = true;
+    }
     save();
   }
 
