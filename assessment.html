@@ -307,7 +307,7 @@
   .btn:hover { transform: translateY(-1px); }
   .btn-primary { background: var(--brand); color: #fff; box-shadow: 0 10px 28px -14px rgba(37, 112, 92, 0.9); }
   .btn-primary:hover { background: var(--brand-700); }
-  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-primary:disabled, .btn-primary.is-off { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
   .btn-arrow {
     width: 40px;
     height: 40px;
@@ -433,6 +433,12 @@
     .q-count { flex-wrap: wrap; gap: 6px 10px; }
     .q-count .q-sec { display: inline; }
     .opts.two { grid-template-columns: 1fr; }
+    /* The question stays put under the top bar while the options scroll past
+       (owner, 2026-12-20). --atop is the bar's real height, set by script. */
+    .q-head { position: sticky; top: var(--atop, 64px); z-index: 5; margin: -10px -18px 0; padding: 10px 18px 14px; background: var(--paper); box-shadow: 0 10px 12px -10px rgba(15, 31, 26, 0.18); }
+    .q-title { font-size: 22px; margin-top: 10px; }
+    .q-head .q-help { margin-top: 6px; font-size: 14px; }
+    .opts { margin-top: 20px; }
     .opt { padding: 15px 16px; font-size: 15px; }
     .kbd-hint { display: none; }
     .a-nav-in { padding: 18px 16px 20px; }
@@ -492,8 +498,7 @@
     'Your diet & nutrition',
     'Your lifestyle',
     'Your medical history',
-    'Medications & supplements',
-    'Previous health tests'
+    'Medications & supplements'
   ];
 
   function o(v, l, extra) { var x = { v: v, l: l }; if (extra) for (var k in extra) x[k] = extra[k]; return x; }
@@ -517,7 +522,6 @@
   }
   function bmiOf(a) {
     var h = a.height || {}, w = a.weight || {};
-    if (h.unknown || w.unknown) return null;
     var cm = h.unit === 'ft' ? (+h.ft || 0) * 30.48 + (+h.in || 0) * 2.54 : +h.cm;
     var kg = w.unit === 'lb' ? (+w.v || 0) * 0.453592 : +w.v;
     if (!cm || !kg || cm < 100 || cm > 250 || kg < 25 || kg > 300) return null;
@@ -564,9 +568,9 @@
     { id: 'hw', sec: 0, type: 'hw', req: true,
       title: 'What are your current height and weight?' },
 
-    { id: 'goals', sec: 1, type: 'multi', max: 2, other: 'goals_other', meta: 'Select up to two primary goals.',
+    { id: 'goals', sec: 1, type: 'multi', req: true, need: 'Pick at least one goal to continue.', max: 2, other: 'goals_other', meta: 'Select up to two primary goals.',
       title: 'What would you most like to improve?',
-      options: [o('overall', 'Overall Health & Nutrition'), o('energy', 'Energy & Vitality'), o('weight', 'Weight & Metabolic Health'), o('gut', 'Gut & Digestive Health'), o('sleep', 'Sleep & Stress Management'), o('strength', 'Strength & Physical Recovery'), o('ageing', 'Healthy Ageing & Prevention'), o('other', 'Other')] },
+      options: [o('overall', 'Overall Health & Nutrition'), o('energy', 'Energy & Focus'), o('weight', 'Weight & Metabolic Health'), o('gut', 'Gut & Digestive Health'), o('sleep', 'Sleep & Stress Management'), o('strength', 'Strength & Physical Recovery'), o('ageing', 'Healthy Ageing & Prevention'), o('other', 'Other')] },
 
     { id: 'symptoms', sec: 2, type: 'multi', other: 'symptoms_other', exclusive: ['none'], meta: 'Select all that apply.',
       title: 'Have you experienced any of the following recently?',
@@ -577,7 +581,7 @@
     // on 2026-12-05 and the server still reads it for older rows.
     { id: 'diet', sec: 3, type: 'single', req: true,
       title: 'Which best describes your usual diet?',
-      options: [o('veg_no_eggs', 'Vegetarian'), o('ovo_veg', 'Ovo-vegetarian'), o('vegan', 'Vegan (no animal-derived foods)'), o('pescatarian', 'Pescatarian (includes fish, but not other meat)'), o('omnivore', 'Non-vegetarian / Omnivore'), o('restricted', 'Other / restricted diet')] },
+      options: [o('veg_no_eggs', 'Vegetarian'), o('ovo_veg', 'Ovo-vegetarian (vegetarian diet plus eggs)'), o('vegan', 'Vegan (no animal-derived foods)'), o('pescatarian', 'Pescatarian (includes fish, but not other meat)'), o('omnivore', 'Non-vegetarian / Omnivore'), o('restricted', 'Other / restricted diet')] },
 
     { id: 'meals_per_day', sec: 3, type: 'single', req: true,
       title: 'How many meals and snacks per day do you eat?',
@@ -608,35 +612,21 @@
 
     { id: 'conditions', sec: 5, type: 'multi', other: 'conditions_other', exclusive: ['none', 'not_sure'], meta: 'Select all that apply.', cols: 2,
       title: 'Have you been diagnosed with any of the following conditions?',
-      options: [o('diabetes', 'Diabetes or prediabetes'), o('bp', 'High blood pressure'), o('cholesterol', 'High cholesterol or triglycerides'), o('thyroid', 'Thyroid disorder'), o('pcos', 'PCOS or another hormonal condition'), o('anaemia', 'Iron deficiency or anaemia'), o('b12', 'Vitamin B12 deficiency'), o('vitd', 'Vitamin D deficiency'), o('kidney', 'Kidney disease'), o('liver', 'Liver disease or fatty liver'), o('heart', 'Heart disease or history of stroke'), o('digestive', 'Coeliac disease, inflammatory bowel disease or another diagnosed digestive condition'), o('autoimmune', 'Autoimmune condition'), o('bone', 'Osteoporosis or low bone density'), o('cancer', 'Cancer or currently receiving cancer treatment'), o('other', 'Other'), o('none', 'None of the above'), o('not_sure', 'Not sure')] },
+      options: [o('diabetes', 'Diabetes or prediabetes'), o('bp', 'High blood pressure'), o('cholesterol', 'High cholesterol or triglycerides'), o('thyroid', 'Thyroid disorder'), o('pcos', 'PCOS or another hormonal condition'), o('liver', 'Liver disease or fatty liver'), o('heart', 'Heart disease or history of stroke'), o('other', 'Other'), o('none', 'None of the above'), o('not_sure', 'Not sure')] },
 
-    { id: 'gi_surgery', sec: 5, type: 'single',
-      title: 'Have you had any surgery involving your stomach or intestines, including weight-loss surgery?',
-      options: [o('yes', 'Yes'), o('no', 'No'), o('not_sure', 'Not sure')],
-      follow: [{ key: 'gi_surgery_details', when: function (a) { return a.gi_surgery === 'yes'; }, type: 'text', req: true, label: 'Please specify the surgery and approximate year.' }] },
+    { id: 'deficiencies', sec: 5, type: 'multi', other: 'deficiencies_other', exclusive: ['none_known', 'not_sure'], meta: 'Select all that apply.',
+      title: 'Have you previously been told by a healthcare professional that you have a nutritional deficiency?',
+      options: [o('b12', 'Vitamin B12'), o('vitd', 'Vitamin D'), o('iron', 'Iron / Ferritin'), o('folate', 'Folate'), o('calcium', 'Calcium'), o('other', 'Other'), o('none_known', 'No known deficiency'), o('not_sure', 'Not sure')] },
 
     { id: 'medicines', sec: 6, type: 'single', req: true,
       title: 'Are you currently taking any prescription or regular over-the-counter medicines?',
-      options: [o('yes', 'Yes'), o('no', 'No'), o('not_sure', 'Not sure')],
+      options: [o('yes', 'Yes'), o('no', 'No')],
       follow: [{ key: 'medicines_details', when: function (a) { return a.medicines === 'yes'; }, type: 'textarea', req: true, label: 'Please list the medicine name, dosage and frequency.' }] },
 
     { id: 'supplements', sec: 6, type: 'multi', req: true, other: 'supplements_other', exclusive: ['none'], meta: 'Select all that apply.', cols: 2,
       title: 'Are you currently taking any supplements or wellness products?',
       options: [o('multivitamin', 'Multivitamin'), o('vitd', 'Vitamin D'), o('b12', 'Vitamin B12 / B-complex'), o('iron', 'Iron'), o('calcium', 'Calcium'), o('magnesium', 'Magnesium'), o('omega3', 'Omega-3 / Fish oil'), o('probiotics', 'Probiotics / Fibre'), o('protein', 'Protein powder'), o('creatine', 'Creatine'), o('collagen', 'Collagen'), o('herbal', 'Herbal / Ayurvedic supplements'), o('other', 'Other'), o('none', 'None')],
-      follow: [{ key: 'supplements_details', when: function (a) { return Array.isArray(a.supplements) && a.supplements.length && a.supplements.indexOf('none') === -1; }, type: 'textarea', label: 'For selected products, please provide the brand, dosage and frequency.' }] },
-
-    { id: 'allergies', sec: 6, type: 'single', req: true,
-      title: 'Do you have any known allergies or adverse reactions?',
-      options: [o('yes', 'Yes'), o('no', 'No'), o('not_sure', 'Not sure')],
-      follow: [
-        { key: 'allergy_types', when: function (a) { return a.allergies === 'yes'; }, type: 'multi', req: true, label: 'Select all that apply:',
-          options: [o('medicines', 'Medicines'), o('supplements', 'Vitamins or supplements'), o('foods', 'Foods'), o('other', 'Other')] },
-        { key: 'allergy_details', when: function (a) { return a.allergies === 'yes'; }, type: 'textarea', req: true, label: 'Please specify the substance and reaction.' }
-      ] },
-
-    { id: 'deficiencies', sec: 7, type: 'multi', other: 'deficiencies_other', exclusive: ['none_known', 'not_sure'], meta: 'Select all that apply.',
-      title: 'Have you previously been told by a healthcare professional that you have a nutritional deficiency?',
-      options: [o('b12', 'Vitamin B12'), o('vitd', 'Vitamin D'), o('iron', 'Iron / Ferritin'), o('folate', 'Folate'), o('calcium', 'Calcium'), o('other', 'Other'), o('none_known', 'No known deficiency'), o('not_sure', 'Not sure')] }
+      follow: [{ key: 'supplements_details', when: function (a) { return Array.isArray(a.supplements) && a.supplements.length && a.supplements.indexOf('none') === -1; }, type: 'textarea', label: 'For selected products, please provide the brand, dosage and frequency.' }] }
   ];
 
   // ---------- State ----------
@@ -677,6 +667,10 @@
   var backBtn = document.getElementById('btn-back');
   var bar = document.getElementById('a-bar');
   var secLabel = document.getElementById('a-section');
+  var topBar = document.querySelector('.a-top');
+  function measureTop() { if (topBar) document.documentElement.style.setProperty('--atop', topBar.offsetHeight + 'px'); }
+  measureTop();
+  window.addEventListener('resize', measureTop);
   var autoTimer = null;
 
   // Kept on this device for 30 days from the last answer (2026-12-08), so
@@ -738,31 +732,65 @@
     if (!s.other) return true;
     return !has(a, s.id, 'other') || filled(a[s.other]);
   }
-  function valid(s) {
+  // Why a question cannot be passed yet, in words they can act on - '' when
+  // it can (owner, 2026-12-20: whatever stops somebody moving on is said).
+  function followProblem(s) {
+    var fs = s.follow || [];
+    for (var i = 0; i < fs.length; i++) {
+      var f = fs[i];
+      if (!f.when(a) || !f.req) continue;
+      var v = a[f.key];
+      if (Array.isArray(v) ? v.length === 0 : !filled(v)) return f.label.replace(/:$/, '.').replace(/^Select/, 'Please select');
+    }
+    return '';
+  }
+  function hwProblem() {
+    var h = a.height || {}, w = a.weight || {};
+    if (h.unit === 'ft') {
+      var ft = parseFloat(h.ft), inch = h.in === undefined || h.in === '' ? 0 : parseFloat(h.in);
+      if (!filled(h.ft)) return 'Enter your height in feet and inches.';
+      if (isNaN(ft) || ft < 3 || ft > 8) return 'Feet should be between 3 and 8.';
+      if (isNaN(inch) || inch < 0 || inch >= 12) return 'Inches should be between 0 and 11.';
+    } else {
+      var cm = parseFloat(h.cm);
+      if (!filled(h.cm)) return 'Enter your height in centimetres.';
+      if (isNaN(cm) || cm < 100 || cm > 250) return 'Height should be between 100 and 250 cm.';
+    }
+    var kg = parseFloat(w.v);
+    if (!filled(w.v)) return 'Enter your weight.';
+    if (w.unit === 'lb') { if (isNaN(kg) || kg < 56 || kg > 660) return 'Weight should be between 56 and 660 lbs.'; }
+    else if (isNaN(kg) || kg < 25 || kg > 300) return 'Weight should be between 25 and 300 kg.';
+    return '';
+  }
+  function problem(s) {
     switch (s.type) {
       case 'contact':
-        // A number from their WhatsApp link is right by definition; a typed
-        // one has to look like a real one (owner, 2026-12-07).
-        return filled(a.name) && a.name.trim().length >= 2 && (state.lock ? !!String(a.phone || '').replace(/\D/g, '') : phoneValid());
+        if (!filled(a.name)) return 'Enter your name.';
+        if (a.name.trim().length < 2) return 'Your name needs at least 2 characters.';
+        if (state.lock) return String(a.phone || '').replace(/\D/g, '') ? '' : 'Your phone number is missing.';
+        if (!filled(a.phone)) return 'Enter your phone number.';
+        if (!phoneValid()) return (PHONE_HINT[a.phone_code || '+91'] || PHONE_HINT.other)[1];
+        return '';
       case 'age':
+        if (!filled(a.age)) return 'Enter your age.';
         var g = +a.age;
-        return /^[0-9]{1,3}$/.test(String(a.age || '')) && g >= 1 && g <= 120;
+        return /^[0-9]{1,3}$/.test(String(a.age)) && g >= 1 && g <= 120 ? '' : 'Enter an age between 1 and 120.';
       case 'hw':
-        var h = a.height || {}, w = a.weight || {};
-        var hOk = h.unknown || (h.unit === 'ft' ? (+h.ft > 0) : (+h.cm >= 50 && +h.cm <= 260));
-        var wOk = w.unknown || (+w.v > 0);
-        return !!(hOk && wOk);
+        return hwProblem();
       case 'single':
-        return (!s.req || filled(a[s.id])) && otherOk(s) && (filled(a[s.id]) ? followsOk(s) : true);
+        if (s.req && !filled(a[s.id])) return s.need || 'Choose one option to continue.';
+        if (!otherOk(s)) return 'Please type your answer in the “Other” box.';
+        return filled(a[s.id]) ? followProblem(s) : '';
       case 'multi':
         var arr = a[s.id] || [];
-        return (!s.req || arr.length > 0) && otherOk(s) && followsOk(s);
-      case 'pair':
-        return true;
+        if (s.req && arr.length === 0) return s.need || 'Select at least one option to continue.';
+        if (!otherOk(s)) return 'Please type your answer in the “Other” box.';
+        return followProblem(s);
       default:
-        return true;
+        return '';
     }
   }
+  function valid(s) { return !problem(s); }
   function answered(s) {
     if (s.type === 'multi') return (a[s.id] || []).length > 0;
     if (s.type === 'pair') return s.parts.some(function (p) { return filled(a[p.key]); });
@@ -945,10 +973,12 @@
     var qs = questions();
     var n = qs.indexOf(step) + 1;
     var frag = document.createDocumentFragment();
-    frag.appendChild(el('div', { class: 'q-count' }, '<b class="q-n">Question ' + n + ' <span>of ' + qs.length + '</span></b><span class="q-sec">· ' + esc(SECTIONS[step.sec]) + '</span>'));
-    frag.appendChild(el('h1', { class: 'q-title' }, esc(step.title)));
-    if (step.help) frag.appendChild(el('p', { class: 'q-help' }, esc(step.help)));
-    if (step.meta) frag.appendChild(el('p', { class: 'q-help' }, esc(step.meta)));
+    var head = el('div', { class: 'q-head' });
+    frag.appendChild(head);
+    head.appendChild(el('div', { class: 'q-count' }, '<b class="q-n">Question ' + n + ' <span>of ' + qs.length + '</span></b><span class="q-sec">· ' + esc(SECTIONS[step.sec]) + '</span>'));
+    head.appendChild(el('h1', { class: 'q-title' }, esc(step.title)));
+    if (step.help) head.appendChild(el('p', { class: 'q-help' }, esc(step.help)));
+    if (step.meta) head.appendChild(el('p', { class: 'q-help' }, esc(step.meta)));
     if (step.note) frag.appendChild(el('p', { class: 'q-note' }, esc(step.note)));
     return frag;
   }
@@ -1074,8 +1104,10 @@
     wrap.appendChild(fields);
     wrap.appendChild(bmiBox);
     var us = a.country === 'us';
-    var h = a.height || (a.height = { unit: us ? 'ft' : 'cm' });
+    // An answer saved before 2026-12-20 may carry "I don't know": the box is gone, so they enter a value.
+    var h = a.height || (a.height = { unit: 'ft' });
     var w = a.weight || (a.weight = { unit: us ? 'lb' : 'kg' });
+    delete h.unknown; delete w.unknown;
 
     function block(label, obj, units, draw) {
       var f = el('div', { class: 'field' });
@@ -1092,14 +1124,6 @@
       var inputs = el('div', { class: 'row' });
       draw(inputs);
       f.appendChild(inputs);
-      var lab = el('label', { class: 'unsure' });
-      var cb = el('input', { type: 'checkbox' });
-      cb.checked = !!obj.unknown;
-      cb.addEventListener('change', function () { obj.unknown = cb.checked; save(); redraw(); });
-      lab.appendChild(cb);
-      lab.appendChild(document.createTextNode('I don\'t know'));
-      f.appendChild(lab);
-      if (obj.unknown) inputs.querySelectorAll('input').forEach(function (i) { i.disabled = true; });
       return f;
     }
     function num(obj, key, ph, aria) {
@@ -1119,7 +1143,7 @@
     }
     function redraw() {
       fields.innerHTML = '';
-      fields.appendChild(block('Height', h, [['cm', 'cm'], ['ft', 'ft & in']], function (row) {
+      fields.appendChild(block('Height', h, [['ft', 'ft & in'], ['cm', 'cm']], function (row) {
         if (h.unit === 'ft') { row.appendChild(num(h, 'ft', 'ft', 'Feet')); row.appendChild(num(h, 'in', 'in', 'Inches')); }
         else row.appendChild(num(h, 'cm', 'cm', 'Height in centimetres'));
       }));
@@ -1141,7 +1165,11 @@
     if (!s || s.type === 'stop') return;
     var vis = visible();
     var last = vis[vis.length - 1] === s;
-    nextBtn.disabled = !valid(s);
+    var why = problem(s);
+    nextBtn.disabled = busy;
+    nextBtn.classList.toggle('is-off', !!why);
+    nextBtn.setAttribute('aria-disabled', why ? 'true' : 'false');
+    if (navErr.dataset.why) showError('');
     nextLabel.textContent = last ? 'Submit' : (!s.req && !answered(s) ? 'Skip' : 'Next');
   }
 
@@ -1179,7 +1207,9 @@
   function next() {
     clearTimeout(autoTimer);
     var s = current();
-    if (!s || !valid(s)) return;
+    if (!s) return;
+    var why = problem(s);
+    if (why) { showError(why, true); if (s.type === 'contact') { var pi = document.getElementById('f-phone'); if (pi && filled(a.phone)) pi.dispatchEvent(new Event('blur')); } return; }
     if (s.type === 'contact' && seenToCheck()) return checkSeen();
     var vis = visible();
     var i = vis.indexOf(s);
@@ -1203,13 +1233,13 @@
   function seenToCheck() { return !state.t && !LINK && !state.gift && (LIVE || SEEN_DEMO) && state.seenFor !== seenKey(); }
   function checkSeen() {
     var key = seenKey();
-    nextBtn.disabled = true;
+    busy = true; nextBtn.disabled = true;
     var ask = !LIVE ? Promise.resolve({ seen: true }) : fetch(API + '/seen', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: state.aid || '', phone_code: a.phone_code || '+91', phone: (a.phone || '').trim() })
     }).then(function (res) { return res.ok ? res.json() : null; }).catch(function () { return null; });
     ask.then(function (res) {
-      refreshNav();
+      busy = false; refreshNav();
       if (res && res.seen && seenKey() === key) return showSeen(key);
       state.seenFor = key; save(); next();
     });
@@ -1237,15 +1267,15 @@
     });
   }
 
-  var sending = false;
+  var sending = false, busy = false;
   function finish() {
     if (sending) return;
     sending = true;
     showError('');
-    nextBtn.disabled = true;
+    busy = true; nextBtn.disabled = true;
     nextLabel.textContent = 'Sending…';
     sync(true).then(function (ok) {
-      sending = false;
+      sending = false; busy = false;
       if (!ok) {
         refreshNav();
         showError('We couldn\'t send your answers. Check your connection and press Submit again.');
@@ -1365,7 +1395,9 @@
   }
 
   var navErr = document.getElementById('nav-err');
-  function showError(text) { navErr.textContent = text; navErr.hidden = !text; }
+  // `why` marks a message about the question itself, which clears the moment
+  // the answer is fixed; a failed send stays until they press Submit again.
+  function showError(text, why) { navErr.textContent = text; navErr.hidden = !text; if (why) navErr.dataset.why = '1'; else delete navErr.dataset.why; }
 
   // Leaving mid-way (closing the tab, switching app) saves where they are.
   document.addEventListener('visibilitychange', function () {
