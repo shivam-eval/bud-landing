@@ -176,9 +176,35 @@
   .opt-feats li.less { color: var(--muted); }
   .opt-feats li.less svg { color: rgba(18, 32, 27, 0.32); }
   .offer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--hair-2); font-size: 13.5px; color: var(--muted); }
-  .total { display: flex; align-items: baseline; justify-content: space-between; margin-top: 10px; }
+  .total { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
   .total span { color: var(--muted); font-size: 14px; }
   .total strong { font: 700 24px/1 var(--sans); letter-spacing: -0.02em; }
+  /* The week chart under step 4 (2026-12-21). No span or b inside it: the
+     steps' own rules style those. */
+  .wk { margin-top: 14px; padding: 16px 16px 14px; border: 1px solid var(--band-hair); border-radius: 16px; background: rgba(238, 244, 241, 0.05); }
+  .wk-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .wk-h strong { font: 600 14px/1.3 var(--sans); color: var(--band-ink); }
+  .wk-h em { font: 500 12px/1.3 var(--sans); font-style: normal; color: var(--band-muted); }
+  .wk-r { margin-top: 14px; }
+  .wk-l { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+  .wk-l strong { font: 600 12.5px/1.3 var(--sans); color: var(--band-ink); }
+  .wk-l em { font: 500 12px/1.3 var(--sans); font-style: normal; color: var(--band-muted); }
+  .wk-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; }
+  .wk-bars { position: relative; height: 40px; }
+  .wk-bars::after { content: ''; position: absolute; left: 0; right: 0; top: 4px; border-top: 1px dashed rgba(238, 244, 241, 0.32); pointer-events: none; }
+  .wk-bars.act::after { display: none; }
+  .wk-bars i { display: block; border-radius: 4px 4px 0 0; background: #7fc9a8; }
+  .wk-bars i.lo { background: #e9b872; }
+  .wk-bars i.rest { background: rgba(238, 244, 241, 0.16); }
+  .wk-bars.act i { background: #8fb7e8; }
+  .wk-dots { height: 18px; align-items: center; }
+  .wk-dots i { justify-self: center; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid rgba(238, 244, 241, 0.3); }
+  .wk-dots i.on { background: #7fc9a8; border-color: #7fc9a8; }
+  .wk-days { margin-top: 6px; font: 500 11px/1 var(--sans); color: var(--band-muted); text-align: center; }
+  .wk-n { display: flex; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--band-hair); }
+  .wk-n img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; }
+  .wk-n strong { display: block; font: 600 12px/1.3 var(--sans); color: var(--band-ink); }
+  .wk-n p { margin: 3px 0 0; font-size: 13px; line-height: 1.5; color: var(--band-ink); }
   .price .btn { margin-top: 18px; }
   .proof { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; font: 600 13.5px/1.3 var(--sans); }
   .proof svg { width: 17px; height: 17px; color: var(--green); }
@@ -422,9 +448,22 @@
   };
   // What sets the two apart, as each option lists it: Bud Pro shows all of
   // it, Bud Starter what it has instead (owner, 2026-12-17).
+  // Every option lists what it holds, and what the other one has that it
+  // does not, in grey (owner, 2026-12-21).
   var FEATURES = {
-    pro: [['Clinical nutritionist at day 0 and day 45'], ['Supplements prescribed and delivered for 3 months']],
-    starter: [['Clinical nutritionist once, at day 0'], ['Supplements suggested, you buy them', 'less']]
+    pro: [
+      ['Home blood test'],
+      ['Clinical nutritionist with you all 3 months: calls at day 0 and day 45, and tracks your progress with nudges and plan changes in between'],
+      ['Supplements prescribed for you, delivered for 3 months'],
+      ['Bud on WhatsApp: log meals by photo, voice or text, track supplements and workouts, get reminders']
+    ],
+    starter: [
+      ['Home blood test'],
+      ['Clinical nutritionist with you all 3 months: a call at day 0, then she tracks your progress with nudges and plan changes'],
+      ['Bud on WhatsApp: log meals by photo, voice or text, track supplements and workouts, get reminders'],
+      ['Supplements: you buy what she suggests', 'less'],
+      ['No day 45 call', 'less']
+    ]
   };
   // No longer sold, and still on a buyer's paid screen: the first plan
   // (2026-11-24 to 26), then the 1-month and 3-month plans (2026-11-26 to
@@ -655,6 +694,7 @@
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8v.01"/>',
     users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><path d="M16 5.3a3 3 0 0 1 0 5.6M18 14.6c1.6.7 2.6 2.4 3 4.9"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
+    minus: '<path d="M6 12h12"/>',
     x: '<path d="M6 6l12 12M18 6 6 18"/>',
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>'
   };
@@ -1135,7 +1175,7 @@
   function option(key, solo) {
     var p = PLANS[key], on = chosen() === key;
     var feats = (FEATURES[key] || []).map(function (f) {
-      return '<li' + (f[1] ? ' class="' + f[1] + '"' : '') + '>' + ico('check') + esc(f[0]) + '</li>';
+      return '<li' + (f[1] ? ' class="' + f[1] + '"' : '') + '>' + ico(f[1] === 'less' ? 'minus' : 'check') + esc(f[0]) + '</li>';
     }).join('');
     var inner = '<b class="opt-title">' + esc(p.title) + (p.badge ? '<span class="opt-badge">' + esc(p.badge) + '</span>' : '') + '</b>' +
       (p.sub ? '<span class="opt-sub">' + esc(p.sub) + '</span>' : '') +
@@ -1161,15 +1201,14 @@
         '<p class="incl">Includes clinical nutritionist, supplements delivered for the whole plan, nutrition tracking and activity sync.</p>' +
         '<div class="opts">' + option('abroad', true) + '</div>'
       : '<h3>Choose your plan</h3>' +
-        '<p class="incl">Both are 3 months, with a home blood test, nutrition tracking and activity sync.</p>' +
         // Bud Pro first and chosen (owner, 2026-12-17).
         '<div class="opts" role="radiogroup" aria-label="Plan">' + option('pro') + option('starter') + '</div>' +
         promoLine(key);
-    var span = planOf(key).months === 1 ? '1 month' : planOf(key).months + ' months';
     return head +
       // No "You save ₹4,000" beside it (owner, 2026-12-09).
       (offerOn() ? '<div class="offer"><span>Launch price · ends ' + OFFER_ENDS_TEXT + '</span></div>' : '') +
-      '<div class="total"><span>' + span + ', paid once</span><strong id="total">' +
+      '<div class="total"><span>Entire ' + planOf(key).months + '-month plan' +
+        '</span><strong id="total">' +
         (promoOn(key) ? '<s>' + money(total(key), key) + '</s>' : '') + money(charge(key), key) + '</strong></div>' +
       '<button type="button" class="btn btn-block" data-act="checkout">Start my plan' + ico('arrow') + '</button>' +
       // Tapping it goes straight to Razorpay now (2026-12-08), so the line the
@@ -1253,22 +1292,56 @@
     });
   }
 
-  // What the plan holds, for the plan they have picked.
+  // What the plan holds, for the plan they have picked. A step's third item is
+  // markup of ours (never anything typed), drawn under its text.
+  var NUT_TRACK = 'she tracks your food, supplements and workouts, and nudges you or adjusts your plan whenever needed.';
+  var WHATSAPP_STEP = ['Track everything in one chat on WhatsApp',
+    'Log food, supplements and workouts in seconds. Your nutritionist sees it all and supports you when you need her.'];
+
+  // One example week, drawn in markup: protein against the target, the
+  // supplement tick, and the workouts, with the nutritionist's note tying
+  // the training to what was eaten. Bars are a share of the day's target.
+  function weekChart() {
+    var days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    var protein = [100, 62, 96, 58, 100, 94, 64];   // % of target; below 90 is amber
+    var work = [45, 0, 40, 0, 50, 30, 0];           // minutes; 0 is a rest day
+    var taken = [1, 1, 1, 0, 1, 1, 1];
+    var bars = protein.map(function (p) {
+      return '<i class="' + (p < 90 ? 'lo' : '') + '" style="height:' + Math.round(p * 0.9) + '%"></i>';
+    }).join('');
+    var act = work.map(function (m) {
+      return m ? '<i style="height:' + Math.round(18 + m * 1.4) + '%"></i>' : '<i class="rest" style="height:12%"></i>';
+    }).join('');
+    var dots = taken.map(function (t) { return '<i' + (t ? ' class="on"' : '') + '></i>'; }).join('');
+    var ds = days.map(function (d) { return '<div>' + d + '</div>'; }).join('');
+    return '<div class="wk" role="img" aria-label="An example week: protein reached target on 4 of 7 days, supplements taken on 6 of 7, 4 workouts, and a note from the clinical nutritionist.">' +
+      '<div class="wk-h"><strong>Your week with Bud</strong></div>' +
+      '<div class="wk-r"><div class="wk-l"><strong>Protein</strong><em>On target 4 of 7 days</em></div><div class="wk-g wk-bars">' + bars + '</div></div>' +
+      '<div class="wk-r"><div class="wk-l"><strong>Workouts</strong><em>4 sessions · 165 min</em></div><div class="wk-g wk-bars act">' + act + '</div></div>' +
+      '<div class="wk-r"><div class="wk-l"><strong>Supplements</strong><em>Taken 6 of 7 days</em></div><div class="wk-g wk-dots">' + dots + '</div></div>' +
+      '<div class="wk-g wk-days">' + ds + '</div>' +
+      '<div class="wk-n"><img src="' + EXPERT.photo + '" alt="" width="30" height="30" loading="lazy" decoding="async"><div>' +
+        '<strong>Note from your nutritionist</strong>' +
+        '<p>Protein hit target on your 4 workout days and dipped on the 3 rest days. Add a protein snack on rest days to help your muscles recover.</p>' +
+      '</div></div></div>';
+  }
+
   function stepsHtml() {
-    // Outside India there is no blood test: the plan starts with the
-    // clinical nutritionist, who also prescribes the supplements. Bud
-    // Starter sees her once, at day 0, and buys what she suggests.
-    var set = R.abroad ? 'Your supplements and food plan, set with you' : 'Your supplements and food plan, set from your report';
+    // Outside India there is no blood test: the plan starts with the clinical
+    // nutritionist, who also prescribes the supplements. Bud Starter sees her
+    // once, at day 0, and buys what she suggests; she tracks them all the same
+    // (owner, 2026-12-21).
+    var calls = ships(chosen()) ? 'Calls at day 0 and day 45. In between, ' : 'A call at day 0. After that, ';
     var steps = (R.abroad ? [] : [['Blood test at home', 'At your home, on a day and time you pick.']]).concat(ships(chosen()) ? [
-      ['Clinical nutritionist at day 0 and day 45', set + ', then a check-in on how it’s going.'],
+      ['Your clinical nutritionist, with you all 3 months', calls + NUT_TRACK],
       ['3 months of supplements', 'Prescribed for you, delivered to you.'],
-      ['Bud on WhatsApp, every day', 'Food, supplements and workouts tracked, with reminders.']
+      WHATSAPP_STEP.concat(weekChart())
     ] : [
-      ['Clinical nutritionist at day 0', 'Your food plan, set from your report, and the supplements she suggests for you to buy.'],
-      ['Bud on WhatsApp, every day', 'Food and workouts tracked, with reminders.']
+      ['Your clinical nutritionist, with you all 3 months', calls + NUT_TRACK],
+      WHATSAPP_STEP.concat(weekChart())
     ]);
     return steps.map(function (s) {
-      return '<li><div><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span></div></li>';
+      return '<li><div><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span>' + (s[2] || '') + '</div></li>';
     }).join('');
   }
 
@@ -1277,7 +1350,7 @@
     if (R.abroad) return 'Goes through your wellness assessment with you, prescribes your supplements and continuously monitors how your body responds to them.';
     return ships(chosen())
       ? 'Reads your blood report and your wellness assessment, prescribes your supplements and continuously monitors how your body responds to them.'
-      : 'Reads your blood report and your wellness assessment, sets your food plan and suggests the supplements to take.';
+      : 'Reads your blood report and your wellness assessment, sets your food plan, suggests the supplements to take and continuously monitors how you respond.';
   }
 
   function plan() {
@@ -1303,7 +1376,7 @@
       safe
     ] : [
       ['What happens after I pay?', 'We confirm your home blood test on WhatsApp. Once your report is in you see your clinical nutritionist. On Bud Pro, we deliver your supplements for all 3 months.'],
-      ['What’s the difference between Bud Pro and Bud Starter?', 'Both are 3 months, with a home blood test and Bud on WhatsApp. Bud Pro is the more personal one: your clinical nutritionist sees you at day 0 and again at day 45, and we deliver the supplements she prescribes for all 3 months. On Bud Starter you see her once, at day 0, and buy the supplements she suggests yourself.'],
+      ['What’s the difference between Bud Pro and Bud Starter?', 'Both are 3 months, with a home blood test and Bud on WhatsApp. Bud Pro is the more personal one: your clinical nutritionist calls you at day 0 and again at day 45, and we deliver the supplements she prescribes for all 3 months. On Bud Starter she calls you once, at day 0, and you buy the supplements she suggests yourself. On both, she keeps tracking your food, supplements and workouts and nudges you whenever needed.'],
       ['Why do I need a blood test?', 'Your answers show signals; only your blood shows levels. Your nutritionist can’t set a safe dose of Vitamin D or iron without knowing where you start.'],
       safe
     ];
