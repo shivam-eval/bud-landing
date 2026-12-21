@@ -580,8 +580,11 @@
   if (linkToken && API) {
     var opening = document.getElementById('report');
     if (opening) opening.innerHTML = '<section class="wrap empty"><p>Opening your report…</p></section>';
+    // From the Reschedule button on WhatsApp (2026-12-22): open straight on
+    // the paid order's slot picker.
+    var reschedule = params.get('slot') === 'change';
     fetch(API + '/plan/report', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ t: linkToken }) })
+      body: JSON.stringify({ t: linkToken, reschedule: reschedule }) })
       .then(function (res) { return res.ok ? res.json() : null; })
       .catch(function () { return null; })
       .then(function (data) {
@@ -597,6 +600,11 @@
           if (data.name) given.name = data.name;
           if (data.phone) { given.phone_code = data.phone_code || '+91'; given.phone = data.phone; }
           store(STORE, { answers: given, aid: data.aid, done: true, at: 'done', started: true, t: linkToken });
+          if (data.purchase && data.purchase.link) {
+            var p0 = data.purchase;
+            store(RSTORE, { purchase: { plan: p0.plan, amount: p0.amount, currency: p0.currency, link: p0.link,
+              slot: null, needs_address: p0.needs_address }, changing: true });
+          }
         }
         location.replace(location.pathname);
       });
@@ -2004,6 +2012,7 @@
     if (box && !box.hidden) { place = readPlace(f); if (!place) return; }
     var done = function (slot, needs) {
       p.slot = slot;
+      r.changing = false;
       if (place) r.contact = Object.assign({}, r.contact || {}, place);
       if (needs !== undefined) p.needs_address = needs;
       keep();
@@ -2076,7 +2085,7 @@
     }
     else if (act === 'edit-addr') openAddress();
     else if (act === 'edit-place') { r.editPlace = true; keep(); renderPaid(); }
-    else if (act === 'change-slot') { delete r.purchase.slot; keep(); renderPaid(); }
+    else if (act === 'change-slot') { delete r.purchase.slot; r.changing = true; keep(); renderPaid(); }
     else if (act === 'recheck') { renderConfirming(); confirmPaid(4); }
     else if (act === 'gift-book') { renderPaid(); }
     else if (act === 'gift-retry') { claimGift(); }
@@ -2211,7 +2220,7 @@
     // Bring a paid order up to date with the server (a slot set elsewhere).
     if (API && aid && !r.purchase.preview) post('/plan/confirm', { id: aid, link: r.purchase.link }).then(function (res) {
       if (res.ok && res.data.status === 'paid') {
-        r.purchase.slot = res.data.slot || r.purchase.slot || null;
+        if (!r.changing) r.purchase.slot = res.data.slot || r.purchase.slot || null;
         r.purchase.needs_address = res.data.needs_address;
         keep();
         renderPaid();
