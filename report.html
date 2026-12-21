@@ -197,9 +197,8 @@
   .callme { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--hair-2); text-align: center; color: var(--muted); font-size: 13px; line-height: 1.4; }
   .callme .linkb { padding: 0; border: 0; background: none; color: var(--green); font: 600 13px/1.4 var(--sans); cursor: pointer; }
   .callme .linkb:hover { text-decoration: underline; }
+  .callme .linkb:disabled { color: var(--muted); cursor: default; text-decoration: none; }
   .callme .linkb:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 4px; }
-  .callme.open { text-align: left; }
-  .callme label { display: block; margin-bottom: 8px; font: 600 13px/1.3 var(--sans); color: var(--ink-2); }
   .cb-row { display: flex; gap: 8px; }
   .cb-row .input { flex: 1 1 auto; min-width: 0; min-height: 46px; padding: 10px 12px; }
   .cb-row .btn { flex: 0 0 auto; min-height: 46px; margin-top: 0; padding: 0 18px; font-size: 14.5px; }
@@ -356,7 +355,6 @@
     .row2 { grid-template-columns: minmax(0, 1fr); gap: 0; }
     .book { padding: 22px 18px; }
     .wins { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .sticky small { display: none; }
     .preview { top: auto; bottom: 84px; right: 12px; }
   }
 </style>
@@ -1220,53 +1218,38 @@
     });
   }
 
-  // Talk to the team before buying (owner, 2026-11-26): a small line that
-  // opens into one number field; the team calls them back. The number starts
-  // as the one they gave in the assessment.
+  // Talk to the team before buying (owner, 2026-11-26): a small line. Since
+  // 2026-12-21 one tap sends it - the team rings the number they gave in the
+  // assessment, so nothing is asked again - and the line says they will hear
+  // within 24 hours.
+  var CALLME_DONE = 'Thanks. Our team will contact you within 24 hours.';
+  // Only "done" is kept; sending and an error are for this page view.
+  var cbSending = false, cbErr = '';
   function callme() {
     var cb = r.callback || {};
-    if (cb.done) return '<div class="callme sent">' + ico('check') + '<span>Thanks — our team will call you on ' + esc(cb.done) + '.</span></div>';
-    if (!cb.open) return '<div class="callme"><button type="button" class="linkb" data-act="callme">Talk to our team before you buy</button></div>';
-    var code = a.phone_code && a.phone_code !== 'other' ? a.phone_code + ' ' : '';
-    var phone = typeof cb.phone === 'string' ? cb.phone : (code + (a.phone || '')).trim();
-    return '<form class="callme open" id="callme" novalidate>' +
-      '<label for="f-cb">Leave your number and we’ll call you.</label>' +
-      '<div class="cb-row"><input class="input" id="f-cb" name="cbphone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" value="' + esc(phone) + '">' +
-      '<button type="submit" class="btn" id="cb-go">Call me</button></div>' +
-      '<div id="cb-err"></div></form>';
+    if (cb.done) return '<div class="callme sent" role="status">' + ico('check') + '<span>' + CALLME_DONE + '</span></div>';
+    return '<div class="callme"><button type="button" class="linkb" data-act="callme"' + (cbSending ? ' disabled' : '') + '>' +
+      (cbSending ? 'Sending…' : 'Talk to our team before you buy') + '</button>' +
+      '<div id="cb-err">' + (cbErr ? '<p class="err" role="alert">' + esc(cbErr) + '</p>' : '') + '</div></div>';
   }
 
-  function sendCallme(f) {
-    var input = f.elements.cbphone, typed = (input.value || '').trim();
-    var err = f.querySelector('#cb-err');
-    function fail(msg) {
-      input.classList.add('bad');
-      input.setAttribute('aria-invalid', 'true');
-      err.innerHTML = '<p class="err" role="alert">' + esc(msg) + '</p>';
-      input.focus();
-    }
-    input.classList.remove('bad');
-    input.removeAttribute('aria-invalid');
-    err.innerHTML = '';
-    var badPhone = R.abroad ? 'Add your number with its country code, like +1.' : 'Enter a valid 10-digit mobile number.';
-    if (!phoneOk(typed)) return fail(badPhone);
-    r.callback = { open: true, phone: typed };
-    function done() {
-      r.callback = { done: typed };
-      keep();
+  function sendCallme() {
+    if (cbSending || (r.callback && r.callback.done)) return;
+    function show() {
       var card = document.getElementById('price');
       if (card) card.innerHTML = priceInner();
     }
+    function done() { cbSending = false; cbErr = ''; r.callback = { done: true }; keep(); show(); }
+    // The preview has no server to tell.
     if (!API || !aid) { done(); return; }
-    var btn = f.querySelector('#cb-go');
-    btn.disabled = true;
-    post('/plan/callback', { id: aid, phone: typed, plan: chosen() }).then(function (res) {
-      btn.disabled = false;
+    cbSending = true; cbErr = '';
+    show();
+    post('/plan/callback', { id: aid, plan: chosen() }).then(function (res) {
       if (res.ok) return done();
-      var code = (res.data && res.data.detail) || '';
-      if (code === 'bad_phone') return fail(badPhone);
-      fail(res.status === 429 ? 'Too many tries. Please try again in a little while.'
-        : 'We couldn’t send that. Try again in a minute.');
+      cbSending = false;
+      cbErr = res.status === 429 ? 'Too many tries. Please try again in a little while.'
+        : 'We couldn’t send that. Try again in a minute.';
+      show();
     });
   }
 
@@ -1368,9 +1351,8 @@
   }
 
   function sticky() {
-    var key = chosen(), p = planOf(key);
-    var name = p.monthly ? ' · 90-day plan' : ' · ' + p.title;
-    stickyEl.innerHTML = '<div class="wrap"><div>' + priceHtml(key) + '<small>' + name + '</small></div>' +
+    // The price and "/month" only (owner, 2026-12-21): no plan name beside it.
+    stickyEl.innerHTML = '<div class="wrap"><div>' + priceHtml(chosen()) + '</div>' +
       '<button type="button" class="btn" data-act="checkout">Start my plan</button></div>';
   }
 
@@ -2008,14 +1990,7 @@
     if (act === 'checkout') { ev.preventDefault(); if (!t.disabled) openCheckout(t); }
     else if (act === 'promo') { r.promoOpen = true; replan('#f-promo'); }
     else if (act === 'promo-remove') { delete r.promo; delete r.promoOpen; delete r.promoErr; replan('[data-act="promo"]'); }
-    else if (act === 'callme') {
-      r.callback = { open: true };
-      keep();
-      var card = document.getElementById('price');
-      if (card) card.innerHTML = priceInner();
-      var cbInput = document.getElementById('f-cb');
-      if (cbInput) cbInput.focus({ preventScroll: true });
-    }
+    else if (act === 'callme') { sendCallme(); }
     else if (act === 'close') closeCheckout();
     else if (act === 'close-bg') { if (ev.target === t) closeCheckout(); }
     else if (act === 'pick-day' || act === 'pick-win') {
@@ -2059,14 +2034,28 @@
     if (what) what.textContent = expertWhat();
     sticky();
   }
+  // On a phone the steps sit ABOVE the plan card, and Bud Pro has more of
+  // them than Bud Starter - so picking a plan changed the height of what is
+  // above the card and the card jumped down the screen (owner, 2026-12-21).
+  // After the pick the card is put back with "Choose your plan" just under
+  // the top bar, which leaves "Start my plan" at the bottom of the same
+  // screen. Beside the steps (a wide screen) nothing moves, so nothing is done.
+  function fitPlan() {
+    var card = document.getElementById('price'), steps = document.getElementById('steps');
+    if (!card || !steps) return;
+    if (card.getBoundingClientRect().top < steps.getBoundingClientRect().bottom - 1) return;
+    var bar = document.querySelector('.top');
+    var y = card.getBoundingClientRect().top + window.pageYOffset - (bar ? bar.offsetHeight : 0) - 8;
+    window.scrollTo(0, Math.max(0, Math.round(y)));
+  }
   document.addEventListener('change', function (ev) {
     if (ev.target.name !== 'plan') return;
     r.tier = ev.target.value === 'starter' ? 'starter' : 'pro';
     replan('input[name="plan"]:checked');
+    fitPlan();
+    requestAnimationFrame(fitPlan);
   });
 
-  // The callback form lives in the price card, which is rebuilt when they pick
-  // another plan - so what they type is kept as they type it.
   document.addEventListener('submit', function (ev) {
     if (ev.target.id === 'place') {
       ev.preventDefault();
@@ -2074,16 +2063,12 @@
       return;
     }
     if (ev.target.id === 'promo') { ev.preventDefault(); applyPromo(ev.target); return; }
-    if (ev.target.id !== 'callme') return;
-    ev.preventDefault();
-    sendCallme(ev.target);
   });
   document.addEventListener('input', function (ev) {
     var t = ev.target;
     // Only what a number can hold, as they type.
     if (t.type === 'tel' && /[^0-9+\s().-]/.test(t.value)) t.value = t.value.replace(/[^0-9+\s().-]/g, '');
     if (t.id === 'f-pincode' && !R.abroad && /\D/.test(t.value)) t.value = t.value.replace(/\D/g, '');
-    if (t.id === 'f-cb' && r.callback) { r.callback.phone = t.value; keep(); }
     if (t.id === 'f-promo') { r.promoTyped = t.value; keep(); }
     if ((t.name === 'phone' || t.name === 'pincode') && t.classList.contains('bad') && t.form && (t.form.id === 'checkout' || t.form.id === 'place')) checkField(t.form, t.name);
   });
