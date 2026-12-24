@@ -41,8 +41,7 @@
      the same words: keep the two in step. */
   .is-pro { display: flex; align-items: center; gap: 22px; margin-top: 28px; padding: 24px; border-radius: 26px; color: #fff; background: radial-gradient(420px 300px at 90% -10%, rgba(76, 160, 132, 0.34), transparent 62%), #0e3128; }
   .is-pro img { flex: none; width: 112px; height: 112px; border-radius: 50%; object-fit: cover; background: #fff; box-shadow: 0 0 0 3px #a6dcc7; }
-  .is-pro .k { font: 600 11px/1 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: #a6dcc7; }
-  .is-pro h2 { margin: 9px 0 0; font: 600 21px/1.2 var(--sans); letter-spacing: -0.025em; }
+  .is-pro h2 { margin: 0; font: 600 21px/1.2 var(--sans); letter-spacing: -0.025em; }
   .is-pro .r { margin-top: 3px; font: italic 400 19px/1.2 var(--serif); color: #a6dcc7; }
   .is-pro ul { list-style: none; margin: 14px 0 0; padding: 0; }
   .is-pro li { padding: 9px 0; border-top: 1px solid rgba(255, 255, 255, 0.13); font: 500 13.5px/1.45 var(--sans); color: rgba(255, 255, 255, 0.72); }
@@ -86,7 +85,7 @@
     .times { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .is-pro { gap: 13px; margin-top: 22px; padding: 14px; border-radius: 22px; }
     .is-pro img { width: 64px; height: 64px; box-shadow: 0 0 0 2.5px #a6dcc7; }
-    .is-pro h2 { margin-top: 7px; font-size: 17px; }
+    .is-pro h2 { font-size: 17px; }
     .is-pro .r { font-size: 18px; }
     .is-pro ul { display: none; }
     .is-pro .short { display: block; margin-top: 8px; font: 500 12.5px/1.45 var(--sans); color: rgba(255, 255, 255, 0.72); }
@@ -146,6 +145,15 @@
   function longDay(v) { return words(v, { weekday: 'long' }) + ', ' + words(v, { day: 'numeric', month: 'long' }); }
   function shortDay(v) { return words(v, { weekday: 'short' }) + ' ' + words(v, { day: 'numeric', month: 'short' }); }
 
+  // "2:30–3:15 PM": every time is shown with its end, so they know how long it
+  // is (owner, 2026-12-25). The length is the server's (consult.MINUTES).
+  function clock(m) { var h = Math.floor(m / 60); return (h % 12 || 12) + ':' + String(m % 60).padStart(2, '0'); }
+  function half(m) { return m < 720 ? 'AM' : 'PM'; }
+  function range(hhmm) {
+    var p = String(hhmm).split(':'), from = +p[0] * 60 + +p[1], to = from + (d.minutes || 45);
+    return clock(from) + (half(from) === half(to) ? '' : ' ' + half(from)) + '–' + clock(to) + ' ' + half(to);
+  }
+
   function post(path, body) {
     return fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (res) {
@@ -161,7 +169,7 @@
   function comma() { return d && d.first_name ? ', ' + esc(d.first_name) : ''; }
   function person() {
     return '<div class="is-pro"><img src="/img/nutritionist-konanki-amala.jpg" alt="Ms. Konanki Amala" width="320" height="320"><div>' +
-      '<div class="k">Your clinical nutritionist</div><h2>Ms. Konanki Amala</h2><div class="r">Clinical Nutritionist</div>' +
+      '<h2>Ms. Konanki Amala</h2><div class="r">Clinical Nutritionist</div>' +
       '<ul><li><b>MSc in Nutrition and Dietetics</b>Gold Medalist, Mother Teresa Women’s University</li>' +
       '<li><b>Previously</b>Sakra World Hospital · Vydehi Institute of Medical Sciences</li></ul>' +
       '<div class="short">MSc in Nutrition and Dietetics · Gold Medalist<br>Previously Sakra World Hospital, Vydehi Institute</div>' +
@@ -182,7 +190,7 @@
   function timeChips() {
     var day = dayOf(pick.day);
     return ((day && day.times) || []).map(function (x) {
-      return '<button type="button" class="chipb" data-act="time" data-v="' + esc(x.time) + '" aria-pressed="' + (pick.time === x.time) + '">' + esc(x.label) + '</button>';
+      return '<button type="button" class="chipb" data-act="time" data-v="' + esc(x.time) + '" aria-pressed="' + (pick.time === x.time) + '">' + esc(range(x.time)) + '</button>';
     }).join('');
   }
 
@@ -202,13 +210,13 @@
       '<p class="fine">India time. It’s a video call.</p>' +
       '<div id="err">' + (error ? '<p class="err" role="alert">' + esc(error) + '</p>' : '') + '</div>' +
       '<button type="button" class="btn" data-act="book">' + (changing ? 'Move my session' : 'Book my session') + '</button>' +
-      (changing ? '<p class="alt"><button type="button" class="link" data-act="keep">Keep ' + esc(shortDay(d.booked.day) + ', ' + d.booked.label) + '</button></p>' : ''));
+      (changing ? '<p class="alt"><button type="button" class="link" data-act="keep">Keep ' + esc(shortDay(d.booked.day) + ', ' + range(d.booked.time)) + '</button></p>' : ''));
   }
 
   function renderBooked() {
     show('<h1>You’re booked' + comma() + '.</h1>' +
       '<p class="lede">We’ll send you the video call link on WhatsApp before it starts.</p>' + reportLine() +
-      '<div class="slot"><b>' + esc(longDay(d.booked.day)) + '</b><span>' + esc(d.booked.label) + ', India time</span><span>With ' + esc((d.nutritionist || {}).name) + '</span></div>' +
+      '<div class="slot"><b>' + esc(longDay(d.booked.day)) + '</b><span>' + esc(range(d.booked.time)) + ', India time</span><span>With ' + esc((d.nutritionist || {}).name) + '</span></div>' +
       waButton() +
       '<p class="alt">Can’t make it? <button type="button" class="link" data-act="change">Change the time</button></p>');
   }
