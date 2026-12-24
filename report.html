@@ -85,6 +85,7 @@
   .hero { padding-top: 56px; }
   .hero h1 { margin: 0; max-width: 15ch; font: 400 clamp(42px, 6.2vw, 72px)/1.0 var(--serif); letter-spacing: -0.015em; }
   .hero p { margin: 20px 0 0; max-width: 46ch; color: var(--ink-2); font-size: 18px; line-height: 1.55; }
+  .hero .see { color: var(--green); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
   .panel { display: grid; grid-template-columns: 280px 1fr; margin-top: 44px; border: 1px solid var(--hair); border-radius: 24px; background: var(--surface); }
   .score { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 36px 28px; border-right: 1px solid var(--hair-2); text-align: center; }
@@ -611,7 +612,8 @@
           Object.keys(data.answers).forEach(function (k) { given[k] = data.answers[k]; });
           if (data.name) given.name = data.name;
           if (data.phone) { given.phone_code = data.phone_code || '+91'; given.phone = data.phone; }
-          store(STORE, { answers: given, aid: data.aid, done: true, at: 'done', started: true, t: linkToken });
+          store(STORE, { answers: given, aid: data.aid, done: true, at: 'done', started: true, t: linkToken,
+            owned: !!data.results, results: !!data.results });
           if (data.purchase && data.purchase.link) {
             var p0 = data.purchase;
             store(RSTORE, { purchase: { plan: p0.plan, amount: p0.amount, currency: p0.currency, link: p0.link,
@@ -1134,6 +1136,13 @@
                     : 'I can see what to look at first, and a blood test shows what answers can’t. Your clinical nutritionist prescribes what you need.')
         : (R.abroad ? 'Nothing stands out strongly to me. Your clinical nutritionist goes through your answers with you.'
                     : 'Nothing stands out strongly to me. A blood test shows what answers can’t.');
+    // Their blood test is back (2026-12-25): this is from before it, and what it
+    // found is on their Bud page.
+    var see = '';
+    if (saved && saved.results) {
+      lede = 'This is from your answers, before your blood test. Your results are in now.';
+      see = '<p><a class="see" href="/me#blood-report">Click here to see your blood report</a></p>';
+    }
     var C = 2 * Math.PI * 52;
     var st = R.scoreStatus;
     var areas = R.areas.map(function (x) {
@@ -1144,7 +1153,7 @@
       (welcome
         ? '<h1>Welcome back' + (welcome.name ? ', ' + esc(welcome.name) : '') + '.</h1>' +
           '<p>Your report' + (welcome.on ? ' from ' + esc(welcome.on) : '') + ' is saved here. ' + lede + '</p>'
-        : '<h1>' + who + ' what I see in your answers.</h1>' + '<p>' + lede + '</p>') +
+        : '<h1>' + who + ' what I see in your answers.</h1>' + '<p>' + lede + '</p>') + see +
       '<div class="panel">' +
         '<div class="score">' +
           '<div class="ring" role="img" aria-label="Health score ' + R.score + ' out of 100, ' + esc(R.scoreWord) + '">' +
@@ -1176,8 +1185,8 @@
         (R.abroad ? 'your nutritionist looks at these with you.' : 'which is why your plan starts with a blood test.') + '</p>';
     }
     return '<section class="wrap sec" id="signals"><div class="label">Your signals</div><h2>What stands out</h2>' +
-      '<p class="lede">Each one comes from answers you gave me. ' +
-        (R.abroad ? 'Your nutritionist reviews it with you and sets any dose.' : 'A blood test shows your real levels, and a clinical nutritionist sets any dose.') + '</p>' +
+      '<p class="lede">' + (saved && saved.results ? 'Each one comes from answers you gave me, before your blood test.' : 'Each one comes from answers you gave me. ' +
+        (R.abroad ? 'Your nutritionist reviews it with you and sets any dose.' : 'A blood test shows your real levels, and a clinical nutritionist sets any dose.')) + '</p>' +
       body + '</section>';
   }
 

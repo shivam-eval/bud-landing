@@ -534,6 +534,9 @@
     // They already have the plan: the report page shows the report and the way
     // back here, never the plan to buy again.
     if (d && d.view === 'plan') state.owned = true;
+    // Their blood results are in, so the report must not go on guessing at
+    // them (2026-12-25).
+    if (d && d.plan && d.plan.report) state.results = true;
     setJSON(localStorage, STORE, state);
     drop(sessionStorage, STORE);
     if (book) setJSON(sessionStorage, RSTORE, { purchase: book.purchase, contact: book.contact || {} });
@@ -586,7 +589,7 @@
       return '<li class="is-' + st + (i === lastDone ? ' keep' : '') + '"' + (st === 'now' ? ' aria-current="step"' : '') + '>' +
         '<span class="node" aria-hidden="true">' + (st === 'done' ? CHECK : '') + '</span>' +
         '<div><b>' + (st === 'done' ? '<span class="sr">Done: </span>' : '') + esc(s.title) + tag + '</b>' +
-        (s.detail ? '<span>' + esc(s.detail) + '</span>' : '') + act + '</div></li>';
+        (s.detail && !(act && s.detail === 'Pick a day and a time.') ? '<span>' + esc(s.detail) + '</span>' : '') + act + '</div></li>';
     }).join('') + '</ol>';
   }
 
