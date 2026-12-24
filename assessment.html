@@ -444,6 +444,13 @@
     .a-nav-in { padding: 18px 16px 20px; }
     main { padding-left: 18px; padding-right: 18px; }
   }
+
+  /* The three-month choices stay two across on a phone (2026-12-24). */
+  @media (max-width: 640px) {
+    .opts.two.pills { grid-template-columns: 1fr 1fr; }
+    .opts.pills .opt { padding: 13px 12px; gap: 10px; font-size: 14.5px; }
+  }
+  .opts.pills ~ .follow { animation: none; }
 </style>
 <script src="/src.js"></script>
 <script src="/px.js" defer></script>
@@ -549,7 +556,13 @@
   // ---------- The steps, in order. `show` hides a step unless it applies. ----------
   var STEPS = [
     { id: 'contact', sec: 0, type: 'contact', req: true,
-      title: 'First, what\'s your name and phone number?' },
+      title: 'First, what should I call you, and what\'s your phone number?' },
+
+    { id: 'feel', sec: 0, type: 'multi', cols: 2, pills: true,
+      title: 'What would you like to feel different in three months?',
+      named: '{name}, what would you like to feel different in three months?',
+      options: [o('energy', 'More energy'), o('sleep', 'Better sleep'), o('lighter', 'Feel lighter'), o('bloating', 'Less bloating'), o('stronger', 'Stronger'), o('focus', 'Sharper focus')],
+      follow: [{ key: 'feel_words', type: 'text', when: function () { return true; }, label: 'In your own words (optional)', placeholder: 'e.g. no 4 PM crash' }] },
 
     { id: 'country', sec: 0, type: 'single', req: true,
       title: 'Which country do you currently live in?',
@@ -574,13 +587,14 @@
 
     { id: 'symptoms', sec: 2, type: 'multi', other: 'symptoms_other', exclusive: ['none'], meta: 'Select all that apply.',
       title: 'Have you experienced any of the following recently?',
+      named: '{name}, have you experienced any of the following recently?',
       options: [o('tired', 'Frequent tiredness or low energy'), o('hair', 'Hair fall or noticeable hair thinning'), o('bloating', 'Bloating, acidity or digestive discomfort'), o('bowel', 'Constipation or frequent loose stools'), o('sleep', 'Poor sleep or difficulty waking up refreshed'), o('muscle', 'Muscle weakness or frequent cramps'), o('tingling', 'Numbness or tingling in hands or feet'), o('focus', 'Difficulty concentrating or mental fatigue'), o('appetite', 'Unexpected weight or appetite changes'), o('none', 'None of the above'), o('other', 'Other')] },
 
     // "Vegetarian" keeps the code it had as "Vegetarian (no eggs)", so a saved
     // answer still reads right; "Vegetarian (includes dairy and/or eggs)" went
     // on 2026-12-05 and the server still reads it for older rows.
     { id: 'diet', sec: 3, type: 'single', req: true,
-      title: 'Which best describes your usual diet?',
+      title: 'Which best describes your usual diet?', help: 'Now tell me how you eat.',
       options: [o('veg_no_eggs', 'Vegetarian'), o('ovo_veg', 'Ovo-vegetarian (vegetarian diet plus eggs)'), o('vegan', 'Vegan (no animal-derived foods)'), o('pescatarian', 'Pescatarian (includes fish, but not other meat)'), o('omnivore', 'Non-vegetarian / Omnivore'), o('restricted', 'Other / restricted diet')] },
 
     { id: 'meals_per_day', sec: 3, type: 'single', req: true,
@@ -596,7 +610,7 @@
       options: [o('dairy', 'Dairy / lactose'), o('gluten', 'Gluten'), o('nuts', 'Nuts'), o('soy', 'Soy'), o('egg', 'Egg'), o('seafood', 'Sea food'), o('none', 'None'), o('other', 'Others')] },
 
     { id: 'activity', sec: 4, type: 'single',
-      title: 'How physically active are you in a typical week?',
+      title: 'How physically active are you in a typical week?', help: 'Now tell me about your days.',
       options: [o('sedentary', 'Mostly sedentary; little structured exercise'), o('lt60', 'Less than 1 hour of exercise a week'), o('60to149', '1–2.5 hours a week'), o('150to300', '2.5–5 hours a week'), o('gt300', 'More than 5 hours a week'), o('not_sure', 'Not sure')] },
 
     { id: 'sleep_hours', sec: 4, type: 'single',
@@ -612,6 +626,7 @@
 
     { id: 'conditions', sec: 5, type: 'multi', other: 'conditions_other', exclusive: ['none', 'not_sure'], meta: 'Select all that apply.', cols: 2,
       title: 'Have you been diagnosed with any of the following conditions?',
+      named: '{name}, have you been diagnosed with any of the following conditions?',
       options: [o('diabetes', 'Diabetes or prediabetes'), o('bp', 'High blood pressure'), o('cholesterol', 'High cholesterol or triglycerides'), o('thyroid', 'Thyroid disorder'), o('pcos', 'PCOS or another hormonal condition'), o('liver', 'Liver disease or fatty liver'), o('heart', 'Heart disease or history of stroke'), o('other', 'Other'), o('none', 'None of the above'), o('not_sure', 'Not sure')] },
 
     { id: 'deficiencies', sec: 5, type: 'multi', other: 'deficiencies_other', exclusive: ['none_known', 'not_sure'], meta: 'Select all that apply.',
@@ -625,6 +640,7 @@
 
     { id: 'supplements', sec: 6, type: 'multi', req: true, other: 'supplements_other', exclusive: ['none'], meta: 'Select all that apply.', cols: 2,
       title: 'Are you currently taking any supplements or wellness products?',
+      named: 'Last one, {name}. Are you currently taking any supplements or wellness products?',
       options: [o('multivitamin', 'Multivitamin'), o('vitd', 'Vitamin D'), o('b12', 'Vitamin B12 / B-complex'), o('iron', 'Iron'), o('calcium', 'Calcium'), o('magnesium', 'Magnesium'), o('omega3', 'Omega-3 / Fish oil'), o('probiotics', 'Probiotics / Fibre'), o('protein', 'Protein powder'), o('creatine', 'Creatine'), o('collagen', 'Collagen'), o('herbal', 'Herbal / Ayurvedic supplements'), o('other', 'Other'), o('none', 'None')],
       follow: [{ key: 'supplements_details', when: function (a) { return Array.isArray(a.supplements) && a.supplements.length && a.supplements.indexOf('none') === -1; }, type: 'textarea', label: 'For selected products, please provide the brand, dosage and frequency.' }] }
   ];
@@ -791,7 +807,12 @@
     }
   }
   function valid(s) { return !problem(s); }
+  function firstName(n) {
+    var w = String(n || '').trim().split(/\s+/).filter(function (x) { return /\p{L}/u.test(x); })[0] || '';
+    return w ? w.charAt(0).toUpperCase() + w.slice(1) : '';
+  }
   function answered(s) {
+    if (s.id === 'feel') return (a.feel || []).length > 0 || filled(a.feel_words);
     if (s.type === 'multi') return (a[s.id] || []).length > 0;
     if (s.type === 'pair') return s.parts.some(function (p) { return filled(a[p.key]); });
     if (s.type === 'single') return filled(a[s.id]);
@@ -828,7 +849,7 @@
 
   function multiGroup(key, options, cfg, onChange) {
     var cur = a[key] || [];
-    var wrap = el('div', { class: 'opts' + (cfg.cols === 2 ? ' two' : '') });
+    var wrap = el('div', { class: 'opts' + (cfg.cols === 2 ? ' two' : '') + (cfg.pills ? ' pills' : '') });
     var excl = cfg.exclusive || [];
     options.forEach(function (opt) {
       var sel = cur.indexOf(opt.v) > -1;
@@ -909,7 +930,6 @@
       '<div class="is-text">' +
         (state.gift && GIFT && GIFT.from ? '<p class="intro-gift">A gift from ' + esc(GIFT.from) + '</p>' : '') +
         '<h1>Your Personal <em>Health Assessment</em></h1>' +
-        '<p class="lead">Let\'s understand your health better.</p>' +
         '<p>Answer a few questions about your lifestyle, nutrition and health history. This information will help us understand your needs.</p>' +
       '</div>' +
       '<div class="is-panel"><h2 class="is-hands">You\u2019ll be in <em>qualified hands.</em></h2>' +
@@ -976,7 +996,8 @@
     var head = el('div', { class: 'q-head' });
     frag.appendChild(head);
     head.appendChild(el('div', { class: 'q-count' }, '<b class="q-n">Question ' + n + ' <span>of ' + qs.length + '</span></b><span class="q-sec">· ' + esc(SECTIONS[step.sec]) + '</span>'));
-    head.appendChild(el('h1', { class: 'q-title' }, esc(step.title)));
+    var first = firstName(a.name);
+    head.appendChild(el('h1', { class: 'q-title' }, esc(step.named && first ? step.named.replace('{name}', function () { return first; }) : step.title)));
     if (step.help) head.appendChild(el('p', { class: 'q-help' }, esc(step.help)));
     if (step.meta) head.appendChild(el('p', { class: 'q-help' }, esc(step.meta)));
     if (step.note) frag.appendChild(el('p', { class: 'q-note' }, esc(step.note)));
@@ -1046,7 +1067,7 @@
         // (2026-12-18): the report goes to this number, and someone who
         // stops partway gets one message to carry on. Every save says the
         // line was shown (`wa_ok`); a row saved without it is never messaged.
-        f.appendChild(el('p', { class: 'wa-note' }, 'We’ll send your report to this number on WhatsApp.'));
+        f.appendChild(el('p', { class: 'wa-note' }, 'I’ll send your report to this number on WhatsApp.'));
         if (!state.waSeen) { state.waSeen = true; save(); }
         body.appendChild(f);
       } else if (step.type === 'age') {

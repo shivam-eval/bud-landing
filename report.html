@@ -383,6 +383,18 @@
     .wins { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .preview { top: auto; bottom: 84px; right: 12px; }
   }
+
+  /* Their answer above the plan, and testimonials under the price (2026-12-24). */
+  .wish { margin-bottom: 44px; padding-bottom: 28px; border-bottom: 1px solid var(--band-hair); }
+  .wish-p { margin: 12px 0 0; font: 400 clamp(24px, 3vw, 30px)/1.25 var(--serif); color: var(--band-ink); }
+  .wish-own { margin-top: 6px; font-style: italic; }
+  .wish-n { margin: 12px 0 0; color: var(--band-muted); font-size: 14.5px; }
+  .voices { margin-top: 36px; }
+  .voice { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; margin: 0; padding: 18px 0; border-top: 1px solid var(--band-hair); }
+  .voices .label + .voice { margin-top: 14px; }
+  .voice img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+  .voice blockquote { margin: 0; font: 400 17px/1.38 var(--serif); color: var(--band-ink); }
+  .voice figcaption { margin-top: 6px; color: var(--band-muted); font-size: 13.5px; }
 </style>
 <script src="/src.js"></script>
 <script src="/px.js" defer></script>
@@ -512,7 +524,7 @@
   // ======================================================================
 
   var SAMPLES = {
-    '1': { name: 'Nikita Sharma', phone_code: '+91', phone: '98765 43210', country: 'india', age: '29', sex: 'female',
+    '1': { feel: ['energy', 'sleep'], feel_words: 'no 4 PM crash', name: 'Nikita Sharma', phone_code: '+91', phone: '98765 43210', country: 'india', age: '29', sex: 'female',
       height: { unit: 'cm', cm: '162' }, weight: { unit: 'kg', v: '58' }, goals: ['energy', 'sleep'],
       symptoms: ['tired', 'hair', 'sleep', 'focus'],
       diet: 'ovo_veg', meals_per_day: 'irregular', meal_source: ['home', 'delivery'], food_allergies: ['none'],
@@ -1115,13 +1127,13 @@
     // Outside India the plan has no blood test, so nothing here promises one.
     // "Nothing stands out" only when they told us nothing either (2026-12-09).
     var lede = R.signals.length
-      ? (R.abroad ? 'A few likely gaps stand out. Your clinical nutritionist goes through them with you and prescribes what you need.'
-                  : 'A few likely gaps stand out. A blood test confirms them, and a clinical nutritionist prescribes what you need.')
+      ? (R.abroad ? 'I see a few likely gaps. Your clinical nutritionist goes through them with you and prescribes what you need.'
+                  : 'I see a few likely gaps. A blood test confirms them, and your clinical nutritionist prescribes what you need.')
       : R.told
-        ? (R.abroad ? 'Your answers show what to look at first. Your clinical nutritionist goes through them with you and prescribes what you need.'
-                    : 'Your answers show what to look at first, and a blood test shows what they can’t. A clinical nutritionist prescribes what you need.')
-        : (R.abroad ? 'Nothing stands out strongly. Your clinical nutritionist goes through your answers with you.'
-                    : 'Nothing stands out strongly. A blood test shows what answers can’t.');
+        ? (R.abroad ? 'I can see what to look at first. Your clinical nutritionist goes through it with you and prescribes what you need.'
+                    : 'I can see what to look at first, and a blood test shows what answers can’t. Your clinical nutritionist prescribes what you need.')
+        : (R.abroad ? 'Nothing stands out strongly to me. Your clinical nutritionist goes through your answers with you.'
+                    : 'Nothing stands out strongly to me. A blood test shows what answers can’t.');
     var C = 2 * Math.PI * 52;
     var st = R.scoreStatus;
     var areas = R.areas.map(function (x) {
@@ -1132,7 +1144,7 @@
       (welcome
         ? '<h1>Welcome back' + (welcome.name ? ', ' + esc(welcome.name) : '') + '.</h1>' +
           '<p>Your report' + (welcome.on ? ' from ' + esc(welcome.on) : '') + ' is saved here. ' + lede + '</p>'
-        : '<h1>' + who + ' what your answers say.</h1>' + '<p>' + lede + '</p>') +
+        : '<h1>' + who + ' what I see in your answers.</h1>' + '<p>' + lede + '</p>') +
       '<div class="panel">' +
         '<div class="score">' +
           '<div class="ring" role="img" aria-label="Health score ' + R.score + ' out of 100, ' + esc(R.scoreWord) + '">' +
@@ -1151,12 +1163,12 @@
   function signals() {
     var body = '';
     function card(icon, name, line, care, high) {
-      return '<article class="sig' + (name === 'What you told us' ? ' told' : '') + '"><div class="sig-top">' + ico(icon) + '<h3>' + esc(name) + '</h3>' +
+      return '<article class="sig' + (name === 'What you told me' ? ' told' : '') + '"><div class="sig-top">' + ico(icon) + '<h3>' + esc(name) + '</h3>' +
         (high ? '<span class="hi"><i class="dot warn"></i>High priority</span>' : '') + '</div>' +
         '<p>' + esc(line) + '</p>' + (care ? '<p class="care">' + esc(care) + '</p>' : '') + '</article>';
     }
     // What they told us comes first, on a row of its own.
-    var cards = (R.told ? card('info', 'What you told us', R.told.line, R.told.care, false) : '') +
+    var cards = (R.told ? card('info', 'What you told me', R.told.line, R.told.care, false) : '') +
       R.signals.map(function (s) { return card(s.icon, s.name, s.line, s.care, s.high); }).join('');
     if (cards) body = '<div class="sigs">' + cards + '</div>';
     if (!R.signals.length) {
@@ -1164,7 +1176,7 @@
         (R.abroad ? 'your nutritionist looks at these with you.' : 'which is why your plan starts with a blood test.') + '</p>';
     }
     return '<section class="wrap sec" id="signals"><div class="label">Your signals</div><h2>What stands out</h2>' +
-      '<p class="lede">Each one comes from answers you gave. ' +
+      '<p class="lede">Each one comes from answers you gave me. ' +
         (R.abroad ? 'Your nutritionist reviews it with you and sets any dose.' : 'A blood test shows your real levels, and a clinical nutritionist sets any dose.') + '</p>' +
       body + '</section>';
   }
@@ -1361,6 +1373,31 @@
       : 'Reads your blood report and your wellness assessment, sets your food plan, suggests the supplements to take and continuously monitors how you respond.';
   }
 
+  // Their three-month answer, said back above the plan (owner, 2026-12-24).
+  // Labels as on assessment.html and in Bud's app/services/assessment.py.
+  var FEEL = { energy: 'More energy', sleep: 'Better sleep', lighter: 'Feel lighter', bloating: 'Less bloating', stronger: 'Stronger', focus: 'Sharper focus' };
+  function wishHtml() {
+    var picked = (a.feel || []).map(function (k) { return FEEL[k]; }).filter(Boolean);
+    var own = String(a.feel_words || '').trim();
+    if (!picked.length && !own) return '';
+    return '<div class="wish"><div class="label">In three months, you want</div>' +
+      (picked.length ? '<p class="wish-p">' + esc(picked.join(' · ')) + '</p>' : '') +
+      (own ? '<p class="wish-p wish-own">“' + esc(own) + '”</p>' : '') +
+      '<p class="wish-n">That’s what your clinical nutritionist and I work towards with you.</p></div>';
+  }
+  function planTitle() {
+    var t = R.abroad ? 'a 90‑day plan built around you.' : 'a plan built on your blood work.';
+    return R.first ? esc(R.first) + ', ' + t : t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  // Three testimonials from the home page, word for word as they were sent.
+  var VOICES = [{"name": "Anju", "img": "anju", "quote": "I’ve been using Bud for 25 days and I have to say… I’m LOVING what I’ve noticed so far!<br>I have more energy throughout my day AND I’ve been sleeping better at night"}, {"name": "Deepakshi", "img": "deepakshi", "quote": "My energy and focus got better in week 3. I wasn’t expecting that. By 2nd month, my sleep improved too. Its not just the supplements but the overall personalized plan."}, {"name": "Malav", "img": "malav", "quote": "It basically helped me reduce my brainfog as now i dont need to switch b/w multiple apps whether it is nutrition tracking, blood report, supplements and physical activity tracking. I can manage everything on a whatsapp chat."}];
+  function voicesHtml() {
+    return '<div class="voices"><div class="label">From the people</div>' + VOICES.map(function (v) {
+      return '<figure class="voice"><img src="/img/testimonials/' + v.img + '.jpg" alt="' + esc(v.name) + '" width="44" height="44" loading="lazy">' +
+        '<div><blockquote>' + v.quote + '</blockquote><figcaption>' + esc(v.name) + '</figcaption></div></figure>';
+    }).join('') + '</div>';
+  }
+
   function plan() {
     var expert = '<div class="expert"><img src="' + EXPERT.photo + '" alt="' + esc(EXPERT.name) + '" width="64" height="64" loading="lazy" decoding="async">' +
       '<div><b>' + esc(EXPERT.name) + '</b><small>' + esc(EXPERT.creds) + '</small>' +
@@ -1368,10 +1405,11 @@
       '<ul>' + EXPERT.points.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div></div>';
     return '<section class="band" id="plan"><div class="wrap plan">' +
       '<div>' +
+        wishHtml() +
         '<div class="label">Your next step</div>' +
-        '<h2>' + (R.abroad ? 'A 90‑day plan built around you.' : 'A plan built on your blood work.') + '</h2>' +
+        '<h2>' + planTitle() + '</h2>' +
         '<ol class="steps" id="steps">' + stepsHtml() + '</ol>' + expert +
-      '</div>' + priceCard() +
+      '</div>' + '<div class="price-col">' + priceCard() + voicesHtml() + '</div>' +
     '</div></section>';
   }
 
@@ -1422,7 +1460,7 @@
     var href = WA_BUD + '?text=' + encodeURIComponent('Hi Bud! Please send my report (ref ' + code + ')');
     return '<section class="wrap sec wa-alt"><div class="wa-row"><div>' +
       '<h2>Not ready yet?</h2>' +
-      '<p>Get this report on WhatsApp and track your food with Bud, free.</p></div>' +
+      '<p>Get this report on WhatsApp and track your food with me, free.</p></div>' +
       '<a class="btn btn-quiet" href="' + href + '">Get my report on WhatsApp</a></div></section>';
   }
 
