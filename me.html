@@ -566,7 +566,9 @@
     return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
   }
 
-  function stepsHtml(steps, theirs) {
+  // `sessionT` opens the booking page for their session with the nutritionist
+  // (2026-12-24), once their blood report is in - never in a gift's steps.
+  function stepsHtml(steps, theirs, sessionT) {
     var doneCount = steps.filter(function (s) { return s.state === 'done'; }).length;
     var lastDone = -1;
     steps.forEach(function (s, i) { if (s.state === 'done') lastDone = i; });
@@ -579,6 +581,7 @@
       // Asked after paying since 2026-12-08: the report page's address form.
       if (s.action === 'address' && st !== 'done') act = '<button type="button" class="link act" data-act="book">Add your address</button>';
       if (s.action === 'send_report' && st !== 'done') act = '<a class="link act" href="' + WA_TEAM + '?text=' + encodeURIComponent('Hi, here’s my blood report for my Bud plan.') + '">Send it on WhatsApp</a>';
+      if (sessionT && st !== 'done' && (s.action === 'session' || s.action === 'session_change')) act = '<a class="link act" href="' + (LIVE ? '/session' : '/session.html') + '?t=' + encodeURIComponent(sessionT) + '">' + (s.action === 'session' ? 'Pick a day and time' : 'Change the time') + '</a>';
       return '<li class="is-' + st + (i === lastDone ? ' keep' : '') + '"' + (st === 'now' ? ' aria-current="step"' : '') + '>' +
         '<span class="node" aria-hidden="true">' + (st === 'done' ? CHECK : '') + '</span>' +
         '<div><b>' + (st === 'done' ? '<span class="sr">Done: </span>' : '') + esc(s.title) + tag + '</b>' +
@@ -666,7 +669,7 @@
         '<div class="track" aria-hidden="true"><i style="width:' + (p.ended ? 100 : pct) + '%"></i>' + (three ? '<span class="m" style="left:50%"></span>' : '') + '</div>' +
         '<div class="track-meta">' + meta + '</div></section>' +
       '<div class="wrap dash">' +
-        '<div class="col-l"><article class="card journey"><div class="card-h"><h2>Your plan</h2></div>' + stepsHtml(p.steps) + '</article></div>' +
+        '<div class="col-l"><article class="card journey"><div class="card-h"><h2>Your plan</h2></div>' + stepsHtml(p.steps, false, p.session_t) + '</article></div>' +
         '<div class="col-r">' + nutritionistCard(p) + reportCard(p) + checkinCard(p) + weekCard(p) + '</div>' +
       '</div>' +
       '<section class="cta-band"><div class="wrap"><div><h2>Log today’s meals on WhatsApp.</h2><p>Everything you send Bud shows up here.</p></div>' +

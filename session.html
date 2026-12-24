@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book your session · Bud</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f5f0; --surface: #ffffff; --ink: #12201b; --ink-2: #34433d; --muted: #6b7671;
+    --hair: rgba(18, 32, 27, 0.11); --hair-2: rgba(18, 32, 27, 0.06);
+    --green: #1f5f4f; --green-2: #174a3e; --green-50: #eef5f1; --warn: #b5523a;
+    --sans: Manrope, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --serif: "Instrument Serif", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; }
+  .wrap { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+  .top { position: sticky; top: 0; z-index: 20; background: rgba(247, 245, 240, 0.9); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font: 700 19px/1 var(--sans); letter-spacing: -0.02em; }
+  .logo svg { width: 26px; height: 26px; }
+  .back { color: var(--muted); font: 600 14px/1 var(--sans); text-decoration: none; }
+  .back:hover { color: var(--ink); }
+
+  .page { max-width: 640px; padding-top: 56px; padding-bottom: 88px; }
+  h1 { margin: 0; font: 400 clamp(40px, 5.6vw, 58px)/1.02 var(--serif); letter-spacing: -0.015em; }
+  .lede { margin: 16px 0 0; max-width: 46ch; color: var(--ink-2); font-size: 17.5px; line-height: 1.55; }
+  .person { display: flex; align-items: center; gap: 14px; margin-top: 30px; padding: 18px 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+  .person img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: top; }
+  .person b { display: block; font: 600 16px/1.35 var(--sans); }
+  .person small { color: var(--muted); font-size: 14px; }
+
+  .pick { margin-top: 28px; }
+  .pick h2 { margin: 0 0 12px; color: var(--ink-2); font: 600 14px/1.3 var(--sans); }
+  .days { display: flex; flex-wrap: wrap; gap: 8px; }
+  .times { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .chipb { min-width: 72px; min-height: 52px; padding: 10px 12px; border: 1px solid var(--hair); border-radius: 14px; background: #fff; font: 600 14.5px/1.25 var(--sans); text-align: center; cursor: pointer; }
+  .chipb small { display: block; color: var(--muted); font-weight: 500; font-size: 12.5px; }
+  .chipb:hover { border-color: var(--green); }
+  .chipb:focus-visible, .btn:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+  .chipb[aria-pressed="true"] { border-color: var(--green); background: var(--green); color: #fff; }
+  .chipb[aria-pressed="true"] small { color: rgba(255, 255, 255, 0.78); }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; margin-top: 30px; padding: 0 26px; border: 0; border-radius: 100px; background: var(--green); color: #fff; font: 600 15.5px/1.2 var(--sans); text-decoration: none; cursor: pointer; transition: background-color .2s ease; }
+  .btn:hover { background: var(--green-2); }
+  .btn:disabled { opacity: 0.55; cursor: progress; }
+  .link { padding: 0; border: 0; background: none; color: var(--green); font-weight: 600; text-decoration: none; cursor: pointer; }
+  .link:hover { text-decoration: underline; }
+  .err { margin: 18px 0 0; color: var(--warn); font-size: 15px; }
+  .fine { margin: 14px 0 0; color: var(--muted); font-size: 14px; }
+  .alt { margin: 22px 0 0; color: var(--muted); font-size: 15px; }
+  .slot { margin-top: 32px; padding: 24px 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+  .slot b { display: block; font: 400 32px/1.15 var(--serif); }
+  .slot span { display: block; margin-top: 6px; color: var(--ink-2); font-size: 16px; }
+
+  .splash { display: flex; flex-direction: column; align-items: center; gap: 16px; padding-top: 22vh; }
+  .splash svg { width: 54px; height: 54px; transform-origin: 50% 90%; animation: breathe 1.8s ease-in-out infinite; }
+  .splash p { margin: 0; color: var(--ink-2); font: italic 400 24px/1.2 var(--serif); }
+  @keyframes breathe { 0%, 100% { transform: scale(0.92); opacity: 0.65; } 50% { transform: scale(1.04); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .splash svg { animation: none; } }
+  @media (max-width: 560px) {
+    .wrap { padding: 0 20px; }
+    .page { padding-top: 32px; padding-bottom: 64px; }
+    .days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .chipb { min-width: 0; padding: 10px 4px; }
+    .times { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+<script src="/src.js"></script>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="Bud home">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 29V14.5" stroke="#12201b" stroke-width="2.6" stroke-linecap="round"/><path d="M16 17c0-5.6-3.4-9.7-9.8-10.6C5.3 13 8.5 17 16 17Z" fill="#25705c"/><path d="M16 14.6c.6-4.7 3.8-8 9.4-8C25.4 13 22.1 14.6 16 14.6Z" fill="#25705c" fill-opacity="0.6"/></svg>
+      Bud
+    </a>
+    <a class="back" href="https://wa.me/15672352765">Back to WhatsApp</a>
+  </div>
+</header>
+
+<main id="main" aria-live="polite"></main>
+
+<script>
+(function () {
+  'use strict';
+
+  // Booking the 45-minute session with the plan's clinical nutritionist
+  // (2026-12-24), opened from Bud's "Book my session" button on WhatsApp with
+  // that person's own link (?t=). Bud's server decides everything here: who
+  // the link is, whether their blood report is in, and which times are free
+  // (bud: app/services/consult.py). This page only draws what it is given.
+  //
+  // Off mybud.life it uses ?api=<server>, or with none, sample data picked by
+  // ?sample=open|booked|waiting|done|past|expired.
+  var LIVE = /(^|\.)mybud\.life$/.test(location.hostname);
+  var params = new URLSearchParams(location.search);
+  var API = LIVE ? 'https://api.mybud.life' : (params.get('api') || '');
+  var SAMPLE = !LIVE && !API ? (params.get('sample') || 'open') : '';
+  var t = (params.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
+  var ME = LIVE ? '/me' : '/me.html';
+  var WA_BUD = 'https://wa.me/15672352765';
+  var WA_TEAM = 'https://wa.me/919041926882';
+
+  var main = document.getElementById('main');
+  var d = null;            // what the server last said
+  var pick = { day: '', time: '' };
+  var changing = false;    // booked, and choosing another time
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  // A day is a plain date in India: read in UTC so no phone's own timezone
+  // can move it to the day before.
+  function utc(v) { var p = String(v).split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); }
+  function words(v, opts) { opts.timeZone = 'UTC'; return utc(v).toLocaleDateString('en-IN', opts); }
+  function longDay(v) { return words(v, { weekday: 'long' }) + ', ' + words(v, { day: 'numeric', month: 'long' }); }
+  function shortDay(v) { return words(v, { weekday: 'short' }) + ' ' + words(v, { day: 'numeric', month: 'short' }); }
+  function endOf(hhmm) {
+    var p = hhmm.split(':'), m = +p[0] * 60 + +p[1] + (d.minutes || 45), h = Math.floor(m / 60);
+    return (h % 12 || 12) + ':' + String(m % 60).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM');
+  }
+
+  function post(path, body) {
+    return fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (res) {
+        return res.json().catch(function () { return null; }).then(function (data) { return { ok: res.ok, status: res.status, data: data }; });
+      })
+      .catch(function () { return { ok: false, status: 0, data: null }; });
+  }
+
+  function show(html) { main.innerHTML = '<section class="wrap page">' + html + '</section>'; }
+  function splash() {
+    main.innerHTML = '<div class="splash" role="status"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 29V14.5" stroke="#12201b" stroke-width="2.6" stroke-linecap="round"/><path d="M16 17c0-5.6-3.4-9.7-9.8-10.6C5.3 13 8.5 17 16 17Z" fill="#25705c"/><path d="M16 14.6c.6-4.7 3.8-8 9.4-8C25.4 13 22.1 14.6 16 14.6Z" fill="#25705c" fill-opacity="0.6"/></svg><p>Finding free times</p></div>';
+  }
+  function comma() { return d && d.first_name ? ', ' + esc(d.first_name) : ''; }
+  function person() {
+    var n = d.nutritionist || {};
+    return '<div class="person"><img src="' + esc(n.photo) + '" alt="" width="56" height="56"><div><b>' + esc(n.name) + '</b><small>' + esc(n.role) + '</small></div></div>';
+  }
+  function waButton() { return '<a class="btn" href="' + WA_BUD + '">Back to WhatsApp</a>'; }
+  function reportLine() { return '<p class="alt">Your blood report is on <a class="link" href="' + ME + '">your Bud page</a>.</p>'; }
+
+  function dayOf(v) { return (d.days || []).filter(function (x) { return x.day === v; })[0]; }
+  function dayChips() {
+    return d.days.map(function (x) {
+      return '<button type="button" class="chipb" data-act="day" data-v="' + esc(x.day) + '" aria-label="' + esc(longDay(x.day)) + '" aria-pressed="' + (pick.day === x.day) + '">' +
+        esc(words(x.day, { weekday: 'short' })) + '<small>' + esc(words(x.day, { day: 'numeric', month: 'short' })) + '</small></button>';
+    }).join('');
+  }
+  function timeChips() {
+    var day = dayOf(pick.day);
+    return ((day && day.times) || []).map(function (x) {
+      return '<button type="button" class="chipb" data-act="time" data-v="' + esc(x.time) + '" aria-pressed="' + (pick.time === x.time) + '">' + esc(x.label) + '</button>';
+    }).join('');
+  }
+
+  function renderPicker(error) {
+    if (!d.days || !d.days.length) {
+      return show('<h1>No free times right now' + comma() + '.</h1><p class="lede">Message our team and we’ll find you one.</p>' +
+        '<a class="btn" href="' + WA_TEAM + '?text=' + encodeURIComponent('Hi, I’d like to book my session with the nutritionist.') + '">Message our team</a>' + reportLine());
+    }
+    // The first day is opened for them; the time is theirs to choose.
+    if (!dayOf(pick.day)) pick.day = d.days[0].day;
+    if (!dayOf(pick.day).times.some(function (x) { return x.time === pick.time; })) pick.time = '';
+    show('<h1>' + (changing ? 'Pick a new time' : 'Book your session') + comma() + '.</h1>' +
+      '<p class="lede">' + (d.minutes || 45) + ' minutes with your clinical nutritionist. She’ll go through your report and assessment with you.</p>' +
+      person() +
+      '<div class="pick"><h2 id="l-day">Day</h2><div class="days" role="group" aria-labelledby="l-day">' + dayChips() + '</div></div>' +
+      '<div class="pick"><h2 id="l-time">Time</h2><div class="times" role="group" aria-labelledby="l-time">' + timeChips() + '</div></div>' +
+      '<p class="fine">India time. It’s a video call.</p>' +
+      '<div id="err">' + (error ? '<p class="err" role="alert">' + esc(error) + '</p>' : '') + '</div>' +
+      '<button type="button" class="btn" data-act="book">' + (changing ? 'Move my session' : 'Book my session') + '</button>' +
+      (changing ? '<p class="alt"><button type="button" class="link" data-act="keep">Keep ' + esc(shortDay(d.booked.day) + ', ' + d.booked.label) + '</button></p>' : reportLine()));
+  }
+
+  function renderBooked() {
+    show('<h1>You’re booked' + comma() + '.</h1>' +
+      '<p class="lede">We’ll send you the video call link on WhatsApp before it starts.</p>' +
+      '<div class="slot"><b>' + esc(longDay(d.booked.day)) + '</b><span>' + esc(d.booked.label) + ' to ' + esc(endOf(d.booked.time)) + ', India time</span><span>With ' + esc((d.nutritionist || {}).name) + '</span></div>' +
+      waButton() +
+      '<p class="alt">Can’t make it? <button type="button" class="link" data-act="change">Change the time</button></p>');
+  }
+
+  function render(error) {
+    if (d.state === 'booked' && !changing) return renderBooked();
+    if (d.state === 'open' || d.state === 'booked') return renderPicker(error);
+    if (d.state === 'done') {
+      return show('<h1>Your session is done' + comma() + '.</h1><p class="lede">Her notes are on your Bud page.</p><a class="btn" href="' + ME + '">Open my page</a>');
+    }
+    if (d.state === 'past') {
+      return show('<h1>Your session was on ' + esc(longDay(d.booked.day)) + '.</h1><p class="lede">If you missed it, message our team and we’ll set up another.</p>' +
+        '<a class="btn" href="' + WA_TEAM + '?text=' + encodeURIComponent('Hi, I missed my session with the nutritionist.') + '">Message our team</a>');
+    }
+    if (d.state === 'team') {
+      return show('<h1>We’ll set up your session' + comma() + '.</h1><p class="lede">We’ll message you on WhatsApp with a time.</p>' + waButton());
+    }
+    show('<h1>Your blood report isn’t ready yet' + comma() + '.</h1><p class="lede">I’ll message you on WhatsApp when it is, and you can book your session then.</p>' + waButton());
+  }
+
+  function expired() {
+    show('<h1>This link has expired.</h1><p class="lede">Send “see my plan” to Bud on WhatsApp and you’ll get a new one.</p>' +
+      '<a class="btn" href="' + WA_BUD + '?text=' + encodeURIComponent('See my plan') + '">Open WhatsApp</a>');
+  }
+  function offline() {
+    show('<h1>That didn’t load.</h1><p class="lede">Check your connection and try again.</p><button type="button" class="btn" data-act="reload">Try again</button>');
+  }
+
+  function load(error) {
+    if (SAMPLE) { d = sample(SAMPLE); return d ? render(error) : expired(); }
+    if (!t) return expired();
+    if (!d) splash();
+    post('/plan/session', { t: t }).then(function (res) {
+      if (res.ok && res.data) { d = res.data; render(error); }
+      else if (res.status === 404) expired();
+      else offline();
+    });
+  }
+
+  var PROBLEMS = { taken: 'Someone has just taken that time. Pick another.', bad_time: 'That time isn’t available any more. Pick another.' };
+  function book(btn) {
+    var err = document.getElementById('err');
+    if (!pick.time) { err.innerHTML = '<p class="err" role="alert">Pick a time.</p>'; return; }
+    err.innerHTML = '';
+    if (SAMPLE) {
+      var label = dayOf(pick.day).times.filter(function (x) { return x.time === pick.time; })[0].label;
+      d.state = 'booked'; d.booked = { day: pick.day, time: pick.time, label: label }; changing = false;
+      render(); window.scrollTo(0, 0); return;
+    }
+    btn.disabled = true;
+    post('/plan/session/book', { t: t, day: pick.day, time: pick.time }).then(function (res) {
+      if (res.ok && res.data) { d = res.data; changing = false; render(); window.scrollTo(0, 0); return; }
+      var code = res.data && res.data.detail;
+      if (res.status === 404) return expired();
+      // Free times have moved on: show what is left now, and say why.
+      if (PROBLEMS[code]) { pick.time = ''; return load(PROBLEMS[code]); }
+      if (code === 'not_open') { changing = false; return load(); }
+      btn.disabled = false;
+      err.innerHTML = '<p class="err" role="alert">Something went wrong. Try again in a minute.</p>';
+    });
+  }
+
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-act]');
+    if (!b) return;
+    var act = b.getAttribute('data-act');
+    if (act === 'day' || act === 'time') {
+      pick[act] = b.getAttribute('data-v');
+      b.parentNode.querySelectorAll('.chipb').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      document.getElementById('err').innerHTML = '';
+      if (act === 'day') {
+        // The same time stays picked if the new day has it.
+        if (!dayOf(pick.day).times.some(function (x) { return x.time === pick.time; })) pick.time = '';
+        document.querySelector('.times').innerHTML = timeChips();
+      }
+    }
+    else if (act === 'book') book(b);
+    else if (act === 'change') { changing = true; pick = { day: d.booked.day, time: '' }; render(); window.scrollTo(0, 0); }
+    else if (act === 'keep') { changing = false; render(); }
+    else if (act === 'reload') { d = null; load(); }
+  });
+
+  // Made-up data for a local preview only.
+  function sample(kind) {
+    if (kind === 'expired') return null;
+    var all = [['14:30', '2:30 PM'], ['15:15', '3:15 PM'], ['16:00', '4:00 PM'], ['16:45', '4:45 PM']];
+    var days = ['2026-12-27', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-03', '2027-01-05', '2027-01-06'];
+    return {
+      state: kind, first_name: 'Asha', minutes: 45,
+      nutritionist: { name: 'Ms. Konanki Amala', role: 'Clinical nutritionist', photo: '/img/nutritionist-konanki-amala.jpg' },
+      booked: kind === 'booked' || kind === 'past' ? { day: '2026-12-27', time: '14:30', label: '2:30 PM' } : null,
+      days: days.map(function (v, i) {
+        return { day: v, times: all.filter(function (x, j) { return !(i === 1 && j === 0); }).map(function (x) { return { time: x[0], label: x[1] }; }) };
+      })
+    };
+  }
+
+  load();
+})();
+</script>
+</body>
+</html>
