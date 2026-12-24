@@ -109,6 +109,7 @@
 
   .dash { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 24px; margin-top: 44px; align-items: start; }
   .col-l { position: sticky; top: 84px; }
+  #blood-report { scroll-margin-top: 84px; }
   .card { padding: 30px 32px; border: 1px solid var(--hair); border-radius: 24px; background: var(--surface); }
   .card + .card { margin-top: 20px; }
   /* gifts (2026-12-13) */
@@ -624,7 +625,7 @@
         (word ? '<div class="w"><i class="dot ' + esc(m.status) + '"></i>' + word + '</div>' : '') + '</div>' +
         '<div class="rb"><span class="ok" style="left:' + (+m.band[0]) + '%;width:' + (+m.band[1]) + '%"></span><span class="pt ' + esc(m.status) + '" style="left:' + (+m.point) + '%"></span></div></li>';
     }).join('');
-    return '<article class="card"><div class="card-h"><h2>Blood report</h2>' +
+    return '<article class="card" id="blood-report"><div class="card-h"><h2>Blood report</h2>' +
       (r.file ? '<button type="button" class="link" data-act="file">View full report (PDF)</button>' : '') + '</div>' +
       (rows ? '<p class="card-sub">' + (r.on ? 'From ' + esc(r.on) + '. ' : '') + 'Key markers:</p><ul class="mk">' + rows + '</ul>' : '') + '</article>';
   }
@@ -679,7 +680,15 @@
       '<div class="wrap pfoot"><span>' + (p.gift && p.gift.share ? 'You, your care team and ' + esc(p.gift.from || 'the person who gifted it') + ' (as you chose) can see this.'
         : 'Only you and your care team can see this page.') + '</span>' +
         (d.assessment ? '<button type="button" class="link" data-act="report">Your assessment report</button>' : '') + '</div>';
+    // "Click here to see your blood report" on /session lands on the report
+    // itself, once: a later redraw must not pull them back to it.
+    if (location.hash === '#blood-report' && !wentToReport) {
+      wentToReport = true;
+      var rep = document.getElementById('blood-report');
+      if (rep) rep.scrollIntoView({ block: 'start' });
+    }
   }
+  var wentToReport = false;
 
   // ---------- gifts (2026-12-13) ----------
   // The partner of a gift says what the person who gifted it may see.

@@ -35,10 +35,20 @@
   .page { max-width: 640px; padding-top: 56px; padding-bottom: 88px; }
   h1 { margin: 0; font: 400 clamp(40px, 5.6vw, 58px)/1.02 var(--serif); letter-spacing: -0.015em; }
   .lede { margin: 16px 0 0; max-width: 46ch; color: var(--ink-2); font-size: 17.5px; line-height: 1.55; }
-  .person { display: flex; align-items: center; gap: 14px; margin-top: 30px; padding: 18px 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
-  .person img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: top; }
-  .person b { display: block; font: 600 16px/1.35 var(--sans); }
-  .person small { color: var(--muted); font-size: 14px; }
+  .see { margin: 14px 0 0; font-size: 16px; }
+  .see .link { text-decoration: underline; text-underline-offset: 3px; }
+  /* Her card from the assessment's first screen (assessment.html .is-pro),
+     the same words: keep the two in step. */
+  .is-pro { display: flex; align-items: center; gap: 22px; margin-top: 28px; padding: 24px; border-radius: 26px; color: #fff; background: radial-gradient(420px 300px at 90% -10%, rgba(76, 160, 132, 0.34), transparent 62%), #0e3128; }
+  .is-pro img { flex: none; width: 112px; height: 112px; border-radius: 50%; object-fit: cover; background: #fff; box-shadow: 0 0 0 3px #a6dcc7; }
+  .is-pro .k { font: 600 11px/1 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: #a6dcc7; }
+  .is-pro h2 { margin: 9px 0 0; font: 600 21px/1.2 var(--sans); letter-spacing: -0.025em; }
+  .is-pro .r { margin-top: 3px; font: italic 400 19px/1.2 var(--serif); color: #a6dcc7; }
+  .is-pro ul { list-style: none; margin: 14px 0 0; padding: 0; }
+  .is-pro li { padding: 9px 0; border-top: 1px solid rgba(255, 255, 255, 0.13); font: 500 13.5px/1.45 var(--sans); color: rgba(255, 255, 255, 0.72); }
+  .is-pro li b { display: block; font-weight: 600; color: #fff; }
+  .is-pro li:last-child { padding-bottom: 0; }
+  .is-pro .short { display: none; }
 
   .pick { margin-top: 28px; }
   .pick h2 { margin: 0 0 12px; color: var(--ink-2); font: 600 14px/1.3 var(--sans); }
@@ -74,6 +84,12 @@
     .days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .chipb { min-width: 0; padding: 10px 4px; }
     .times { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .is-pro { gap: 13px; margin-top: 22px; padding: 14px; border-radius: 22px; }
+    .is-pro img { width: 64px; height: 64px; box-shadow: 0 0 0 2.5px #a6dcc7; }
+    .is-pro h2 { margin-top: 7px; font-size: 17px; }
+    .is-pro .r { font-size: 18px; }
+    .is-pro ul { display: none; }
+    .is-pro .short { display: block; margin-top: 8px; font: 500 12.5px/1.45 var(--sans); color: rgba(255, 255, 255, 0.72); }
   }
 </style>
 <script src="/src.js"></script>
@@ -96,7 +112,7 @@
 (function () {
   'use strict';
 
-  // Booking the 45-minute session with the plan's clinical nutritionist
+  // Booking the one-on-one appointment with the plan's clinical nutritionist
   // (2026-12-24), opened from Bud's "Book my session" button on WhatsApp with
   // that person's own link (?t=). Bud's server decides everything here: who
   // the link is, whether their blood report is in, and which times are free
@@ -110,6 +126,9 @@
   var SAMPLE = !LIVE && !API ? (params.get('sample') || 'open') : '';
   var t = (params.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
   var ME = LIVE ? '/me' : '/me.html';
+  // Their report opens on their Bud page, behind a code sent to their WhatsApp
+  // (owner, 2026-12-25), scrolled to the report itself.
+  var REPORT = ME + '#blood-report';
   var WA_BUD = 'https://wa.me/15672352765';
   var WA_TEAM = 'https://wa.me/919041926882';
 
@@ -126,10 +145,6 @@
   function words(v, opts) { opts.timeZone = 'UTC'; return utc(v).toLocaleDateString('en-IN', opts); }
   function longDay(v) { return words(v, { weekday: 'long' }) + ', ' + words(v, { day: 'numeric', month: 'long' }); }
   function shortDay(v) { return words(v, { weekday: 'short' }) + ' ' + words(v, { day: 'numeric', month: 'short' }); }
-  function endOf(hhmm) {
-    var p = hhmm.split(':'), m = +p[0] * 60 + +p[1] + (d.minutes || 45), h = Math.floor(m / 60);
-    return (h % 12 || 12) + ':' + String(m % 60).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM');
-  }
 
   function post(path, body) {
     return fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
@@ -145,11 +160,17 @@
   }
   function comma() { return d && d.first_name ? ', ' + esc(d.first_name) : ''; }
   function person() {
-    var n = d.nutritionist || {};
-    return '<div class="person"><img src="' + esc(n.photo) + '" alt="" width="56" height="56"><div><b>' + esc(n.name) + '</b><small>' + esc(n.role) + '</small></div></div>';
+    return '<div class="is-pro"><img src="/img/nutritionist-konanki-amala.jpg" alt="Ms. Konanki Amala" width="320" height="320"><div>' +
+      '<div class="k">Your clinical nutritionist</div><h2>Ms. Konanki Amala</h2><div class="r">Clinical Nutritionist</div>' +
+      '<ul><li><b>MSc in Nutrition and Dietetics</b>Gold Medalist, Mother Teresa Women’s University</li>' +
+      '<li><b>Previously</b>Sakra World Hospital · Vydehi Institute of Medical Sciences</li></ul>' +
+      '<div class="short">MSc in Nutrition and Dietetics · Gold Medalist<br>Previously Sakra World Hospital, Vydehi Institute</div>' +
+      '</div></div>';
   }
   function waButton() { return '<a class="btn" href="' + WA_BUD + '">Back to WhatsApp</a>'; }
-  function reportLine() { return '<p class="alt">Your blood report is on <a class="link" href="' + ME + '">your Bud page</a>.</p>'; }
+  // Only when there is a report to open: a plan can be marked "report ready"
+  // before the file is added.
+  function reportLine() { return d.report === false ? '' : '<p class="see"><a class="link" href="' + REPORT + '">Click here to see your blood report</a></p>'; }
 
   function dayOf(v) { return (d.days || []).filter(function (x) { return x.day === v; })[0]; }
   function dayChips() {
@@ -174,20 +195,20 @@
     if (!dayOf(pick.day)) pick.day = d.days[0].day;
     if (!dayOf(pick.day).times.some(function (x) { return x.time === pick.time; })) pick.time = '';
     show('<h1>' + (changing ? 'Pick a new time' : 'Book your session') + comma() + '.</h1>' +
-      '<p class="lede">' + (d.minutes || 45) + ' minutes with your clinical nutritionist. She’ll go through your report and assessment with you.</p>' +
-      person() +
+      '<p class="lede">Your one-on-one appointment with our clinical nutritionist. She’ll go through your blood test and wellness assessment, and create a plan to help you meet your goals.</p>' +
+      reportLine() + person() +
       '<div class="pick"><h2 id="l-day">Day</h2><div class="days" role="group" aria-labelledby="l-day">' + dayChips() + '</div></div>' +
       '<div class="pick"><h2 id="l-time">Time</h2><div class="times" role="group" aria-labelledby="l-time">' + timeChips() + '</div></div>' +
       '<p class="fine">India time. It’s a video call.</p>' +
       '<div id="err">' + (error ? '<p class="err" role="alert">' + esc(error) + '</p>' : '') + '</div>' +
       '<button type="button" class="btn" data-act="book">' + (changing ? 'Move my session' : 'Book my session') + '</button>' +
-      (changing ? '<p class="alt"><button type="button" class="link" data-act="keep">Keep ' + esc(shortDay(d.booked.day) + ', ' + d.booked.label) + '</button></p>' : reportLine()));
+      (changing ? '<p class="alt"><button type="button" class="link" data-act="keep">Keep ' + esc(shortDay(d.booked.day) + ', ' + d.booked.label) + '</button></p>' : ''));
   }
 
   function renderBooked() {
     show('<h1>You’re booked' + comma() + '.</h1>' +
-      '<p class="lede">We’ll send you the video call link on WhatsApp before it starts.</p>' +
-      '<div class="slot"><b>' + esc(longDay(d.booked.day)) + '</b><span>' + esc(d.booked.label) + ' to ' + esc(endOf(d.booked.time)) + ', India time</span><span>With ' + esc((d.nutritionist || {}).name) + '</span></div>' +
+      '<p class="lede">We’ll send you the video call link on WhatsApp before it starts.</p>' + reportLine() +
+      '<div class="slot"><b>' + esc(longDay(d.booked.day)) + '</b><span>' + esc(d.booked.label) + ', India time</span><span>With ' + esc((d.nutritionist || {}).name) + '</span></div>' +
       waButton() +
       '<p class="alt">Can’t make it? <button type="button" class="link" data-act="change">Change the time</button></p>');
   }
@@ -276,7 +297,7 @@
     var all = [['14:30', '2:30 PM'], ['15:15', '3:15 PM'], ['16:00', '4:00 PM'], ['16:45', '4:45 PM']];
     var days = ['2026-12-27', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-03', '2027-01-05', '2027-01-06'];
     return {
-      state: kind, first_name: 'Asha', minutes: 45,
+      state: kind, first_name: 'Asha', minutes: 45, report: true,
       nutritionist: { name: 'Ms. Konanki Amala', role: 'Clinical nutritionist', photo: '/img/nutritionist-konanki-amala.jpg' },
       booked: kind === 'booked' || kind === 'past' ? { day: '2026-12-27', time: '14:30', label: '2:30 PM' } : null,
       days: days.map(function (v, i) {
