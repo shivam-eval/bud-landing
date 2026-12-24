@@ -654,10 +654,9 @@
     }).join('') + '</ol>';
   }
 
-  // How she helps through the whole plan: the payment page's approved lines
-  // (report.html, stepsHtml), with one change. There "day 0" is her first
-  // call; here Day 0 is the day they paid, so the first call is named instead.
-  var NUT_TRACK = 'she tracks your food, supplements and workouts, and nudges you or adjusts your plan whenever needed.';
+  // Her role, and nothing about calls or dates (owner, 2026-12-25): the steps
+  // above already say when, and the blood report is on this same page. The
+  // words are the booking page's and the payment page's.
   function nutritionistCard(p) {
     var n = p.nutritionist || {};
     var person = function (under) {
@@ -665,10 +664,10 @@
         '<div><b>' + esc(n.name || 'Your nutritionist') + '</b><small>' + esc(under) + '</small></div></div>';
     };
     if (!p.note) {
-      var first = p.blood ? 'A call once your blood report is in' : 'A call at the start';
       return '<article class="card"><div class="card-h"><h2>Your clinical nutritionist' + (p.days >= 90 ? ', with you all 3 months' : '') + '</h2></div>' +
         person('MSc in Nutrition and Dietetics') +
-        '<p class="plain">' + first + (p.checkin_on ? ', and another at day 45. In between, ' : '. After that, ') + NUT_TRACK + '</p></article>';
+        '<p class="plain">Goes through your ' + (p.blood ? 'blood test and ' : '') + 'wellness assessment, and creates a plan to help you meet your goals.</p>' +
+        '<p class="plain">Tracks your food, supplements and workouts, and nudges you or adjusts your plan whenever needed.</p></article>';
     }
     var rx = (p.note.supplements || []).length
       ? '<h3 class="sub">' + (p.supplements === false ? 'Supplements to buy' : 'Your supplements') + '</h3><ul class="rx">' + p.note.supplements.map(function (s) {
