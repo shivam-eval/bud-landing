@@ -107,8 +107,56 @@
   .track-meta span.mid { text-align: center; }
   .track-meta b { display: block; color: var(--ink); font: 600 14px/1.35 var(--sans); }
 
-  .dash { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 24px; margin-top: 44px; align-items: start; }
-  .col-l { position: sticky; top: 84px; }
+  /* ---------- the green band at the top of the plan (2026-12-25) ----------
+     The report page's own band (report.html .band, .wish): what they want in
+     three months, the day they are on, and the one next step. */
+  .band { --band: #0f3a30; --band-ink: #eef4f1; --band-muted: rgba(238, 244, 241, 0.62); --band-hair: rgba(238, 244, 241, 0.14);
+    padding: 44px 0 52px; background: var(--band); color: var(--band-ink); }
+  .band .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 72px; align-items: start; }
+  .band .hello { color: var(--band-muted); }
+  .band .label { color: var(--band-muted); font: 500 12.5px/1.3 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; }
+  .wish { margin-top: 30px; }
+  .wish-p { margin: 12px 0 0; font: 400 clamp(29px, 3.4vw, 36px)/1.16 var(--serif); color: var(--band-ink); }
+  .wish-own { margin-top: 6px; font-style: italic; }
+  .wish-n { margin: 14px 0 0; color: var(--band-muted); font-size: 15px; line-height: 1.5; }
+  .ask { margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--band-hair); }
+  .ask p { margin: 0; font: 400 24px/1.2 var(--serif); }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .pills button { min-height: 42px; padding: 0 16px; border: 1px solid rgba(238, 244, 241, 0.3); border-radius: 99px; background: none; color: var(--band-ink); font: 600 14.5px/1 var(--sans); cursor: pointer; }
+  .pills button[aria-pressed="true"] { border-color: var(--band-ink); background: var(--band-ink); color: #0f3a30; }
+  .ask .save { margin-top: 16px; }
+  .band .day { margin-top: 34px; padding-top: 28px; border-top: 1px solid var(--band-hair); }
+  .band .day h1 { font-size: clamp(52px, 6vw, 68px); }
+  .band .day h1.ended { font-size: clamp(34px, 4.6vw, 46px); }
+  .band .day span { color: var(--band-muted); }
+  .band .track { margin-top: 20px; background: rgba(238, 244, 241, 0.16); }
+  .band .track i { background: #7cc6a8; }
+  .band .track .m { background: var(--band-ink); opacity: 0.5; }
+  .band .track-meta { color: var(--band-muted); }
+  .band .track-meta b { color: var(--band-ink); }
+  .next h2 { margin: 12px 0 0; max-width: 15ch; font: 400 clamp(36px, 4.4vw, 48px)/1.04 var(--serif); letter-spacing: -0.01em; }
+  .next .when { margin: 12px 0 0; color: var(--band-muted); font-size: 16.5px; }
+  .band .btn { margin-top: 24px; background: var(--band-ink); color: #0f3a30; }
+  .band .btn:hover { background: #fff; }
+  .band .link { color: #a6dcc7; }
+  .next .change { display: inline-block; margin-top: 16px; }
+  .band .flow { margin-top: 34px; }
+  .band .flow li { grid-template-columns: 28px minmax(0, 1fr); gap: 16px; padding: 16px 0; border-top: 1px solid var(--band-hair); }
+  .band .flow li:last-child { padding-bottom: 16px; border-bottom: 1px solid var(--band-hair); }
+  .band .flow li::before { display: none; }
+  .band .flow .node { width: 28px; height: 28px; margin: 0; background: none; box-shadow: inset 0 0 0 1px rgba(238, 244, 241, 0.3); font: 600 12.5px/1 var(--sans); }
+  .band .flow .is-done .node { background: rgba(124, 198, 168, 0.2); color: #a6dcc7; box-shadow: none; }
+  .band .flow .is-now .node { background: var(--band-ink); color: #0f3a30; box-shadow: none; }
+  .band .flow .is-now .node::after { display: none; }
+  .band .flow b { color: var(--band-ink); line-height: 28px; }
+  .band .flow .is-later b { color: var(--band-muted); }
+  .band .flow .tag, .band .flow .tag.soft { color: #a6dcc7; }
+  .band .flow li > div > span { margin-top: 0; color: var(--band-muted); }
+  .ask-err { margin: 14px 0 0; color: #f0b9a8; font-size: 15px; }
+  .band .fold { color: #a6dcc7; }
+  .band .fold span { color: var(--band-muted); }
+
+  .dash { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; margin-top: 44px; align-items: start; }
   #blood-report { scroll-margin-top: 84px; }
   .card { padding: 30px 32px; border: 1px solid var(--hair); border-radius: 24px; background: var(--surface); }
   .card + .card { margin-top: 20px; }
@@ -125,7 +173,7 @@
   .gift-plan .track { margin: 16px 0 6px; }
   .card p.plain.small { font-size: 13.5px; color: var(--muted); }
   .card-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
-  .card-h h2 { margin: 0; font: 400 30px/1.1 var(--serif); letter-spacing: -0.01em; }
+  .card-h h2 { margin: 0; font: 400 30px/1.1 var(--serif); letter-spacing: -0.01em; text-wrap: balance; }
   .card-h .muted, .card-h .link { font-size: 14px; white-space: nowrap; }
   .card-sub { margin: 8px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
   .card p.plain { margin: 16px 0 0; color: var(--ink-2); font-size: 15.5px; }
@@ -172,6 +220,7 @@
   .rb .ok { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: #c4ddd1; }
   .rb .pt { position: absolute; top: 50%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; box-shadow: 0 0 0 2.5px #fff; background: var(--good); }
   .rb .pt.low, .rb .pt.high { background: var(--warn); }
+  .dot.normal { display: none !important; }
   .dot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; display: inline-block; }
   .dot.good { background: var(--good); } .dot.fair { background: var(--fair); } .dot.warn, .dot.low, .dot.high { background: var(--warn); } .dot.neutral { background: var(--muted); }
 
@@ -181,7 +230,7 @@
   .wk i.t { box-shadow: inset 0 0 0 1.5px var(--green); }
   .wk i.y.t { box-shadow: none; }
   .wk span { margin-left: 8px; color: var(--ink-2); font-size: 15px; }
-  .mx { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 36px; margin: 26px 0 0; padding: 0; list-style: none; }
+  .mx { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; margin: 26px 0 0; padding: 0; list-style: none; }
   .area-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
   .area-top b { font: 600 15.5px/1.2 var(--sans); }
   .area-top span { font-size: 13px; color: var(--muted); white-space: nowrap; }
@@ -207,14 +256,25 @@
   .preview { position: fixed; right: 16px; bottom: 16px; z-index: 30; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 100px; background: #fff8dc; border: 1px solid #e6cf86; font: 600 12px/1 var(--sans); color: #6b5512; }
   .preview a { color: inherit; }
 
+  .band .fold { display: block; margin-top: 30px; }
+  .band .flow .is-done:not(.keep) { display: none; }
+  .band .journey.open .flow .is-done, .band .journey.open .flow li { display: grid; }
+  .band .journey.open .fold { display: none; }
   @media (max-width: 900px) {
-    .dash { grid-template-columns: 1fr; }
-    .col-l { position: static; }
+    .dash { grid-template-columns: minmax(0, 1fr); }
+    .band { padding: 26px 0 36px; }
+    .band .wrap { display: flex; flex-direction: column; align-items: stretch; }
+    .band .l { display: contents; }
+    .band .next { order: 1; }
+    .band .ask { order: 2; margin-top: 34px; padding-top: 0; border-top: 0; }
+    .next { margin-top: 34px; padding-top: 30px; border-top: 1px solid var(--band-hair); }
   }
   @media (max-width: 560px) {
     .wrap { padding: 0 18px; }
     .card { padding: 24px 20px; }
-    .mx { grid-template-columns: 1fr; }
+    .mk .w { justify-content: flex-end; }
+    .mk .v { text-align: right; }
+    .wk span { flex: 0 0 100%; margin: 4px 0 0; }
     .mk li { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 14px; }
     .mk .rb { grid-column: 1 / -1; }
     .who .nm { display: none; }
@@ -572,7 +632,7 @@
 
   // `sessionT` opens the booking page for their session with the nutritionist
   // (2026-12-24), once their blood report is in - never in a gift's steps.
-  function stepsHtml(steps, theirs, sessionT) {
+  function stepsHtml(steps, theirs, sessionT, inBand) {
     var doneCount = steps.filter(function (s) { return s.state === 'done'; }).length;
     var lastDone = -1;
     steps.forEach(function (s, i) { if (s.state === 'done') lastDone = i; });
@@ -586,22 +646,29 @@
       if (s.action === 'address' && st !== 'done') act = '<button type="button" class="link act" data-act="book">Add your address</button>';
       if (s.action === 'send_report' && st !== 'done') act = '<a class="link act" href="' + WA_TEAM + '?text=' + encodeURIComponent('Hi, here’s my blood report for my Bud plan.') + '">Send it on WhatsApp</a>';
       if (sessionT && st !== 'done' && (s.action === 'session' || s.action === 'session_change')) act = '<a class="link act" href="' + (LIVE ? '/session' : '/session.html') + '?t=' + encodeURIComponent(sessionT) + '">' + (s.action === 'session' ? 'Pick a day and time' : 'Change the time') + '</a>';
+      if (inBand && st === 'now') { act = ''; s = { title: s.title, state: st }; }
       return '<li class="is-' + st + (i === lastDone ? ' keep' : '') + '"' + (st === 'now' ? ' aria-current="step"' : '') + '>' +
-        '<span class="node" aria-hidden="true">' + (st === 'done' ? CHECK : '') + '</span>' +
+        '<span class="node" aria-hidden="true">' + (st === 'done' ? CHECK : inBand ? i + 1 : '') + '</span>' +
         '<div><b>' + (st === 'done' ? '<span class="sr">Done: </span>' : '') + esc(s.title) + tag + '</b>' +
         (s.detail && !(act && s.detail === 'Pick a day and a time.') ? '<span>' + esc(s.detail) + '</span>' : '') + act + '</div></li>';
     }).join('') + '</ol>';
   }
 
+  // How she helps through the whole plan: the payment page's approved lines
+  // (report.html, stepsHtml), with one change. There "day 0" is her first
+  // call; here Day 0 is the day they paid, so the first call is named instead.
+  var NUT_TRACK = 'she tracks your food, supplements and workouts, and nudges you or adjusts your plan whenever needed.';
   function nutritionistCard(p) {
     var n = p.nutritionist || {};
-    var person = '<div class="person"><img src="' + esc(n.photo || '/img/nutritionist-konanki-amala.jpg') + '" alt="">' +
-      '<div><b>' + esc(n.name || 'Your nutritionist') + '</b><small>' + esc(n.role || 'Clinical nutritionist') + '</small></div></div>';
+    var person = function (under) {
+      return '<div class="person"><img src="' + esc(n.photo || '/img/nutritionist-konanki-amala.jpg') + '" alt="">' +
+        '<div><b>' + esc(n.name || 'Your nutritionist') + '</b><small>' + esc(under) + '</small></div></div>';
+    };
     if (!p.note) {
-      return '<article class="card"><div class="card-h"><h2>Your nutritionist</h2></div>' + person +
-        '<p class="plain">' + (!p.blood ? 'Goes through your assessment with you, and prescribes your supplements.'
-                              : p.supplements === false ? 'Reads your blood report and your assessment, sets your food plan and suggests the supplements to take.'
-                              : 'Reads your blood report and your assessment, and prescribes your supplements.') + '</p></article>';
+      var first = p.blood ? 'A call once your blood report is in' : 'A call at the start';
+      return '<article class="card"><div class="card-h"><h2>Your clinical nutritionist' + (p.days >= 90 ? ', with you all 3 months' : '') + '</h2></div>' +
+        person('MSc in Nutrition and Dietetics') +
+        '<p class="plain">' + first + (p.checkin_on ? ', and another at day 45. In between, ' : '. After that, ') + NUT_TRACK + '</p></article>';
     }
     var rx = (p.note.supplements || []).length
       ? '<h3 class="sub">' + (p.supplements === false ? 'Supplements to buy' : 'Your supplements') + '</h3><ul class="rx">' + p.note.supplements.map(function (s) {
@@ -609,7 +676,7 @@
         }).join('') + '</ul>'
       : '';
     return '<article class="card"><div class="card-h"><h2>From your nutritionist</h2>' + (p.note.on ? '<span class="muted">' + esc(p.note.on) + '</span>' : '') + '</div>' +
-      person + '<p class="quote">“' + esc(p.note.text) + '”</p>' + rx + '</article>';
+      person(n.role || 'Clinical nutritionist') + '<p class="quote">“' + esc(p.note.text) + '”</p>' + rx + '</article>';
   }
 
   function checkinCard(p) {
@@ -656,6 +723,55 @@
     return '<article class="card"><div class="card-h"><h2>Last 7 days</h2><span class="muted">From what you log on WhatsApp</span></div>' + dots + mx + sg + '</article>';
   }
 
+  // ---------- the green band: what they want, the day, the next step ----------
+  // Labels as on assessment.html and in Bud's app/services/assessment.py.
+  var FEEL = { energy: 'More energy', sleep: 'Better sleep', lighter: 'Feel lighter', bloating: 'Less bloating', stronger: 'Stronger', focus: 'Sharper focus' };
+  var GOALS = { overall: 'Overall Health & Nutrition', energy: 'Energy & Focus', weight: 'Weight & Metabolic Health', gut: 'Gut & Digestive Health',
+    sleep: 'Sleep & Stress Management', strength: 'Strength & Physical Recovery', ageing: 'Healthy Ageing & Prevention' };
+  var asked = [], askedErr = '';
+  function wishHtml(d) {
+    var a = (d.assessment && d.assessment.answers) || {};
+    var goals = (a.goals || []).map(function (k) { return k === 'other' ? String(a.goals_other || '').trim() : GOALS[k]; }).filter(Boolean);
+    var feel = (a.feel || []).map(function (k) { return FEEL[k]; }).filter(Boolean);
+    var own = String(a.feel_words || '').trim();
+    var with_ = '<p class="wish-n">That’s what your clinical nutritionist and I work towards with you.</p>';
+    if (feel.length || own) {
+      return '<div class="wish"><div class="label">' + (d.plan.ended ? 'You wanted' : 'In three months, you want') + '</div>' +
+        (feel.length ? '<p class="wish-p">' + esc(feel.join(' · ')) + '</p>' : '') +
+        (own ? '<p class="wish-p wish-own">“' + esc(own) + '”</p>' : '') +
+        (goals.length ? '<p class="wish-n">Your goals: ' + esc(goals.join(', ')) + '</p>' : with_) + '</div>';
+    }
+    if (!goals.length) return '';
+    return '<div class="wish"><div class="label">Your goals</div>' + goals.map(function (g, i) { return '<p class="wish-p"' + (i ? ' style="margin-top:4px"' : '') + '>' + esc(g) + '</p>'; }).join('') + with_ + '</div>';
+  }
+  // Asked here only of somebody whose assessment never asked it (before
+  // 2026-12-24), or who skipped it. Below the steps: the next step comes first.
+  function askHtml(d) {
+    var a = d.assessment && d.assessment.answers;
+    if (!a || d.plan.ended || (a.feel || []).length || String(a.feel_words || '').trim()) return '';
+    return '<div class="ask"><p>What would you like to feel different in three months?</p><div class="pills">' + Object.keys(FEEL).map(function (k) {
+      return '<button type="button" data-act="feel" data-v="' + k + '" aria-pressed="' + (asked.indexOf(k) >= 0) + '">' + FEEL[k] + '</button>';
+    }).join('') + '</div>' + (asked.length ? '<button type="button" class="btn save" data-act="feel-save">Save</button>' : '') +
+      (askedErr ? '<p class="ask-err" role="alert">' + esc(askedErr) + '</p>' : '') + '</div>';
+  }
+  function nextHtml(p, first) {
+    var s = p.steps.filter(function (x) { return x.state === 'now'; })[0];
+    if (!s || p.ended) return '';
+    var url = (LIVE ? '/session' : '/session.html') + '?t=' + encodeURIComponent(p.session_t || '');
+    var head = s.title + '.', when = s.detail || '', act = '', label = 'Your next step';
+    // A step they are waiting on is not done yet, so its title ("Blood report
+    // ready") cannot be said back as the heading.
+    var wait = { sample: 'We collect your blood sample next.', report: 'Your blood report is on its way.', consult: 'Your nutritionist consultation is next.',
+      supplements: 'Your supplements are ' + (s.detail ? 'on their way.' : 'next.') }[s.key];
+    if (wait && !s.action) { head = wait; label = 'What happens next'; if (s.key === 'supplements') when = ''; }
+    if (s.action === 'session' && p.session_t) { head = first ? first + ', meet your nutritionist.' : 'Meet your nutritionist.'; when = ''; act = '<a class="btn" href="' + url + '">Pick a day and time</a>'; }
+    else if (s.action === 'session_change' && p.session_t) { head = 'You’re meeting your nutritionist.'; act = '<a class="link change" href="' + url + '">Change the time</a>'; }
+    else if (s.action === 'book') { head = 'Book your home blood test.'; when = ''; act = '<button type="button" class="btn" data-act="book">Pick a day and time</button>'; }
+    else if (s.action === 'address') { head = 'Where should your supplements go?'; when = ''; act = '<button type="button" class="btn" data-act="book">Add your address</button>'; }
+    else if (s.action === 'send_report') { act = '<a class="btn" href="' + WA_TEAM + '?text=' + encodeURIComponent('Hi, here’s my blood report for my Bud plan.') + '">Send it on WhatsApp</a>'; }
+    return '<div class="label">' + label + '</div><h2>' + esc(head) + '</h2>' + (when ? '<p class="when">' + esc(when) + '</p>' : '') + act;
+  }
+
   function renderPlan(d) {
     var p = d.plan;
     setWho(signOutLink());
@@ -669,12 +785,14 @@
       (three ? '<span class="mid"><b>Day 45 check-in</b>' + esc(p.checkin_on) + '</span>' : '') +
       '<span><b>Day ' + p.days + '</b>' + esc(p.ends_on) + '</span>';
     main.innerHTML =
-      '<section class="wrap dash-hero"><p class="hello">' + greeting() + (d.first_name ? ', ' + esc(d.first_name) : '') + '</p>' + hero +
+      '<section class="band"><div class="wrap"><div class="l">' +
+        '<p class="hello">' + greeting() + (d.first_name ? ', ' + esc(d.first_name) : '') + '</p>' + wishHtml(d) + hero +
         '<div class="track" aria-hidden="true"><i style="width:' + (p.ended ? 100 : pct) + '%"></i>' + (three ? '<span class="m" style="left:50%"></span>' : '') + '</div>' +
-        '<div class="track-meta">' + meta + '</div></section>' +
-      '<div class="wrap dash">' +
-        '<div class="col-l"><article class="card journey"><div class="card-h"><h2>Your plan</h2></div>' + stepsHtml(p.steps, false, p.session_t) + '</article></div>' +
-        '<div class="col-r">' + nutritionistCard(p) + reportCard(p) + checkinCard(p) + weekCard(p) + '</div>' +
+        '<div class="track-meta">' + meta + '</div>' + askHtml(d) + '</div>' +
+        '<div class="next journey">' + nextHtml(p, d.first_name) + stepsHtml(p.steps, false, p.session_t, true) + '</div>' +
+      '</div></section>' +
+      '<div class="wrap dash"><div>' + (p.note ? nutritionistCard(p) + reportCard(p) : reportCard(p) || nutritionistCard(p)) + '</div>' +
+        '<div>' + (!p.note && reportCard(p) ? nutritionistCard(p) : '') + checkinCard(p) + weekCard(p) + '</div>' +
       '</div>' +
       '<section class="cta-band"><div class="wrap"><div><h2>Log today’s meals on WhatsApp.</h2><p>Everything you send Bud shows up here.</p></div>' +
         '<div class="acts"><a class="btn btn-light" href="' + WA_BUD + '">Open Bud on WhatsApp</a><a class="t" href="' + WA_TEAM + '">Message our team</a></div></div></section>' +
@@ -804,6 +922,24 @@
     renderSignIn();
   }
 
+  // Their three-month answer, for somebody whose assessment never asked it.
+  function saveFeel(btn) {
+    var s = session(), picked = asked.slice();
+    btn.disabled = true;
+    var done = function (res) {
+      if (!res.ok) {
+        if (res.status === 401) return loadPage();
+        askedErr = 'That didn’t save. Please try again.';
+        var y = window.scrollY; renderPlan(data); window.scrollTo(0, y);
+        return;
+      }
+      data.assessment.answers.feel = (res.data && res.data.feel) || picked; asked = []; askedErr = '';
+      renderPlan(data); window.scrollTo(0, 0);
+    };
+    if (!API) return done({ ok: true });
+    post('/me/feel', { session: s, feel: picked }).then(done);
+  }
+
   function openFile(btn) {
     var s = session();
     if (!s || !API) return;
@@ -841,6 +977,13 @@
     if (act === 'report') return toReport(data.assessment, null, data);
     if (act === 'book') return toReport(data.assessment, data.plan && data.plan.book, data);
     if (act === 'file') return openFile(t);
+    if (act === 'feel') {
+      var k = t.getAttribute('data-v'), at = asked.indexOf(k);
+      if (at >= 0) asked.splice(at, 1); else asked.push(k);
+      var y = window.scrollY; renderPlan(data); window.scrollTo(0, y);
+      return;
+    }
+    if (act === 'feel-save') return saveFeel(t);
     if (act === 'gift-file') return giftFile(t);
     if (act === 'gift-copy') {
       var url = t.getAttribute('data-url') || '';
