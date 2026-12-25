@@ -25,18 +25,17 @@ journey is Assess, Understand, Personalise, Act, Track and Improve.
   2. Testing - a home blood test, booked after the assessment (in India).
   3. Personalised plan - the assessment and test results are used to create
      an individual nutrition and wellness plan.
-  4. Expert support - a clinical nutritionist consultation, which includes
-     supplement recommendations. In India there are two 3-month plans: Bud
-     Pro, with consultations at day 0 and day 45 and the prescribed
-     supplements delivered for all 3 months, and Bud Starter, with one
-     consultation at day 0 and supplements the person buys themselves.
+  4. Expert support - a one-on-one with a clinical nutritionist, who examines
+     the wellness assessment and blood report and guides the person towards
+     their goal. In India this is Bud Check: a home blood test with 60+
+     markers, the clinical nutritionist and 2 months of Bud on WhatsApp.
      Outside India there is one 3-month plan, with supplements delivered.
   5. Daily tracking - food and macros, supplement adherence, physical
      activity through wearables, nudges and reminders, through Bud.
-  6. 45-day check-in (Bud Pro) and 90-day retesting - a nutritionist reviews progress,
-     adherence, energy and feedback at 45 days, and relevant tests are
-     repeated at 90 days where clinically appropriate and the results
-     compared. The revised plan then goes back into daily tracking.
+  6. 45-day check-in and 90-day retesting, for people whose report shows
+     something to work on - a nutritionist reviews progress, adherence,
+     energy and feedback at 45 days, and relevant tests are repeated at 90
+     days and the results compared. The revised plan then goes back into daily tracking.
 
 ## The health assessment
 

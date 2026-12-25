@@ -417,9 +417,9 @@
   // What can be gifted: Bud Pro, at the website's price (owner, 2026-12-17;
   // until then the 1-month and 3-month plans). Bud's server holds the same
   // figures in app/services/health_plan.py and charges them; a test reads
-  // this block and fails on any difference, so change the two together.
+  // this block and fails on any difference, so change the two together. The
+  // price has no end date (owner, 2026-12-25); `regular` is only shown.
   // ======================================================================
-  var OFFER_ENDS = new Date('2026-12-31T23:59:59+05:30');
   var PLANS = {
     pro: { months: 3, title: 'Bud Pro · 3 months', price: 6999, regular: 9000, cur: 'INR' }
   };
@@ -430,8 +430,7 @@
   var landing = document.getElementById('landing');
   var flow = document.getElementById('flow');
 
-  function offerOn() { return Date.now() < OFFER_ENDS.getTime(); }
-  function total(key) { return offerOn() ? PLANS[key].price : PLANS[key].regular; }
+  function total(key) { return PLANS[key].price; }
   function inr(n) { return '₹' + Number(n).toLocaleString('en-IN'); }
   // What a month costs, rounded down as the report page and Bud on WhatsApp
   // say it (paywall.monthly_price): ₹6,999 over 3 months is ₹2,333.
@@ -467,7 +466,7 @@
   // One plan to gift (Bud Pro), shown as chosen with nothing to pick.
   function optionsHtml() {
     var key = 'pro', p = PLANS[key];
-    return '<div class="opt on solo"><b>' + esc(p.title) + '</b><span class="p">' + (offerOn() ? '<s>' + inr(monthly(p.regular, key)) + '</s>' : '') +
+    return '<div class="opt on solo"><b>' + esc(p.title) + '</b><span class="p">' + '<s>' + inr(monthly(p.regular, key)) + '</s>' +
       '<strong>' + inr(monthly(total(key), key)) + '</strong><small> /month</small></span></div>';
   }
 

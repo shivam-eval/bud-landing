@@ -307,7 +307,7 @@
   // ======================================================================
   // Where things are. On mybud.life the page talks to Bud's server; anywhere
   // else (a local preview) it uses ?api=<server>, or with none, sample data
-  // picked by ?sample=plan|report|partway|none.
+  // picked by ?sample=plan|fresh|check|ninety|report|partway|none.
   // ======================================================================
   var LIVE = /(^|\.)mybud\.life$/.test(location.hostname);
   var params = new URLSearchParams(location.search);
@@ -666,11 +666,15 @@
     if (!p.note) {
       return '<article class="card"><div class="card-h"><h2>Your clinical nutritionist' + (p.days >= 90 ? ', with you all 3 months' : '') + '</h2></div>' +
         person('MSc in Nutrition and Dietetics') +
-        '<p class="plain">Goes through your ' + (p.blood ? 'blood test and ' : '') + 'wellness assessment, and creates a plan to help you meet your goals.</p>' +
-        '<p class="plain">Tracks your food, supplements and workouts, and nudges you or adjusts your plan whenever needed.</p></article>';
+        // Bud Check (2026-12-25): the payment page's own words for what she does.
+        (p.key === 'check'
+          ? '<p class="plain">Examines your wellness assessment and blood report, and guides you towards your goal.</p>' +
+            '<p class="plain">Sees what you log on WhatsApp, and supports you when you need her.</p></article>'
+          : '<p class="plain">Goes through your ' + (p.blood ? 'blood test and ' : '') + 'wellness assessment, and creates a plan to help you meet your goals.</p>' +
+            '<p class="plain">Tracks your food, supplements and workouts, and nudges you or adjusts your plan whenever needed.</p></article>');
     }
     var rx = (p.note.supplements || []).length
-      ? '<h3 class="sub">' + (p.supplements === false ? 'Supplements to buy' : 'Your supplements') + '</h3><ul class="rx">' + p.note.supplements.map(function (s) {
+      ? '<h3 class="sub">' + (p.key === 'check' ? 'Supplements she suggests' : p.supplements === false ? 'Supplements to buy' : 'Your supplements') + '</h3><ul class="rx">' + p.note.supplements.map(function (s) {
           return '<li><b>' + esc(s.name) + '</b><span>' + esc(s.how) + '</span></li>';
         }).join('') + '</ul>'
       : '';
@@ -774,7 +778,8 @@
   function renderPlan(d) {
     var p = d.plan;
     setWho(signOutLink());
-    // A day 45 check-in: every 3-month plan but Bud Starter (2026-12-17).
+    // A day 45 check-in: every 3-month plan but Bud Starter (2026-12-17), and
+    // never Bud Check, which runs for 60 days.
     var three = !!p.checkin_on;
     var pct = Math.min(100, Math.round(p.day / p.days * 100));
     var hero = p.ended
@@ -1025,15 +1030,15 @@
             { name: 'Supplements', value: 'logged on 6 of 7 days', pct: 86, state: 'good' }, { name: 'Water', value: '2.1 of 3 L a day', pct: 70, state: 'fair' }],
           signals: [{ state: 'fair', text: 'Protein was short on 5 of 6 days, by about 16 g a day.' }, { state: 'neutral', text: 'Weight 61.2 kg, down 0.8 kg since you started.' }] } } },
     fresh: { ok: true, view: 'plan', name: 'Rohan Mehta', first_name: 'Rohan',
-      plan: { key: 'starter', title: 'Bud Starter', days: 90, blood: 'test', supplements: false, day: 0, ended: false, paid_on: 'Tue 8 Dec', ends_on: 'Mon 8 Mar', checkin_on: '',
+      plan: { key: 'check', title: 'Bud Check', days: 60, blood: 'test', supplements: false, day: 0, ended: false, paid_on: 'Sat 26 Dec', ends_on: 'Wed 24 Feb', checkin_on: '',
         steps: [
-          { key: 'assessment', title: 'Health assessment', state: 'done', detail: 'Tue 8 Dec' },
-          { key: 'paid', title: 'Plan paid', state: 'done', detail: 'Tue 8 Dec · Bud Starter' },
+          { key: 'assessment', title: 'Health assessment', state: 'done', detail: 'Sat 26 Dec' },
+          { key: 'paid', title: 'Plan paid', state: 'done', detail: 'Sat 26 Dec · Bud Check' },
           { key: 'book', title: 'Book your blood test', state: 'now', detail: 'Pick a day and a time.', action: 'book' },
           { key: 'sample', title: 'Blood sample collected', state: 'next', detail: 'At your home, fasting.' },
           { key: 'report', title: 'Blood report ready', state: 'later', detail: '' },
           { key: 'consult', title: 'Nutritionist consultation', state: 'later', detail: '' },
-          { key: 'end', title: 'Plan ends', state: 'later', detail: 'Mon 8 Mar' }
+          { key: 'end', title: 'Plan ends', state: 'later', detail: 'Wed 24 Feb' }
         ],
         nutritionist: { name: 'Ms. Konanki Amala', role: 'Clinical nutritionist', photo: '/img/nutritionist-konanki-amala.jpg' },
         note: null, checkin_note: null, week: null } },
@@ -1059,18 +1064,22 @@
   if (SAMPLES.plan) {
     SAMPLES.gifted = JSON.parse(JSON.stringify(SAMPLES.plan));
     SAMPLES.gifted.plan.gift = { from: 'Shivam', share: true, blood: false };
-    // Bud Starter a few weeks in (2026-12-17): ?sample=starter. No
-    // supplements delivered and no day 45 check-in.
-    SAMPLES.starter = JSON.parse(JSON.stringify(SAMPLES.plan));
-    var st = SAMPLES.starter.plan;
-    st.key = 'starter'; st.title = 'Bud Starter'; st.supplements = false; st.checkin_on = '';
-    st.note.text = st.note.text.replace('at day 45', 'in a month');
-    st.steps = st.steps.filter(function (x) { return x.key !== 'supplements' && x.key !== 'checkin'; });
-    st.steps.forEach(function (x) {
-      if (x.key === 'paid') x.detail = 'Mon 14 Dec · Bud Starter';
-      if (x.key === 'follow') x.detail = 'Log on WhatsApp and follow your food plan.';
-      if (x.key === 'end') x.state = 'next';
-    });
+    // Bud Check after the session, ?sample=check, and the Bud 90 bought after
+    // it, ?sample=ninety (2026-12-25): the report and her notes come with it.
+    var copy = function (d) { return JSON.parse(JSON.stringify(d)); };
+    var step = function (key, title, state, detail) { return { key: key, title: title, state: state, detail: detail || '' }; };
+    var chk = (SAMPLES.check = copy(SAMPLES.plan)).plan;
+    chk.key = 'check'; chk.title = 'Bud Check'; chk.days = 60; chk.day = 18; chk.supplements = false; chk.checkin_on = ''; chk.ends_on = 'Fri 12 Feb';
+    chk.note.text = chk.note.text.replace(' We’ll see how your energy is at day 45.', '');
+    chk.steps = [step('assessment', 'Health assessment', 'done', 'Sat 12 Dec'), step('paid', 'Plan paid', 'done', 'Mon 14 Dec · Bud Check'),
+      step('book', 'Blood test booked', 'done', 'Wed 16 Dec, 7–8 AM'), step('sample', 'Blood sample collected', 'done', 'Wed 16 Dec, at home'),
+      step('report', 'Blood report ready', 'done', 'Fri 18 Dec'), step('consult', 'Nutritionist consultation', 'done', 'Mon 21 Dec'),
+      step('follow', 'Follow your plan', 'now', 'Log on WhatsApp and follow your food plan.'), step('end', 'Plan ends', 'next', 'Fri 12 Feb')];
+    var nty = (SAMPLES.ninety = copy(SAMPLES.plan)).plan;
+    nty.key = 'ninety'; nty.title = 'Bud 90'; nty.blood = 'retest'; nty.day = 3; nty.paid_on = 'Wed 23 Dec'; nty.ends_on = 'Tue 23 Mar'; nty.checkin_on = 'Sat 6 Feb';
+    nty.steps = [step('assessment', 'Health assessment', 'done', 'Sat 12 Dec'), step('check', 'Bud Check', 'done', 'Blood test and consultation'),
+      step('paid', 'Plan paid', 'done', 'Wed 23 Dec · Bud 90'), step('supplements', 'Supplements delivered', 'now', 'On their way'),
+      step('checkin', 'Day 45 check-in', 'next', 'Sat 6 Feb'), step('retest', 'Day 90 blood test', 'later', 'Tue 23 Mar'), step('end', 'Plan ends', 'later', 'Tue 23 Mar')];
   }
 
   // ======================================================================

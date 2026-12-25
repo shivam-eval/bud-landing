@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your next 3 months · Bud</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f5f0; --surface: #ffffff; --ink: #12201b; --ink-2: #34433d; --muted: #626d68;
+    --hair: rgba(18, 32, 27, 0.11); --hair-2: rgba(18, 32, 27, 0.07);
+    --green: #1f5f4f; --green-2: #174a3e; --band: #0f3a30; --warn: #b5523a; --gold: #f1cf8b;
+    --sans: Manrope, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --serif: "Instrument Serif", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { min-height: 100svh; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; }
+  .wrap { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+  .top { position: sticky; top: 0; z-index: 20; background: rgba(247, 245, 240, 0.9); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font: 700 19px/1 var(--sans); letter-spacing: -0.02em; }
+  .logo svg { width: 26px; height: 26px; }
+  .back { color: var(--muted); font: 600 14px/1 var(--sans); text-decoration: none; }
+  .back:hover { color: var(--ink); }
+  main { flex: 1; display: flex; flex-direction: column; }
+  h1 { margin: 0; font: 400 clamp(42px, 5.6vw, 62px)/1.0 var(--serif); letter-spacing: -0.015em; text-wrap: balance; }
+  .nw, .has .nw, .next .nw { display: inline; white-space: nowrap; }
+  .lede { margin: 16px 0 0; max-width: 42ch; color: var(--ink-2); font-size: 17px; line-height: 1.55; }
+  .link { color: var(--green); font-weight: 600; text-decoration: none; }
+  .link:hover { text-decoration: underline; }
+
+  /* What we found: the numbers their report flagged, on the lab's own range. */
+  .found { padding-top: 40px; padding-bottom: 44px; }
+  .mk { max-width: 560px; margin: 28px 0 0; padding: 6px 22px 8px; list-style: none; border: 1px solid var(--hair); border-radius: 20px; background: var(--surface); }
+  .mk li { padding: 17px 0 20px; }
+  .mk li + li { border-top: 1px solid var(--hair-2); }
+  .mk .l { display: flex; align-items: baseline; gap: 10px; }
+  .mk b { font-weight: 600; }
+  .mk .v { color: var(--muted); font-size: 14.5px; }
+  .mk .w { margin-left: auto; color: var(--warn); font: 600 14px/1.3 var(--sans); }
+  .mk .b { position: relative; height: 5px; margin-top: 13px; border-radius: 5px; background: rgba(18, 32, 27, 0.08); }
+  .mk .b i { position: absolute; top: 0; bottom: 0; border-radius: 5px; background: #a9d2bf; }
+  .mk .b u { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; border: 2.5px solid #fff; background: var(--warn); }
+
+  .band { flex: 1; padding: 34px 0 48px; background: var(--band); }
+  .price { max-width: 560px; padding: 32px; border-radius: 26px; background: var(--surface); box-shadow: 0 30px 60px -40px rgba(0, 0, 0, 0.6); }
+  .price h2 { margin: 0; font: 400 36px/1.05 var(--serif); letter-spacing: -0.01em; }
+  .cost { display: flex; align-items: baseline; gap: 10px; margin-top: 12px; }
+  .cost strong { font: 700 42px/1 var(--sans); letter-spacing: -0.035em; }
+  .cost s { color: var(--muted); font: 500 20px/1 var(--sans); }
+  .has { margin: 24px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--hair-2); }
+  .has li { position: relative; padding: 14px 0 15px 30px; border-bottom: 1px solid var(--hair-2); }
+  .has svg { position: absolute; left: 0; top: 17px; width: 18px; height: 18px; color: var(--green); }
+  .has b { display: block; font: 600 16px/1.4 var(--sans); }
+  .has span { display: block; margin-top: 2px; color: var(--muted); font-size: 14.5px; line-height: 1.5; text-wrap: pretty; }
+
+  /* The 50% promise, drawn as a voucher: what they get above the tear line,
+     what we ask of them below it. */
+  .promise { position: relative; margin-top: 24px; border-radius: 20px; color: #fff; background: radial-gradient(340px 220px at 96% -12%, rgba(241, 207, 139, 0.30), transparent 66%), linear-gradient(160deg, #1b5547, #0e3128); }
+  .promise .won { padding: 24px 24px 22px; }
+  .promise .big { display: flex; align-items: flex-end; gap: 12px; }
+  .promise .big strong { color: var(--gold); font: 400 76px/0.78 var(--serif); letter-spacing: -0.03em; }
+  .promise .big em { font: 400 29px/1.0 var(--serif); font-style: normal; }
+  .promise p { margin: 16px 0 0; color: rgba(255, 255, 255, 0.86); font-size: 15.5px; line-height: 1.5; text-wrap: pretty; }
+  .promise .tear { position: relative; border-top: 1.5px dashed rgba(255, 255, 255, 0.3); }
+  .promise .tear::before, .promise .tear::after { content: ""; position: absolute; top: -10px; width: 18px; height: 18px; border-radius: 50%; background: var(--surface); }
+  .promise .tear::before { left: -9px; } .promise .tear::after { right: -9px; }
+  .promise .ask { padding: 18px 24px 22px; }
+  .promise .ask h3 { margin: 0; color: rgba(255, 255, 255, 0.72); font: 600 14px/1.4 var(--sans); }
+  .promise ul { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 11px; }
+  .promise li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 11px; align-items: center; font: 600 15px/1.4 var(--sans); }
+  .promise li svg { width: 24px; height: 24px; padding: 5px; border-radius: 50%; color: #0e3128; background: var(--gold); stroke-width: 3; }
+
+  .i { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 56px; margin-top: 24px; padding: 0 26px; border: 0; border-radius: 100px; background: var(--green); color: #fff; font: 600 16px/1.2 var(--sans); text-decoration: none; cursor: pointer; transition: background-color .2s ease; }
+  .btn:hover { background: var(--green-2); }
+  .btn:focus-visible, .link:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+  .btn:disabled { opacity: 0.55; cursor: progress; }
+  .btn svg { width: 18px; height: 18px; }
+  .terms { margin: 11px 0 0; text-align: center; color: var(--muted); font-size: 12.5px; }
+  .err { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; background: #fbeae5; color: #8a3221; font: 600 13.5px/1.45 var(--sans); }
+
+  /* After paying, and every other state: a heading, a line and what is next. */
+  .say { max-width: 640px; padding-top: 64px; padding-bottom: 88px; }
+  .say .tickb { width: 52px; height: 52px; display: grid; place-items: center; margin-bottom: 26px; border-radius: 50%; background: var(--green); color: #fff; }
+  .say .tickb svg { width: 24px; height: 24px; stroke-width: 2.4; }
+  .say .btn { width: auto; }
+  .next { margin: 34px 0 0; padding: 0; list-style: none; }
+  .next li { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 14px; padding-bottom: 22px; }
+  .next li:last-child { padding-bottom: 0; }
+  .next li::before { content: ""; position: absolute; left: 11px; top: 28px; bottom: 4px; width: 2px; background: var(--hair); }
+  .next li:last-child::before { display: none; }
+  .next .node { width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--hair); }
+  .next .on .node { box-shadow: inset 0 0 0 2px var(--green); }
+  .next b { display: block; font: 600 16px/1.45 var(--sans); }
+  .next span { display: block; color: var(--muted); font-size: 14.5px; }
+
+  .splash { display: flex; flex-direction: column; align-items: center; gap: 16px; padding-top: 22vh; }
+  .splash svg { width: 54px; height: 54px; transform-origin: 50% 90%; animation: breathe 1.8s ease-in-out infinite; }
+  .splash p { margin: 0; color: var(--ink-2); font: italic 400 24px/1.2 var(--serif); }
+  @keyframes breathe { 0%, 100% { transform: scale(0.92); opacity: 0.65; } 50% { transform: scale(1.04); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .splash svg { animation: none; } }
+
+  /* On a phone the promise sits in the card, above the button. On a laptop it
+     sits under the numbers it is about, and the card is beside both. */
+  .promise.side { display: none; max-width: 560px; }
+  .promise.side .tear::before, .promise.side .tear::after { background: var(--bg); }
+  @media (min-width: 900px) {
+    .two { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, clamp(420px, 46vw, 588px)); }
+    .two .found { padding: 64px 48px 64px max(28px, calc((100vw - 1080px) / 2 + 28px)); }
+    .two .band { padding: 56px 28px; }
+    .two .band .wrap { padding: 0; }
+    .promise.side { display: block; }
+    .price .promise { display: none; }
+  }
+  @media (max-width: 560px) {
+    .wrap { padding: 0 20px; }
+    .found { padding-top: 26px; padding-bottom: 34px; }
+    .say { padding-top: 36px; padding-bottom: 56px; }
+    .band { padding: 26px 0 34px; }
+    .price { padding: 24px 22px; }
+    .promise .won, .promise .ask { padding-left: 20px; padding-right: 20px; }
+    .promise .big strong { font-size: 68px; }
+    .promise .big em { font-size: 26px; }
+  }
+</style>
+<script src="/src.js"></script>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="Bud home">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 29V14.5" stroke="#12201b" stroke-width="2.6" stroke-linecap="round"/><path d="M16 17c0-5.6-3.4-9.7-9.8-10.6C5.3 13 8.5 17 16 17Z" fill="#25705c"/><path d="M16 14.6c.6-4.7 3.8-8 9.4-8C25.4 13 22.1 14.6 16 14.6Z" fill="#25705c" fill-opacity="0.6"/></svg>
+      Bud
+    </a>
+    <a class="back" href="https://wa.me/15672352765">Back to WhatsApp</a>
+  </div>
+</header>
+
+<main id="main" aria-live="polite"></main>
+
+<script>
+(function () {
+  'use strict';
+
+  // Bud 90, the three months after Bud Check (owner, 2026-12-25). A private
+  // page: it opens only from that person's own link (?t=), and only once our
+  // team has opened it for them after their appointment - nobody is sent it
+  // automatically and no other page names it. Bud's server decides all of
+  // that, the price included (bud: app/services/bud90.py); this page draws
+  // what it is given.
+  //
+  // Off mybud.life it uses ?api=<server>, or with none, sample data picked by
+  // ?sample=open|high|one|paid|closed|expired.
+  var LIVE = /(^|\.)mybud\.life$/.test(location.hostname);
+  var params = new URLSearchParams(location.search);
+  var API = LIVE ? 'https://api.mybud.life' : (params.get('api') || '');
+  var SAMPLE = !LIVE && !API ? (params.get('sample') || 'open') : '';
+  var KEEP = 'bud-90-v1';
+  var WA_TEAM = 'https://wa.me/919041926882?text=' + encodeURIComponent('Hi, I have a question about my next 3 months with Bud.');
+
+  // Razorpay sends them back without the token, so this tab keeps it.
+  var back = params.get('razorpay_payment_link_id') || '';
+  var t = (params.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
+  try { if (t) sessionStorage.setItem(KEEP, t); else t = sessionStorage.getItem(KEEP) || ''; } catch (e) {}
+  if (window.history && history.replaceState && location.search && LIVE) history.replaceState(null, '', location.pathname);
+
+  var main = document.getElementById('main');
+  var CHECK = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var ARROW = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function inr(n) { return '₹' + Number(n).toLocaleString('en-IN'); }
+  function post(path, body) {
+    return fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (res) { return res.json().catch(function () { return {}; }).then(function (data) { return { ok: res.ok, status: res.status, data: data || {} }; }); })
+      .catch(function () { return { ok: false, status: 0, data: {} }; });
+  }
+
+  // What it holds, and the promise with what we ask for it (owner,
+  // 2026-12-25). Bud's Terms say the same about the money back: change both.
+  var HOLDS = [
+    ['Supplements prescribed for you', 'Delivered to your home for all 3 months'],
+    ['Your clinical nutritionist, with you all 3 months', 'Examines your progress and guides you towards your goal, with a <span class="nw">one-on-one</span> consultation and re-examination at <span class="nw">day 45</span>'],
+    ['3 months of Bud on WhatsApp', 'Log meals by photo, voice or text, track supplements and workouts, get reminders'],
+    ['Blood test again on day 90', 'We test what was flagged once more, so you know what has changed in your body']
+  ];
+  var ASKS = ['Log at least 70 of the 90 days', 'Follow your plan as advised', 'Retest on time, at the same lab with us'];
+
+  // "let's bring these two up": named by how many were flagged and which way.
+  function title(name, marks) {
+    var n = marks.length, who = name ? esc(name) + ', ' : '', w;
+    if (!n) return (who ? who + 'your' : 'Your') + ' next 3 months.';
+    var lows = marks.filter(function (m) { return m.status === 'low'; }).length;
+    var way = lows === n ? 'up' : lows === 0 ? 'down' : 'back in range';
+    var these = n === 1 ? 'this' : 'these' + ({ 2: ' two', 3: ' three' }[n] || '');
+    w = (way === 'back in range' ? 'let’s get ' : 'let’s bring ') + these + ' ' + way + '.';
+    return who ? who + w : w.charAt(0).toUpperCase() + w.slice(1);
+  }
+
+  function promise(cls) {
+    return '<div class="promise' + cls + '"><div class="won"><div class="big"><strong>50%</strong><em>money<br>back</em></div>' +
+      '<p>If your body doesn’t show a change after 3 months, we give you half your money back.</p></div>' +
+      '<div class="tear"></div><div class="ask"><h3>All we ask of you</h3><ul>' + ASKS.map(function (x) { return '<li>' + CHECK + x + '</li>'; }).join('') + '</ul></div></div>';
+  }
+  function offer(d) {
+    var marks = d.flagged || [];
+    document.title = 'Your next 3 months · Bud';
+    main.innerHTML = '<div class="two"><section class="wrap found"><h1>' + title(d.first_name, marks) + '</h1>' +
+      '<p class="lede">From your blood report and your call with ' + (d.nutritionist ? '<span class="nw">' + esc(d.nutritionist) + '</span>' : 'your clinical nutritionist') + '.</p>' +
+      (marks.length ? '<ul class="mk">' + marks.map(function (m) {
+        return '<li><div class="l"><b>' + esc(m.name) + '</b><span class="v">' + esc(m.value) + (m.unit === '%' ? '%' : ' ' + esc(m.unit)) + '</span>' +
+          '<span class="w">' + (m.status === 'high' ? 'High' : 'Low') + '</span></div>' +
+          '<div class="b" role="img" aria-label="' + esc(m.range) + '"><i style="left:' + (+m.band[0]) + '%;width:' + (+m.band[1]) + '%"></i><u style="left:' + (+m.point) + '%"></u></div></li>';
+      }).join('') + '</ul>' : '') + promise(' side') +
+      '</section><section class="band"><div class="wrap"><div class="price">' +
+        '<h2>Bud 90</h2><div class="cost"><s>' + inr(d.regular) + '</s><strong>' + inr(d.price) + '</strong></div>' +
+        '<ul class="has">' + HOLDS.map(function (x) { return '<li>' + CHECK + '<b>' + x[0] + '</b><span>' + x[1] + '</span></li>'; }).join('') + '</ul>' +
+        promise('') +
+        '<div id="err"></div>' +
+        '<button type="button" class="btn" data-act="pay">Start Bud 90' + ARROW + '</button>' +
+        '<p class="terms">Secure payment by Razorpay. By paying you agree to our <a class="link" href="/terms" target="_blank" rel="noopener">Terms</a>.</p>' +
+      '</div></div></section></div>';
+  }
+
+  function say(h, p, extra, tick) {
+    main.innerHTML = '<section class="wrap say">' + (tick ? '<span class="tickb">' + CHECK + '</span>' : '') + '<h1>' + h + '</h1><p class="lede">' + p + '</p>' + (extra || '') + '</section>';
+    window.scrollTo(0, 0);
+  }
+  function paid(d) {
+    say('Welcome to the family' + (d.first_name ? ', ' + esc(d.first_name) : '') + '.', 'Your Bud 90 starts today, and we’re with you for all 3 months.',
+      '<ol class="next">' + [['Your supplements', 'On their way to you in the next 3 to 4 days.'],
+        ['Your clinical nutritionist', 'Monitors your entire progress, with a <span class="nw">one-on-one</span> consultation and re-examination at <span class="nw">day 45.</span>'],
+        ['Your blood test on day 90', 'To see what has changed.']].map(function (x, i) {
+        return '<li' + (i ? '' : ' class="on"') + '><span class="node" aria-hidden="true"></span><div><b>' + x[0] + '</b><span>' + x[1] + '</span></div></li>';
+      }).join('') + '</ol><p class="lede">Until then, keep logging with Bud on WhatsApp.</p><a class="btn" href="https://wa.me/15672352765">Back to WhatsApp</a>', true);
+  }
+  function closed() {
+    say('Nothing here yet.', 'This page opens after your appointment with your clinical nutritionist.', '<a class="btn" href="' + WA_TEAM + '">Message our team</a>');
+  }
+  function expired() {
+    say('This link has expired.', 'Ask us on WhatsApp and we’ll send you a new one.', '<a class="btn" href="' + WA_TEAM + '">Message our team</a>');
+  }
+  function splash() {
+    main.innerHTML = '<div class="splash"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 29V14.5" stroke="#12201b" stroke-width="2.6" stroke-linecap="round"/><path d="M16 17c0-5.6-3.4-9.7-9.8-10.6C5.3 13 8.5 17 16 17Z" fill="#25705c"/><path d="M16 14.6c.6-4.7 3.8-8 9.4-8C25.4 13 22.1 14.6 16 14.6Z" fill="#25705c" fill-opacity="0.6"/></svg><p>One moment…</p></div>';
+  }
+  function draw(d) {
+    if (d.state === 'open') offer(d);
+    else if (d.state === 'paid') paid(d);
+    else closed();
+  }
+
+  function load(tries) {
+    if (SAMPLE) return SAMPLE === 'expired' ? expired() : draw(SAMPLES[SAMPLE] || SAMPLES.open);
+    if (!t) return expired();
+    post('/plan/90', { t: t, link: back }).then(function (res) {
+      if (res.status === 404) return expired();
+      if (!res.ok) return say('We couldn’t open this.', 'Check your connection and try again.', '<button type="button" class="btn" data-act="reload">Try again</button>');
+      // Back from Razorpay a second before the payment reaches us: ask again.
+      if (back && res.data.state !== 'paid' && tries < 6) { splash(); setTimeout(function () { load(tries + 1); }, 2000); return; }
+      draw(res.data);
+    });
+  }
+
+  var ERRORS = {
+    closed: 'This plan isn’t open any more. Message our team on WhatsApp.',
+    payments_off: 'Payments are paused for a moment. Message us on WhatsApp and we’ll sort it out.',
+    razorpay: 'We couldn’t open the payment page. Try again in a minute.'
+  };
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-act]');
+    if (!b) return;
+    if (b.getAttribute('data-act') === 'reload') { splash(); load(0); return; }
+    if (b.disabled) return;
+    if (SAMPLE) { draw(SAMPLES.paid); return; }
+    var label = b.innerHTML, box = document.getElementById('err');
+    b.disabled = true; b.textContent = 'Opening Razorpay…'; box.innerHTML = '';
+    post('/plan/90/checkout', { t: t }).then(function (res) {
+      if (res.ok && res.data.url) { location.href = res.data.url; return; }
+      if (res.ok && res.data.state === 'paid') { draw(res.data); return; }
+      b.disabled = false; b.innerHTML = label;
+      if (res.status === 404) return expired();
+      box.innerHTML = '<p class="err" role="alert">' + (ERRORS[res.data.detail] || (res.status === 429 ? 'Too many tries. Wait a few minutes and try again.' : 'Something went wrong. Check your connection and try again.')) + '</p>';
+    });
+  });
+
+  var D = { name: 'Vitamin D', value: '14', unit: 'ng/mL', range: 'Normal 30 to 100 ng/mL', status: 'low', band: [25, 58.3], point: 11.7 };
+  var B = { name: 'Vitamin B12', value: '186', unit: 'pg/mL', range: 'Normal 200 to 900 pg/mL', status: 'low', band: [20, 70], point: 14 };
+  var L = { name: 'LDL', value: '168', unit: 'mg/dL', range: 'Normal below 130 mg/dL', status: 'high', band: [0, 73], point: 92 };
+  var base = { ok: true, state: 'open', first_name: 'Nikita', nutritionist: 'Ms. Konanki Amala', price: 4999, regular: 6499 };
+  function sample(extra) { return Object.assign({}, base, extra); }
+  var SAMPLES = {
+    open: sample({ flagged: [D, B] }), high: sample({ flagged: [D, L] }), one: sample({ flagged: [L] }), none: sample({ flagged: [] }),
+    paid: sample({ state: 'paid' }), closed: sample({ state: 'closed' })
+  };
+  splash();
+  load(0);
+})();
+</script>
+</body>
+</html>

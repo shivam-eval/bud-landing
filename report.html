@@ -151,16 +151,8 @@
   .price h3 { margin: 0; font: 600 17px/1.3 var(--sans); }
   .incl { margin: 6px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; text-wrap: balance; }
   .opts { display: grid; gap: 10px; margin-top: 18px; }
-  .opt { position: relative; display: block; padding: 18px 18px 18px 52px; border: 1px solid var(--hair); border-radius: 16px; cursor: pointer; transition: border-color .2s ease, background-color .2s ease; }
-  .opt:hover { border-color: rgba(31, 95, 79, 0.45); }
-  .opt input { position: absolute; opacity: 0; pointer-events: none; }
-  .opt .tick { position: absolute; left: 18px; top: 21px; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid rgba(18, 32, 27, 0.28); }
-  .opt .tick::after { content: ""; position: absolute; inset: 3.5px; border-radius: 50%; background: var(--green); transform: scale(0); transition: transform .2s cubic-bezier(.2, .8, .2, 1.4); }
+  .opt { position: relative; display: block; padding: 18px; border: 1px solid var(--hair); border-radius: 16px; }
   .opt.on { border-color: var(--green); background: #f3f8f5; box-shadow: inset 0 0 0 1px var(--green); }
-  .opt.on .tick { border-color: var(--green); }
-  .opt.on .tick::after { transform: scale(1); }
-  .opt input:focus-visible + .tick { outline: 2px solid var(--green); outline-offset: 2px; }
-  .opt.solo { padding-left: 18px; cursor: default; }
   .opt-title { display: block; font: 600 15.5px/1.35 var(--sans); }
   .opt-title span { white-space: nowrap; }
   .opt-sub { display: block; margin-top: 3px; color: var(--muted); font-size: 13.5px; line-height: 1.45; text-wrap: pretty; }
@@ -168,15 +160,16 @@
   .opt-price s { margin-right: 6px; color: var(--muted); font-size: 13px; }
   .opt-price strong { font: 700 19px/1 var(--sans); letter-spacing: -0.02em; }
   .opt-price small { color: var(--muted); font-size: 12.5px; }
-  /* Bud Pro's mark, and what sets the two plans apart (2026-12-17). */
-  .opt-badge { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--green); color: #fff; font: 600 11px/1.6 var(--sans); letter-spacing: 0.02em; vertical-align: 2px; }
-  .opt-feats { margin: 10px 0 0; padding: 0; list-style: none; }
-  .opt-feats li { position: relative; padding-left: 20px; color: var(--ink-2); font-size: 13.5px; line-height: 1.5; }
-  .opt-feats li + li { margin-top: 3px; }
-  .opt-feats svg { position: absolute; left: 0; top: 0.22em; width: 14px; height: 14px; color: var(--green); }
-  .opt-feats li.less { color: var(--muted); }
-  .opt-feats li.less svg { color: rgba(18, 32, 27, 0.32); }
-  .offer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--hair-2); font-size: 13.5px; color: var(--muted); }
+  /* Bud Check's card (2026-12-25): one plan, its price, what it holds. */
+  .price .ck-name { font: 400 34px/1.05 var(--serif); letter-spacing: -0.01em; }
+  .ck-price { display: flex; align-items: baseline; gap: 10px; margin-top: 12px; }
+  .ck-price strong { font: 700 40px/1 var(--sans); letter-spacing: -0.035em; }
+  .ck-price s { color: var(--muted); font: 500 20px/1 var(--sans); }
+  .ck-list { margin: 22px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--hair-2); }
+  .ck-list li { position: relative; padding: 14px 0 15px 30px; border-bottom: 1px solid var(--hair-2); }
+  .ck-list svg { position: absolute; left: 0; top: 16px; width: 18px; height: 18px; color: var(--green); }
+  .ck-list b { display: block; font: 600 15.5px/1.4 var(--sans); }
+  .ck-list span { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; line-height: 1.5; text-wrap: pretty; }
   .total { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
   .total span { color: var(--muted); font-size: 14px; }
   .total strong { font: 700 24px/1 var(--sans); letter-spacing: -0.02em; }
@@ -206,29 +199,22 @@
   .wk-n img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; }
   .wk-n strong { display: block; font: 600 12px/1.3 var(--sans); color: var(--band-ink); }
   .wk-n p { margin: 3px 0 0; font-size: 13px; line-height: 1.5; color: var(--band-ink); }
-  .price .btn { margin-top: 18px; }
+  /* The example report under the nutritionist's step (2026-12-25). */
+  .rs-r .wk-l { justify-content: flex-start; margin-bottom: 9px; }
+  .rs-r .rs-w { margin-left: auto; font-weight: 600; color: #7fc9a8; }
+  .rs-r .rs-w.lo { color: #e9b872; }
+  .rs-b { position: relative; height: 5px; border-radius: 5px; background: rgba(238, 244, 241, 0.13); }
+  .rs-b i { position: absolute; top: 0; bottom: 0; border-radius: 5px; background: rgba(127, 201, 168, 0.42); }
+  .rs-b .pt { top: 50%; bottom: auto; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; border: 2.5px solid var(--band); background: #7fc9a8; }
+  .rs-b .pt.lo { background: #e9b872; }
+  .price .btn { margin-top: 22px; }
   .proof { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; font: 600 13.5px/1.3 var(--sans); }
   .proof svg { width: 17px; height: 17px; color: var(--green); }
-  /* A promo code (2026-12-11): a line to tap, a code box, or the code applied. */
-  .promo { margin-top: 12px; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
-  .promo .linkb { padding: 0; border: 0; background: none; color: var(--green); font: 600 13px/1.4 var(--sans); cursor: pointer; text-decoration: underline; text-decoration-color: rgba(31, 95, 79, 0.35); text-underline-offset: 3px; }
-  .promo .linkb:hover { text-decoration-color: var(--green); }
-  .promo .linkb:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 4px; }
-  .promo.on { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-  .promo.on svg { flex: 0 0 auto; width: 15px; height: 15px; color: var(--green); }
-  .promo.on > span { flex: 1 1 0; min-width: 0; }
-  .promo.on b { font-weight: 700; letter-spacing: 0.02em; }
-  .promo form label { display: block; margin-bottom: 8px; font: 600 13px/1.3 var(--sans); }
-  .promo .input { text-transform: uppercase; }
-  .total s { margin-right: 8px; color: var(--muted); font: 500 15px/1 var(--sans); }
   .callme { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--hair-2); text-align: center; color: var(--muted); font-size: 13px; line-height: 1.4; }
   .callme .linkb { padding: 0; border: 0; background: none; color: var(--green); font: 600 13px/1.4 var(--sans); cursor: pointer; }
   .callme .linkb:hover { text-decoration: underline; }
   .callme .linkb:disabled { color: var(--muted); cursor: default; text-decoration: none; }
   .callme .linkb:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 4px; }
-  .cb-row { display: flex; gap: 8px; }
-  .cb-row .input { flex: 1 1 auto; min-width: 0; min-height: 46px; padding: 10px 12px; }
-  .cb-row .btn { flex: 0 0 auto; min-height: 46px; margin-top: 0; padding: 0 18px; font-size: 14.5px; }
   .callme.sent { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--ink-2); }
   .callme.sent svg { flex: 0 0 auto; width: 16px; height: 16px; color: var(--green); }
 
@@ -373,9 +359,7 @@
     .sigs { grid-template-columns: minmax(0, 1fr); }
     .band { margin-top: 80px; padding: 64px 0; }
     .price { padding: 22px; }
-    .opt { padding: 16px 14px 16px 46px; }
-    .opt .tick { left: 14px; top: 19px; }
-    .opt.solo { padding-left: 14px; }
+    .opt { padding: 16px 14px; }
     .veil { padding: 0; place-items: end center; }
     .sheet { max-height: 94svh; border-radius: 24px 24px 0 0; }
     .sheet form { padding: 26px 20px 22px; }
@@ -427,30 +411,21 @@
   // difference, so change the two together.
   // ======================================================================
 
-  // Before this moment the launch price shows against the regular one; after
-  // it, the regular price alone (owner, 2026-11-24).
-  var OFFER_ENDS = new Date('2026-12-31T23:59:59+05:30');
-  var OFFER_ENDS_TEXT = '31 Dec';
-  // India sees two 3-month plans, both with our home blood test (owner,
-  // 2026-12-17): Bud Pro, the default and the more personal one - the
-  // clinical nutritionist at day 0 and day 45, and the supplements she
-  // prescribes delivered for all 3 months - and Bud Starter - the
-  // nutritionist once, at day 0, who suggests supplements they buy
-  // themselves. Anybody who chose another country in the assessment sees the
-  // one dollar plan, with no blood test (owner, 2026-11-24). Every price is
-  // the WHOLE plan, paid once; `regular` is the struck-through one, and what
-  // is charged from 1 Jan. The server holds the same figures and charges
-  // these. `supplements` is whether we deliver them.
+  // India sees ONE plan, Bud Check (owner, 2026-12-25): a home blood test, the
+  // clinical nutritionist who examines it with their assessment, and 2 months
+  // of Bud on WhatsApp. What may follow is offered only after that
+  // appointment, by hand, on a page of its own - nothing here names it, its
+  // price or what it holds.
+  // Anybody who chose another country in the assessment sees the one dollar
+  // plan, with no blood test (owner, 2026-11-24). Every price is the WHOLE
+  // plan, paid once, and none has an end date (owner, 2026-12-25); `regular`
+  // is only ever shown, struck through. The server holds the same figures and
+  // charges these.
   var PLANS = {
-    pro: {
-      months: 3, blood: 'test', supplements: true, title: 'Bud Pro', badge: 'Recommended',
-      order: 'Bud Pro, home blood test',
-      price: 6999, regular: 9000, cur: 'INR'
-    },
-    starter: {
-      months: 3, blood: 'test', supplements: false, title: 'Bud Starter',
-      order: 'Bud Starter, home blood test',
-      price: 3000, regular: 4200, cur: 'INR'
+    check: {
+      months: 2, blood: 'test', supplements: false, title: 'Bud Check',
+      order: 'Bud Check, home blood test',
+      price: 1999, regular: 2500, cur: 'INR'
     },
     abroad: {
       months: 3, blood: '', supplements: true, title: '3-month plan', monthly: true,
@@ -459,29 +434,19 @@
       price: 237, regular: 297, cur: 'USD'
     }
   };
-  // What sets the two apart, as each option lists it: Bud Pro shows all of
-  // it, Bud Starter what it has instead (owner, 2026-12-17).
-  // Every option lists what it holds, and what the other one has that it
-  // does not, in grey (owner, 2026-12-21).
-  var FEATURES = {
-    pro: [
-      ['Home blood test'],
-      ['Clinical nutritionist with you all 3 months: calls at day 0 and day 45, and tracks your progress with nudges and plan changes in between'],
-      ['Supplements prescribed for you, delivered for 3 months'],
-      ['Bud on WhatsApp: log meals by photo, voice or text, track supplements and workouts, get reminders']
-    ],
-    starter: [
-      ['Home blood test'],
-      ['Clinical nutritionist with you all 3 months: a call at day 0, then she tracks your progress with nudges and plan changes'],
-      ['Bud on WhatsApp: log meals by photo, voice or text, track supplements and workouts, get reminders'],
-      ['Supplements: you buy what she suggests', 'less'],
-      ['No day 45 call', 'less']
-    ]
-  };
+  // What Bud Check holds, as its card lists it (owner, 2026-12-25).
+  var CHECK = [
+    ['Blood test at your home', '60+ markers, so you know what’s going on in your body'],
+    ['Your clinical nutritionist', 'Examines your wellness assessment and blood report, and guides you towards your goal'],
+    ['2 months of Bud on WhatsApp', 'Log meals by photo, voice or text, track supplements and workouts, get reminders']
+  ];
   // No longer sold, and still on a buyer's paid screen: the first plan
-  // (2026-11-24 to 26), then the 1-month and 3-month plans (2026-11-26 to
-  // 2026-12-17), all of them shipping supplements.
+  // (2026-11-24 to 26), the 1-month and 3-month plans (2026-11-26 to
+  // 2026-12-17), then Bud Pro and Bud Starter (2026-12-17 to 25). All but Bud
+  // Starter ship supplements. Bud Pro is still what a gift is (gift.html).
   var LEGACY = {
+    pro: { months: 3, blood: 'test', title: 'Bud Pro', order: 'Bud Pro, home blood test', price: 6999, regular: 9000, cur: 'INR' },
+    starter: { months: 3, blood: 'test', supplements: false, title: 'Bud Starter', order: 'Bud Starter, home blood test', price: 3000, regular: 4200, cur: 'INR' },
     m1_test: { months: 1, blood: 'test', title: '1-month plan', order: '1-month plan, home blood test', price: 3499, regular: 3999, cur: 'INR' },
     m3_test: { months: 3, blood: 'test', title: '3-month plan', order: '3-month plan, home blood test', price: 7999, regular: 11999, cur: 'INR' },
     m1_report: { months: 1, blood: 'report', title: '1-month plan', order: '1-month plan, your own blood report', price: 2499, regular: 3499, cur: 'INR' },
@@ -716,7 +681,6 @@
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8v.01"/>',
     users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><path d="M16 5.3a3 3 0 0 1 0 5.6M18 14.6c1.6.7 2.6 2.4 3 4.9"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
-    minus: '<path d="M6 12h12"/>',
     x: '<path d="M6 6l12 12M18 6 6 18"/>',
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>'
   };
@@ -1088,24 +1052,14 @@
   // Prices
   // ======================================================================
 
-  function offerOn() { return Date.now() < OFFER_ENDS.getTime(); }
-  function planOf(key) { return PLANS[key] || LEGACY[key] || PLANS.pro; }
-  // Do we deliver this plan's supplements? Every plan but Bud Starter.
+  function planOf(key) { return PLANS[key] || LEGACY[key] || LEGACY.pro; }
+  // Do we deliver this plan's supplements? Not on Bud Check or Bud Starter.
   function ships(key) { return planOf(key).supplements !== false; }
-  function total(key) { return offerOn() ? planOf(key).price : planOf(key).regular; }
-  // What a month costs. Every plan is shown per month (owner, 2026-12-07:
-  // "₹2,666 per month" rather than the whole ₹7,999), rounded down as Bud
-  // says it on WhatsApp (paywall.monthly_price). The total, paid once, is
-  // still the line under the options and the Pay button.
+  function total(key) { return planOf(key).price; }
+  // What a month costs, rounded down: only the plan outside India is shown
+  // per month. Bud Check is one price.
   function monthly(n, key) { return Math.floor(n / planOf(key).months); }
-  // Bud Pro until they choose otherwise (owner, 2026-12-17: Pro is the default).
-  function chosen() { return R.abroad ? 'abroad' : r.tier === 'starter' ? 'starter' : 'pro'; }
-  // A promo code typed on the card (2026-12-11), kept in this tab as Bud's
-  // server described it: {code, pct, plans}. The page never holds a code of
-  // its own - the server says whether one is real, and the checkout charges
-  // it there. The discount is rounded down to the rupee, as the server does.
-  function promoOn(key) { return !!(r.promo && (r.promo.plans || []).indexOf(key) > -1); }
-  function charge(key) { var t = total(key); return promoOn(key) ? Math.floor(t * (100 - r.promo.pct) / 100) : t; }
+  function chosen() { return R.abroad ? 'abroad' : 'check'; }
   // In the plan's own currency: ₹7,999, or $237 outside India.
   function money(n, key) { return planOf(key).cur === 'USD' ? '$' + Number(n).toLocaleString('en-US') : inr(n); }
 
@@ -1130,12 +1084,12 @@
     // "Nothing stands out" only when they told us nothing either (2026-12-09).
     var lede = R.signals.length
       ? (R.abroad ? 'I see a few likely gaps. Your clinical nutritionist goes through them with you and prescribes what you need.'
-                  : 'I see a few likely gaps. A blood test confirms them, and your clinical nutritionist prescribes what you need.')
+                  : 'I see a few likely gaps. A blood test shows which ones are real, and a clinical nutritionist will examine them with you in your one-on-one call.')
       : R.told
         ? (R.abroad ? 'I can see what to look at first. Your clinical nutritionist goes through it with you and prescribes what you need.'
-                    : 'I can see what to look at first, and a blood test shows what answers can’t. Your clinical nutritionist prescribes what you need.')
+                    : 'I can see what to look at first. A blood test shows what answers can’t, and a clinical nutritionist will examine it with you in your one-on-one call.')
         : (R.abroad ? 'Nothing stands out strongly to me. Your clinical nutritionist goes through your answers with you.'
-                    : 'Nothing stands out strongly to me. A blood test shows what answers can’t.');
+                    : 'Nothing stands out strongly to me. A blood test shows what answers can’t, and a clinical nutritionist will examine it with you in your one-on-one call.');
     // Their blood test is back (2026-12-25): this is from before it, and what it
     // found is on their Bud page.
     var see = '';
@@ -1186,105 +1140,45 @@
     }
     return '<section class="wrap sec" id="signals"><div class="label">Your signals</div><h2>What stands out</h2>' +
       '<p class="lede">' + (saved && saved.results ? 'Each one comes from answers you gave me, before your blood test.' : 'Each one comes from answers you gave me. ' +
-        (R.abroad ? 'Your nutritionist reviews it with you and sets any dose.' : 'A blood test shows your real levels, and a clinical nutritionist sets any dose.')) + '</p>' +
+        (R.abroad ? 'Your nutritionist reviews it with you and sets any dose.' : 'A blood test shows your real levels, and a clinical nutritionist examines them with you.')) + '</p>' +
       body + '</section>';
   }
 
-  // The struck-through price and the price, as the option shows them: a
-  // month of the plan.
+  // The struck-through price and the price: Bud Check's own, or a month of
+  // the plan outside India.
   function priceHtml(key) {
-    var p = planOf(key), per = function (n) { return monthly(n, key); };
-    var unit = '<small> /month</small>';
-    if (promoOn(key)) return '<s>' + money(per(total(key)), key) + '</s><strong>' + money(per(charge(key)), key) + '</strong>' + unit;
-    return offerOn()
-      ? '<s>' + money(per(p.regular), key) + '</s><strong>' + money(per(p.price), key) + '</strong>' + unit
-      : '<strong>' + money(per(p.regular), key) + '</strong>' + unit;
-  }
-
-  function option(key, solo) {
-    var p = PLANS[key], on = chosen() === key;
-    var feats = (FEATURES[key] || []).map(function (f) {
-      return '<li' + (f[1] ? ' class="' + f[1] + '"' : '') + '>' + ico(f[1] === 'less' ? 'minus' : 'check') + esc(f[0]) + '</li>';
-    }).join('');
-    var inner = '<b class="opt-title">' + esc(p.title) + (p.badge ? '<span class="opt-badge">' + esc(p.badge) + '</span>' : '') + '</b>' +
-      (p.sub ? '<span class="opt-sub">' + esc(p.sub) + '</span>' : '') +
-      '<span class="opt-price">' + priceHtml(key) + '</span>' +
-      (feats ? '<ul class="opt-feats">' + feats + '</ul>' : '');
-    // The only plan on offer (outside India): shown as chosen, with nothing to pick.
-    if (solo) return '<div class="opt on solo">' + inner + '</div>';
-    return '<label class="opt' + (on ? ' on' : '') + '">' +
-      '<input type="radio" name="plan" value="' + key + '"' + (on ? ' checked' : '') + '>' +
-      '<span class="tick" aria-hidden="true"></span>' + inner +
-    '</label>';
+    var p = planOf(key), per = function (n) { return money(p.monthly ? monthly(n, key) : n, key); };
+    var unit = p.monthly ? '<small> /month</small>' : '';
+    return '<s>' + per(p.regular) + '</s><strong>' + per(p.price) + '</strong>' + unit;
   }
 
   function priceCard() {
     return '<div class="price" id="price">' + priceInner() + '</div>';
   }
 
-  // The card's contents, rebuilt whole when they pick a plan.
+  // The card's contents, rebuilt whole when "Talk to our team" is tapped.
   function priceInner() {
-    var key = chosen();
+    var key = chosen(), p = planOf(key);
     var head = R.abroad
       ? '<h3>Your plan</h3>' +
         '<p class="incl">Includes clinical nutritionist, supplements delivered for the whole plan, nutrition tracking and activity sync.</p>' +
-        '<div class="opts">' + option('abroad', true) + '</div>'
-      : '<h3>Choose your plan</h3>' +
-        // Bud Pro first and chosen (owner, 2026-12-17).
-        '<div class="opts" role="radiogroup" aria-label="Plan">' + option('pro') + option('starter') + '</div>' +
-        promoLine(key);
+        '<div class="opts"><div class="opt on solo"><b class="opt-title">' + esc(p.title) + '</b>' +
+          '<span class="opt-sub">' + esc(p.sub) + '</span><span class="opt-price">' + priceHtml(key) + '</span></div></div>' +
+        '<div class="total"><span>Entire ' + p.months + '-month plan</span><strong id="total">' + money(total(key), key) + '</strong></div>'
+      : '<h3 class="ck-name">' + esc(p.title) + '</h3>' +
+        '<div class="ck-price">' + priceHtml(key) + '</div>' +
+        '<ul class="ck-list">' + CHECK.map(function (x) {
+          return '<li>' + ico('check') + '<b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></li>';
+        }).join('') + '</ul>';
     return head +
-      // No "You save ₹4,000" beside it (owner, 2026-12-09).
-      (offerOn() ? '<div class="offer"><span>Launch price · ends ' + OFFER_ENDS_TEXT + '</span></div>' : '') +
-      '<div class="total"><span>Entire ' + planOf(key).months + '-month plan' +
-        '</span><strong id="total">' +
-        (promoOn(key) ? '<s>' + money(total(key), key) + '</s>' : '') + money(charge(key), key) + '</strong></div>' +
-      '<button type="button" class="btn btn-block" data-act="checkout">Start my plan' + ico('arrow') + '</button>' +
+      '<button type="button" class="btn btn-block" data-act="checkout">' + startLabel() + ico('arrow') + '</button>' +
       // Tapping it goes straight to Razorpay now (2026-12-08), so the line the
       // checkout sheet carried sits under it.
       '<p class="terms pay-terms">Secure payment by Razorpay. By paying you agree to our <a class="link" href="/terms" target="_blank" rel="noopener">Terms</a>.</p>' +
-      '<div class="proof">' + ico('users') + esc(PURCHASED) + ' people have purchased this plan</div>' +
+      '<div class="proof">' + ico('users') + esc(PURCHASED) + ' people have bought a plan with us</div>' +
       callme();
   }
-
-  // The promo code line under the plans: a link to open a code box,
-  // the box itself, or the code applied with a way to remove it. A real code
-  // that does not cover the chosen plan says which plan it works on.
-  function promoLine(key) {
-    var pr = r.promo;
-    if (pr) {
-      var fits = promoOn(key);
-      return '<div class="promo on">' + ico('check') + '<span><b>' + esc(pr.code) + '</b> ' +
-        (fits ? 'applied · ' + esc(pr.pct) + '% off' : 'doesn’t work on this plan') + '</span>' +
-        '<button type="button" class="linkb" data-act="promo-remove">Remove</button></div>';
-    }
-    if (!r.promoOpen) return '<div class="promo"><button type="button" class="linkb" data-act="promo">Have a promo code?</button></div>';
-    return '<div class="promo"><form id="promo" novalidate><label for="f-promo">Promo code</label>' +
-      '<div class="cb-row"><input class="input" id="f-promo" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" value="' + esc(r.promoTyped || '') + '">' +
-      '<button type="submit" class="btn" id="promo-go">Apply</button></div>' +
-      '<div id="promo-err">' + (r.promoErr ? '<p class="err" role="alert">' + esc(r.promoErr) + '</p>' : '') + '</div></form></div>';
-  }
-
-  function applyPromo(f) {
-    var input = f.elements.code, typed = (input.value || '').trim();
-    r.promoTyped = typed;
-    function fail(msg) { r.promoErr = msg; replan('#f-promo'); }
-    if (!typed) return fail('Enter a code.');
-    if (!API) return fail('Codes can’t be checked in this preview.');
-    var btn = f.querySelector('#promo-go');
-    btn.disabled = true;
-    post('/plan/promo', { code: typed }).then(function (res) {
-      btn.disabled = false;
-      if (res.ok && res.data.code) {
-        r.promo = { code: res.data.code, pct: Number(res.data.pct) || 0, plans: res.data.plans || [] };
-        delete r.promoOpen; delete r.promoErr; delete r.promoTyped;
-        return replan('[data-act="promo-remove"]');
-      }
-      fail(res.status === 404 ? 'That code isn’t valid.'
-        : res.status === 429 ? 'Too many tries. Please try again in a little while.'
-        : 'We couldn’t check that code. Try again in a minute.');
-    });
-  }
+  function startLabel() { return R.abroad ? 'Start my plan' : 'Book my Bud Check'; }
 
   // Talk to the team before buying (owner, 2026-11-26): a small line. Since
   // 2026-12-21 one tap sends it - the team rings the number they gave in the
@@ -1355,31 +1249,48 @@
       '</div></div></div>';
   }
 
+  // An example of what they get back (2026-12-25): three numbers from a report,
+  // each on the lab's own range, and what the nutritionist makes of them.
+  // Same rule as the week chart: no span or b inside it.
+  function resultsChart() {
+    var rows = [
+      ['Vitamin D', '14 ng/mL', 'Low', 'lo', 25, 58, 12],
+      ['Vitamin B12', '186 pg/mL', 'Low', 'lo', 20, 70, 14],
+      ['HbA1c', '5.3%', 'Normal', '', 0, 57, 43]
+    ].map(function (m) {
+      return '<div class="wk-r rs-r"><div class="wk-l"><strong>' + m[0] + '</strong><em>' + m[1] + '</em><em class="rs-w ' + m[3] + '">' + m[2] + '</em></div>' +
+        '<div class="rs-b"><i style="left:' + m[4] + '%;width:' + m[5] + '%"></i><i class="pt ' + m[3] + '" style="left:' + m[6] + '%"></i></div></div>';
+    }).join('');
+    return '<div class="wk" role="img" aria-label="An example report: vitamin D 14, low. Vitamin B12 186, low. HbA1c 5.3, normal. With a note from the clinical nutritionist.">' +
+      '<div class="wk-h"><strong>Your results</strong><em>Example</em></div>' + rows +
+      '<div class="wk-n"><img src="' + EXPERT.photo + '" alt="" width="30" height="30" loading="lazy" decoding="async"><div>' +
+        '<strong>Note from your nutritionist</strong>' +
+        '<p>Low vitamin D and B12 fit the tiredness you told us about. Let’s start with those two.</p>' +
+      '</div></div></div>';
+  }
+
   function stepsHtml() {
     // Outside India there is no blood test: the plan starts with the clinical
-    // nutritionist, who also prescribes the supplements. Bud Starter sees her
-    // once, at day 0, and buys what she suggests; she tracks them all the same
-    // (owner, 2026-12-21).
-    var calls = ships(chosen()) ? 'Calls at day 0 and day 45. In between, ' : 'A call at day 0. After that, ';
-    var steps = (R.abroad ? [] : [['Blood test at home', 'At your home, on a day and time you pick.']]).concat(ships(chosen()) ? [
-      ['Your clinical nutritionist, with you all 3 months', calls + NUT_TRACK],
+    // nutritionist, who also prescribes the supplements.
+    var steps = R.abroad ? [
+      ['Your clinical nutritionist, with you all 3 months', 'Calls at day 0 and day 45. In between, ' + NUT_TRACK],
       ['3 months of supplements', 'Prescribed for you, delivered to you.'],
       WHATSAPP_STEP.concat(weekChart())
     ] : [
-      ['Your clinical nutritionist, with you all 3 months', calls + NUT_TRACK],
+      ['Blood test at home', '60+ markers, on a day and time you pick.'],
+      ['Your clinical nutritionist, one on one', 'Examines your wellness assessment and blood report, and guides you towards your goal.', resultsChart()],
       WHATSAPP_STEP.concat(weekChart())
-    ]);
+    ];
     return steps.map(function (s) {
       return '<li><div><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span>' + (s[2] || '') + '</div></li>';
     }).join('');
   }
 
-  // What she does on the plan they have picked.
+  // What she does, on her card under the steps.
   function expertWhat() {
-    if (R.abroad) return 'Goes through your wellness assessment with you, prescribes your supplements and continuously monitors how your body responds to them.';
-    return ships(chosen())
-      ? 'Reads your blood report and your wellness assessment, prescribes your supplements and continuously monitors how your body responds to them.'
-      : 'Reads your blood report and your wellness assessment, sets your food plan, suggests the supplements to take and continuously monitors how you respond.';
+    return R.abroad
+      ? 'Goes through your wellness assessment with you, prescribes your supplements and continuously monitors how your body responds to them.'
+      : 'Reads your blood report alongside your wellness assessment, and explains what each number means for you.';
   }
 
   // Their three-month answer, said back above the plan (owner, 2026-12-24).
@@ -1395,11 +1306,13 @@
       '<p class="wish-n">That’s what your clinical nutritionist and I work towards with you.</p></div>';
   }
   function planTitle() {
-    var t = R.abroad ? 'a 90‑day plan built around you.' : 'a plan built on your blood work.';
+    var t = R.abroad ? 'a 90‑day plan built around you.' : 'let’s check your real levels.';
     return R.first ? esc(R.first) + ', ' + t : t.charAt(0).toUpperCase() + t.slice(1);
   }
   // Three testimonials from the home page, word for word as they were sent.
-  var VOICES = [{"name": "Anju", "img": "anju", "quote": "I’ve been using Bud for 25 days and I have to say… I’m LOVING what I’ve noticed so far!<br>I have more energy throughout my day AND I’ve been sleeping better at night"}, {"name": "Deepakshi", "img": "deepakshi", "quote": "My energy and focus got better in week 3. I wasn’t expecting that. By 2nd month, my sleep improved too. Its not just the supplements but the overall personalized plan."}, {"name": "Malav", "img": "malav", "quote": "It basically helped me reduce my brainfog as now i dont need to switch b/w multiple apps whether it is nutrition tracking, blood report, supplements and physical activity tracking. I can manage everything on a whatsapp chat."}];
+  // Mansi's leads: it is about the nutritionist and the blood report, which is
+  // what Bud Check is. Deepakshi's is about supplements, which it has none of.
+  var VOICES = [{"name": "Mansi", "img": "mansi", "quote": "I used to get random health advice from instagram and chatgpt. Having a clinical nutritionist to discuss my blood report and lifestyle with and Bud helping me stay on track every day makes the whole process feel more structured."}, {"name": "Anju", "img": "anju", "quote": "I’ve been using Bud for 25 days and I have to say… I’m LOVING what I’ve noticed so far!<br>I have more energy throughout my day AND I’ve been sleeping better at night"}, {"name": "Malav", "img": "malav", "quote": "It basically helped me reduce my brainfog as now i dont need to switch b/w multiple apps whether it is nutrition tracking, blood report, supplements and physical activity tracking. I can manage everything on a whatsapp chat."}];
   function voicesHtml() {
     return '<div class="voices"><div class="label">From the people</div>' + VOICES.map(function (v) {
       return '<figure class="voice"><img src="/img/testimonials/' + v.img + '.jpg" alt="' + esc(v.name) + '" width="44" height="44" loading="lazy">' +
@@ -1423,17 +1336,15 @@
   }
 
   function questions() {
-    var safe = ['Is it safe with my medicines?', 'Your clinical nutritionist reads the medicines and supplements you listed before prescribing anything, and checks every supplement against them.'];
     var qs = R.abroad ? [
       ['What happens after I pay?', 'We message you on WhatsApp to set up your day 0 consultation with your clinical nutritionist, and we deliver your supplements for the whole plan.'],
       ['Do I need a blood test?', 'No. Your nutritionist works from your answers and your consultation.'],
       ['Do you deliver outside India?', 'Yes. Your supplements are delivered to the address you give us.'],
-      safe
+      ['Is it safe with my medicines?', 'Your clinical nutritionist reads the medicines and supplements you listed before prescribing anything, and checks every supplement against them.']
     ] : [
-      ['What happens after I pay?', 'We confirm your home blood test on WhatsApp. Once your report is in you see your clinical nutritionist. On Bud Pro, we deliver your supplements for all 3 months.'],
-      ['What’s the difference between Bud Pro and Bud Starter?', 'Both are 3 months, with a home blood test and Bud on WhatsApp. Bud Pro is the more personal one: your clinical nutritionist calls you at day 0 and again at day 45, and we deliver the supplements she prescribes for all 3 months. On Bud Starter she calls you once, at day 0, and you buy the supplements she suggests yourself. On both, she keeps tracking your food, supplements and workouts and nudges you whenever needed.'],
-      ['Why do I need a blood test?', 'Your answers show signals; only your blood shows levels. Your nutritionist can’t set a safe dose of Vitamin D or iron without knowing where you start.'],
-      safe
+      ['What happens after I pay?', 'You pick a day and time for your home blood test. Once your report is in, you book your one-on-one call, and your clinical nutritionist goes through it with you.'],
+      ['What if something shows up?', 'Your clinical nutritionist explains what it means and how we can solve it together in 3 months. That’s a separate plan, and it’s your choice.'],
+      ['Why do I need a blood test?', 'Your answers show signals; only your blood shows levels.']
     ];
     return '<section class="wrap sec" id="faq"><div class="label">Questions</div><h2>Before you decide</h2>' +
       '<div class="faq">' + qs.map(function (q) {
@@ -1490,7 +1401,7 @@
   function sticky() {
     // The price and "/month" only (owner, 2026-12-21): no plan name beside it.
     stickyEl.innerHTML = '<div class="wrap"><div>' + priceHtml(chosen()) + '</div>' +
-      '<button type="button" class="btn" data-act="checkout">Start my plan</button></div>';
+      '<button type="button" class="btn" data-act="checkout">' + startLabel() + '</button></div>';
   }
 
   function renderReport() {
@@ -1598,8 +1509,7 @@
     no_assessment: 'We couldn’t find your assessment. Please take it again.',
     assessment_unfinished: 'Your assessment isn’t finished yet. Please complete it first.',
     wrong_plan: 'This page is out of date. Reload it and try again.',
-    talk_first: 'Please message us before starting the plan.',
-    bad_promo: 'That promo code no longer works, so we’ve taken it off. Check the price and try again.'
+    talk_first: 'Please message us before starting the plan.'
   };
 
   // ======================================================================
@@ -1696,11 +1606,11 @@
         '<form id="checkout" novalidate>' +
           '<h2 id="sheet-h">Almost there</h2>' +
           '<p class="lede">Who is this plan for? We’ll send updates about it on WhatsApp.</p>' +
-          '<div class="chosen"><span>' + esc(planOf(key).order) + '</span><strong>' + money(charge(key), key) + '</strong></div>' +
+          '<div class="chosen"><span>' + esc(planOf(key).order) + '</span><strong>' + money(total(key), key) + '</strong></div>' +
           field('name', 'Full name', '<input class="input" id="f-name" name="name" autocomplete="name" maxlength="80" value="' + esc(v.name || '') + '">') +
           field('phone', 'WhatsApp number', '<input class="input" id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" value="' + esc(v.phone || '') + '">') +
           '<div id="form-err"></div>' +
-          '<button type="submit" class="btn btn-block" id="pay">Pay ' + money(charge(key), key) + '</button>' +
+          '<button type="submit" class="btn btn-block" id="pay">Pay ' + money(total(key), key) + '</button>' +
           '<div class="secure">' + ico('lock') + 'Secure payment by Razorpay</div>' +
           '<p class="terms">By paying you agree to our <a class="link" href="/terms" target="_blank" rel="noopener">Terms</a>.</p>' +
         '</form>' +
@@ -1764,7 +1674,7 @@
     keep();
     if (!API || !aid) {
       // A local preview has no server to pay through: show what comes after.
-      r.purchase = { plan: key, amount: charge(key), link: 'preview', preview: true };
+      r.purchase = { plan: key, amount: total(key), link: 'preview', preview: true };
       keep();
       closeCheckout();
       renderPaid();
@@ -1772,7 +1682,7 @@
     }
     var label = btn ? btn.innerHTML : '';
     if (btn) { btn.disabled = true; btn.textContent = 'Opening Razorpay…'; }
-    post('/plan/checkout', { id: aid, plan: key, contact: v, promo: promoOn(key) ? r.promo.code : '' }).then(function (res) {
+    post('/plan/checkout', { id: aid, plan: key, contact: v }).then(function (res) {
       if (res.ok && res.data.url) {
         r.pending = { link: res.data.link, plan: key, amount: res.data.amount };
         keep();
@@ -1789,8 +1699,6 @@
       }
       if (btn) { btn.disabled = false; btn.innerHTML = label; }
       var code = res.data && res.data.detail, fe = fieldError(code), errs = {};
-      // A code that stopped working since it was applied: take it off the card.
-      if (code === 'bad_promo') { delete r.promo; replan('[data-act="promo"]'); }
       if (fe) errs[fe[0]] = fe[1];
       var general = fe ? '' : (GENERAL_ERRORS[code] || (res.status === 429 ? 'Too many tries. Wait a few minutes and try again.' : 'Something went wrong. Check your connection and try again.'));
       if (f) showErrors(f, errs, general);
@@ -1896,12 +1804,13 @@
     var steps = [
       { state: 'done', title: 'Health assessment' },
       p.gift
-        ? { state: 'done', title: 'Gift from ' + (p.gift.from || 'someone'), detail: esc(plan.title) + (p.preview ? ' (preview)' : '') }
-        : { state: 'done', title: 'Plan paid', detail: esc(plan.title + ' · ' + money(p.amount || total(key), key)) + (p.preview ? ' (preview: no payment was taken)' : '') }
+        ? { state: 'done', title: 'Gift from ' + (p.gift.from || 'someone'), detail: esc(plan.title) }
+        : { state: 'done', title: 'Plan paid', detail: esc(plan.title) }
     ];
     var nutri = { title: 'Clinical nutritionist', detail: !plan.blood
       ? 'Goes through your wellness assessment with you, prescribes your supplements and continuously monitors how your body responds to them.'
       : ship ? 'Reads your blood report and your wellness assessment, prescribes your supplements and continuously monitors how your body responds to them.'
+      : key === 'check' ? 'Examines your wellness assessment and blood report, and guides you towards your goal.'
       : 'Reads your blood report and your wellness assessment, sets your food plan and suggests the supplements to take.' };
     // With no home test the address is a step of its own, first.
     var place = plan.blood !== 'test' && needsPlace(p);
@@ -2126,8 +2035,6 @@
     if (!t) return;
     var act = t.getAttribute('data-act');
     if (act === 'checkout') { ev.preventDefault(); if (!t.disabled) openCheckout(t); }
-    else if (act === 'promo') { r.promoOpen = true; replan('#f-promo'); }
-    else if (act === 'promo-remove') { delete r.promo; delete r.promoOpen; delete r.promoErr; replan('[data-act="promo"]'); }
     else if (act === 'callme') { sendCallme(); }
     else if (act === 'close') closeCheckout();
     else if (act === 'close-bg') { if (ev.target === t) closeCheckout(); }
@@ -2155,59 +2062,18 @@
     }
   });
 
-  // A length picked, or the blood-test line tapped: the card is rebuilt (every
-  // price on it moves with the blood test), focus goes back to what they
-  // touched, and the plan's steps follow the length.
-  function replan(focusSel) {
-    keep();
-    var card = document.getElementById('price');
-    if (card) {
-      card.innerHTML = priceInner();
-      var again = card.querySelector(focusSel);
-      if (again) again.focus({ preventScroll: true });
-    }
-    var steps = document.getElementById('steps');
-    if (steps) steps.innerHTML = stepsHtml();
-    var what = document.getElementById('expert-what');
-    if (what) what.textContent = expertWhat();
-    sticky();
-  }
-  // On a phone the steps sit ABOVE the plan card, and Bud Pro has more of
-  // them than Bud Starter - so picking a plan changed the height of what is
-  // above the card and the card jumped down the screen (owner, 2026-12-21).
-  // After the pick the card is put back with "Choose your plan" just under
-  // the top bar, which leaves "Start my plan" at the bottom of the same
-  // screen. Beside the steps (a wide screen) nothing moves, so nothing is done.
-  function fitPlan() {
-    var card = document.getElementById('price'), steps = document.getElementById('steps');
-    if (!card || !steps) return;
-    if (card.getBoundingClientRect().top < steps.getBoundingClientRect().bottom - 1) return;
-    var bar = document.querySelector('.top');
-    var y = card.getBoundingClientRect().top + window.pageYOffset - (bar ? bar.offsetHeight : 0) - 8;
-    window.scrollTo(0, Math.max(0, Math.round(y)));
-  }
-  document.addEventListener('change', function (ev) {
-    if (ev.target.name !== 'plan') return;
-    r.tier = ev.target.value === 'starter' ? 'starter' : 'pro';
-    replan('input[name="plan"]:checked');
-    fitPlan();
-    requestAnimationFrame(fitPlan);
-  });
-
   document.addEventListener('submit', function (ev) {
     if (ev.target.id === 'place') {
       ev.preventDefault();
       if (ev.target.getAttribute('data-kind') === 'slot') requestSlot(ev.target); else savePlace(ev.target);
       return;
     }
-    if (ev.target.id === 'promo') { ev.preventDefault(); applyPromo(ev.target); return; }
   });
   document.addEventListener('input', function (ev) {
     var t = ev.target;
     // Only what a number can hold, as they type.
     if (t.type === 'tel' && /[^0-9+\s().-]/.test(t.value)) t.value = t.value.replace(/[^0-9+\s().-]/g, '');
     if (t.id === 'f-pincode' && !R.abroad && /\D/.test(t.value)) t.value = t.value.replace(/\D/g, '');
-    if (t.id === 'f-promo') { r.promoTyped = t.value; keep(); }
     if ((t.name === 'phone' || t.name === 'pincode') && t.classList.contains('bad') && t.form && (t.form.id === 'checkout' || t.form.id === 'place')) checkField(t.form, t.name);
   });
   document.addEventListener('focusout', function (ev) {
