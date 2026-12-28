@@ -24,6 +24,59 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Caveat:wght@500&display=swap" rel="stylesheet">
 <script src="/src.js"></script>
+<!-- For search engines. The price is also in PLANS below: change both. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Service",
+      "@id": "https://mybud.life/gift#plan",
+      "name": "Bud Pro, as a gift",
+      "serviceType": "Personal health and nutrition guidance",
+      "provider": {
+        "@type": "Organization",
+        "@id": "https://mybud.life/#organization",
+        "name": "Bud",
+        "url": "https://mybud.life/"
+      },
+      "areaServed": {
+        "@type": "Country",
+        "name": "India"
+      },
+      "description": "A 3-month Bud plan bought for somebody else: a home blood test, a clinical nutritionist, supplements delivered to their door, a check-in at day 45, and Bud on WhatsApp every day.",
+      "offers": {
+        "@type": "Offer",
+        "price": "6999",
+        "priceCurrency": "INR",
+        "url": "https://mybud.life/gift",
+        "availability": "https://schema.org/InStock",
+        "eligibleRegion": {
+          "@type": "Country",
+          "name": "India"
+        }
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Bud",
+          "item": "https://mybud.life/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Gift Bud",
+          "item": "https://mybud.life/gift"
+        }
+      ]
+    }
+  ]
+}
+</script>
 <script src="/px.js" defer></script>
 <style>
   :root {

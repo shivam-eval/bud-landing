@@ -6,7 +6,7 @@
 <meta name="robots" content="index, follow">
 <title>Bud - Your personal health companion</title>
 <meta name="description" content="Bud is your personal health companion: from your first health assessment to everyday nutrition, personalised supplements, expert guidance and long-term progress.">
-<meta name="keywords" content="personal health companion, health assessment, nutrition tracking, diet planning, calorie counter, supplements, dietitian, GLP-1, WhatsApp health assistant, India">
+<meta name="keywords" content="personal health companion, health assessment, nutrition tracking, diet planning, calorie counter, home blood test, clinical nutritionist, supplements, GLP-1, WhatsApp health assistant, India">
 <link rel="canonical" href="https://mybud.life/">
 <meta property="og:title" content="Bud - Your personal health companion">
 <meta property="og:description" content="From your first health assessment to your everyday nutrition, personalised supplements, expert guidance and long-term progress.">
@@ -77,9 +77,27 @@
       "@type": "Organization",
       "@id": "https://mybud.life/#organization",
       "name": "Bud",
+      "alternateName": [
+        "MyBud",
+        "mybud.life",
+        "Bud Health"
+      ],
+      "legalName": "VoiceEval Technologies Private Limited",
       "url": "https://mybud.life/",
       "logo": "https://mybud.life/img/logo-512.png",
-      "description": "Bud is a personal health companion, operated by VoiceEval Technologies Private Limited.",
+      "description": "Bud is a personal health companion: a health assessment, a home blood test in India, a clinical nutritionist who is a real person, and everyday support on WhatsApp.",
+      "disambiguatingDescription": "The health service at mybud.life, used on WhatsApp. It has no app on the App Store or Google Play, and it is not mybud.in, a children's clothing brand.",
+      "email": "hi@mybud.life",
+      "telephone": "+919041926882",
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer support",
+        "email": "hi@mybud.life",
+        "telephone": "+919041926882"
+      },
+      "employee": {
+        "@id": "https://mybud.life/#konanki-amala"
+      },
       "sameAs": [
         "https://www.instagram.com/mybud.life/",
         "https://x.com/MyBudLife"
@@ -90,6 +108,10 @@
       "@id": "https://mybud.life/#website",
       "url": "https://mybud.life/",
       "name": "Bud",
+      "alternateName": [
+        "MyBud",
+        "mybud.life"
+      ],
       "description": "Bud is your personal health companion: from your first health assessment to everyday nutrition, personalised supplements, expert guidance and long-term progress.",
       "publisher": {
         "@id": "https://mybud.life/#organization"
@@ -98,18 +120,84 @@
     },
     {
       "@type": "Service",
+      "@id": "https://mybud.life/#service",
       "name": "Bud personal health companion",
       "provider": {
         "@id": "https://mybud.life/#organization"
       },
       "serviceType": "Personal health and nutrition guidance",
-      "areaServed": "IN",
+      "areaServed": [
+        {
+          "@type": "Country",
+          "name": "India"
+        },
+        {
+          "@type": "Place",
+          "name": "Worldwide"
+        }
+      ],
       "availableChannel": {
         "@type": "ServiceChannel",
         "serviceUrl": "https://mybud.life/",
         "name": "WhatsApp"
       },
-      "description": "A health assessment, a personalised nutrition and wellness plan, guidance from clinical nutritionists and dietitians, and daily tracking of food, supplements and physical activity, with regular progress check-ins."
+      "description": "A health assessment, a home blood test in India, a one-on-one with a clinical nutritionist who examines both, and daily tracking of food, supplements and physical activity on WhatsApp.",
+      "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "Bud plans",
+        "itemListElement": [
+          {
+            "@type": "Offer",
+            "name": "Bud Check",
+            "eligibleRegion": {
+              "@type": "Country",
+              "name": "India"
+            },
+            "url": "https://mybud.life/assessment",
+            "description": "A home blood test, a clinical nutritionist and 2 months of Bud on WhatsApp. It starts with the health assessment."
+          },
+          {
+            "@type": "Offer",
+            "name": "Bud outside India",
+            "ineligibleRegion": {
+              "@type": "Country",
+              "name": "India"
+            },
+            "url": "https://mybud.life/assessment",
+            "description": "A clinical nutritionist, supplements delivered for the whole plan and Bud on WhatsApp. No home blood test."
+          },
+          {
+            "@type": "Offer",
+            "name": "Bud as a gift",
+            "eligibleRegion": {
+              "@type": "Country",
+              "name": "India"
+            },
+            "url": "https://mybud.life/gift",
+            "description": "A Bud plan bought for somebody else, with a home blood test, a clinical nutritionist and supplements delivered."
+          }
+        ]
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://mybud.life/#konanki-amala",
+      "name": "Konanki Amala",
+      "honorificPrefix": "Ms.",
+      "jobTitle": "Clinical Nutritionist",
+      "image": "https://mybud.life/img/nutritionist-konanki-amala.jpg",
+      "worksFor": {
+        "@id": "https://mybud.life/#organization"
+      },
+      "alumniOf": {
+        "@type": "CollegeOrUniversity",
+        "name": "Mother Teresa Women's University"
+      },
+      "hasCredential": {
+        "@type": "EducationalOccupationalCredential",
+        "name": "MSc in Nutrition and Dietetics"
+      },
+      "description": "Reads the blood report and wellness assessment of people on a Bud plan and prescribes their supplements. Previously a Clinical Nutritionist at Sakra World Hospital and a Clinical Dietician at Vydehi Institute of Medical Sciences."
     },
     {
       "@type": "FAQPage",
