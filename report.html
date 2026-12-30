@@ -451,8 +451,9 @@
   // 2026-12-28): a switch inside Bud Check's card turns the card into Bud 90.
   // The switch says neither its name nor its price, and nothing else here
   // offers it - it is for whoever goes looking.
-  // Anybody who chose another country in the assessment sees the one dollar
-  // plan, with no blood test (owner, 2026-11-24). Every price is the WHOLE
+  // Outside India there is no plan to buy (owner, 2026-12-31): the dollar plan
+  // is gone, and somebody who chose another country in the assessment gets
+  // their report and the way to Bud on WhatsApp. Every price is the WHOLE
   // plan, paid once, and none has an end date (owner, 2026-12-25); `regular`
   // is only ever shown, struck through. The server holds the same figures and
   // charges these.
@@ -466,12 +467,6 @@
       months: 3, blood: 'test', supplements: true, retest: true, title: 'Bud 90',
       order: 'Bud 90, home blood test',
       price: 6999, regular: 8999, cur: 'INR'
-    },
-    abroad: {
-      months: 3, blood: '', supplements: true, title: '3-month plan', monthly: true,
-      sub: 'No blood test needed. It starts with your clinical nutritionist.',
-      order: '90-day plan',
-      price: 237, regular: 297, cur: 'USD'
     }
   };
   // What Bud Check holds, as its card lists it (owner, 2026-12-25).
@@ -496,9 +491,11 @@
   var NINETY_ASKS = ['Log at least 70 of the 90 days', 'Follow your plan as advised', 'Retest on time, at the same lab with us'];
   // No longer sold, and still on a buyer's paid screen: the first plan
   // (2026-11-24 to 26), the 1-month and 3-month plans (2026-11-26 to
-  // 2026-12-17), then Bud Pro and Bud Starter (2026-12-17 to 25). All but Bud
-  // Starter ship supplements. Bud Pro is still what a gift is (gift.html).
+  // 2026-12-17), then Bud Pro and Bud Starter (2026-12-17 to 25), and the
+  // plan outside India (2026-11-24 to 12-31). All but Bud Starter ship
+  // supplements. Bud Pro is still what a gift is (gift.html).
   var LEGACY = {
+    abroad: { months: 3, blood: '', title: '90-day plan', order: '90-day plan', price: 237, regular: 297, cur: 'USD' },
     pro: { months: 3, blood: 'test', title: 'Bud Pro', order: 'Bud Pro, home blood test', price: 6999, regular: 9000, cur: 'INR' },
     starter: { months: 3, blood: 'test', supplements: false, title: 'Bud Starter', order: 'Bud Starter, home blood test', price: 3000, regular: 4200, cur: 'INR' },
     m1_test: { months: 1, blood: 'test', title: '1-month plan', order: '1-month plan, home blood test', price: 3499, regular: 3999, cur: 'INR' },
@@ -977,7 +974,7 @@
       if (has('conditions', 'diabetes')) { pts += 1; ps.push(P(3, 'with diabetes the kidneys lose more magnesium', 'with diabetes the kidneys lose more of it')); }
       if (onPpi) { pts += 1; ps.push(P(3, 'your acid-reducing medicine can lower magnesium with long use', 'your acid-reducing medicine can lower it with long use')); }
       if (has('goals', 'sleep')) { pts += 1; ps.push(P(5, 'magnesium helps muscles and nerves relax, which your sleep goal needs', 'it helps muscles and nerves relax, which your sleep goal needs')); }
-      sig('Magnesium', 'moon', pts, ps, kidney ? 'With a kidney condition, your nutritionist decides this one carefully.' : '');
+      sig('Magnesium', 'moon', pts, ps, !kidney ? '' : elsewhere ? 'With a kidney condition, check with your doctor before taking any.' : 'With a kidney condition, your nutritionist decides this one carefully.');
     })();
 
     (function () {
@@ -989,7 +986,7 @@
       }
       if (has('conditions', 'cholesterol')) { pts += 2; ps.push(P(4.5, 'Omega-3s help lower triglycerides, which matters with your cholesterol', 'they help lower triglycerides, which matters with your cholesterol')); }
       if (has('conditions', 'heart')) { pts += 2; ps.push(P(4.5, 'your heart history makes Omega-3s worth getting right', 'your heart history makes them worth getting right')); }
-      sig('Omega-3', 'fish', pts, ps, onThinner ? 'You take a blood thinner, so your nutritionist checks this carefully.' : '');
+      sig('Omega-3', 'fish', pts, ps, !onThinner ? '' : elsewhere ? 'You take a blood thinner, so check with your doctor before taking any.' : 'You take a blood thinner, so your nutritionist checks this carefully.');
     })();
 
     // Protein: the card names their own daily target, worked out the way Bud
@@ -1083,7 +1080,7 @@
     return t.slice(0, t.lastIndexOf(' ') > 20 ? t.lastIndexOf(' ') : 40) + '…';
   }
   function toldCard() {
-    var told = [], hours = TOLD_SLEEP[a.sleep_hours] || '';
+    var told = [], hours = TOLD_SLEEP[a.sleep_hours] || '', away = !!(a.country && a.country !== 'india');
     TOLD_SYMPTOMS.forEach(function (x) {
       if (!has('symptoms', x[0])) return;
       // "5-6 hours of sleep, waking unrefreshed", rather than sleep twice.
@@ -1096,10 +1093,14 @@
     if (has('conditions', 'other') && ownWords(a.conditions_other)) told.push(ownWords(a.conditions_other));
     if (!told.length) return null;
     return {
-      line: cap(list(told)) + '. Your nutritionist goes through ' + (told.length > 1 ? 'these' : 'it') + ' with you.',
+      // Outside India there is no nutritionist to pass these to.
+      line: cap(list(told)) + (away ? '. Worth raising with your doctor.'
+        : '. Your nutritionist goes through ' + (told.length > 1 ? 'these' : 'it') + ' with you.'),
       // The one caution that changes what may be prescribed, as kidney disease
       // and a blood thinner do on their own cards.
-      care: has('conditions', 'cancer') ? 'With cancer or its treatment, your nutritionist decides every supplement carefully.' : ''
+      care: !has('conditions', 'cancer') ? ''
+        : away ? 'With cancer or its treatment, check every supplement with your doctor first.'
+        : 'With cancer or its treatment, your nutritionist decides every supplement carefully.'
     };
   }
 
@@ -1111,13 +1112,10 @@
   // Do we deliver this plan's supplements? Not on Bud Check or Bud Starter.
   function ships(key) { return planOf(key).supplements !== false; }
   function total(key) { return planOf(key).price; }
-  // What a month costs, rounded down: only the plan outside India is shown
-  // per month. Bud Check is one price.
-  function monthly(n, key) { return Math.floor(n / planOf(key).months); }
   // `r.ninety` is the switch, kept for this tab so somebody who comes back from
   // Razorpay without paying finds the card as they left it.
-  function chosen() { return R.abroad ? 'abroad' : r.ninety ? 'ninety_full' : 'check'; }
-  // In the plan's own currency: ₹7,999, or $237 outside India.
+  function chosen() { return r.ninety ? 'ninety_full' : 'check'; }
+  // In the plan's own currency: ₹7,999, or $237 on an old order from abroad.
   function money(n, key) { return planOf(key).cur === 'USD' ? '$' + Number(n).toLocaleString('en-US') : inr(n); }
 
   // ======================================================================
@@ -1137,15 +1135,16 @@
   function hero() {
     var who = R.first ? esc(R.first) + ', here’s' : 'Here’s';
     var welcome = saved && saved.welcome;
-    // Outside India the plan has no blood test, so nothing here promises one.
+    // Outside India there is no plan, so nothing here promises a blood test
+    // or a nutritionist.
     // "Nothing stands out" only when they told us nothing either (2026-12-09).
     var lede = R.signals.length
-      ? (R.abroad ? 'I see a few likely gaps. Your clinical nutritionist goes through them with you and prescribes what you need.'
+      ? (R.abroad ? 'I see a few likely gaps. They come from your answers, so check with your doctor before you act on any of them.'
                   : 'I see a few likely gaps. A blood test shows which ones are real, and a clinical nutritionist will examine them with you in your one-on-one call.')
       : R.told
-        ? (R.abroad ? 'I can see what to look at first. Your clinical nutritionist goes through it with you and prescribes what you need.'
+        ? (R.abroad ? 'I can see what to look at first. It comes from your answers, so raise anything that worries you with your doctor.'
                     : 'I can see what to look at first. A blood test shows what answers can’t, and a clinical nutritionist will examine it with you in your one-on-one call.')
-        : (R.abroad ? 'Nothing stands out strongly to me. Your clinical nutritionist goes through your answers with you.'
+        : (R.abroad ? 'Nothing stands out strongly to me. The everyday part is where I can help most.'
                     : 'Nothing stands out strongly to me. A blood test shows what answers can’t, and a clinical nutritionist will examine it with you in your one-on-one call.');
     // Their blood test is back (2026-12-25): this is from before it, and what it
     // found is on their Bud page.
@@ -1193,20 +1192,18 @@
     if (cards) body = '<div class="sigs">' + cards + '</div>';
     if (!R.signals.length) {
       body += '<p class="nothing">Many gaps, like low Vitamin D or B12, show no signs at first — ' +
-        (R.abroad ? 'your nutritionist looks at these with you.' : 'which is why your plan starts with a blood test.') + '</p>';
+        (R.abroad ? 'only a blood test shows them, and your doctor can order one.' : 'which is why your plan starts with a blood test.') + '</p>';
     }
     return '<section class="wrap sec" id="signals"><div class="label">Your signals</div><h2>What stands out</h2>' +
       '<p class="lede">' + (saved && saved.results ? 'Each one comes from answers you gave me, before your blood test.' : 'Each one comes from answers you gave me. ' +
-        (R.abroad ? 'Your nutritionist reviews it with you and sets any dose.' : 'A blood test shows your real levels, and a clinical nutritionist examines them with you.')) + '</p>' +
+        (R.abroad ? 'Your doctor can confirm it.' : 'A blood test shows your real levels, and a clinical nutritionist examines them with you.')) + '</p>' +
       body + '</section>';
   }
 
-  // The struck-through price and the price: Bud Check's own, or a month of
-  // the plan outside India.
+  // The struck-through price and the price.
   function priceHtml(key) {
-    var p = planOf(key), per = function (n) { return money(p.monthly ? monthly(n, key) : n, key); };
-    var unit = p.monthly ? '<small> /month</small>' : '';
-    return '<s>' + per(p.regular) + '</s><strong>' + per(p.price) + '</strong>' + unit;
+    var p = planOf(key);
+    return '<s>' + money(p.regular, key) + '</s><strong>' + money(p.price, key) + '</strong>';
   }
 
   function priceCard() {
@@ -1229,13 +1226,7 @@
   // The card's contents, rebuilt whole when "Talk to our team" is tapped.
   function priceInner() {
     var key = chosen(), p = planOf(key), full = key === 'ninety_full';
-    var head = R.abroad
-      ? '<h3>Your plan</h3>' +
-        '<p class="incl">Includes clinical nutritionist, supplements delivered for the whole plan, nutrition tracking and activity sync.</p>' +
-        '<div class="opts"><div class="opt on solo"><b class="opt-title">' + esc(p.title) + '</b>' +
-          '<span class="opt-sub">' + esc(p.sub) + '</span><span class="opt-price">' + priceHtml(key) + '</span></div></div>' +
-        '<div class="total"><span>Entire ' + p.months + '-month plan</span><strong id="total">' + money(total(key), key) + '</strong></div>'
-      : '<h3 class="ck-name" id="ck-name">' + esc(p.title) + '</h3>' +
+    var head = '<h3 class="ck-name" id="ck-name">' + esc(p.title) + '</h3>' +
         '<div class="ck-price" id="ck-price">' + priceHtml(key) + '</div>' +
         '<ul class="ck-list" id="ck-list">' + rowsHtml(full ? NINETY : CHECK) + '</ul>' +
         // The owner's words (2026-12-28). It names no plan and no price.
@@ -1250,7 +1241,7 @@
       '<div class="proof">' + ico('users') + esc(PURCHASED) + ' people have bought a plan with us</div>' +
       callme();
   }
-  function startLabel() { return R.abroad ? 'Start my plan' : r.ninety ? 'Start Bud 90' : 'Book my Bud Check'; }
+  function startLabel() { return r.ninety ? 'Start Bud 90' : 'Book my Bud Check'; }
 
   // The switch, on or off. The card changes where it stands rather than being
   // drawn again: the switch keeps its focus, and what only Bud 90 has unfolds
@@ -1309,7 +1300,6 @@
 
   // What the plan holds, for the plan they have picked. A step's third item is
   // markup of ours (never anything typed), drawn under its text.
-  var NUT_TRACK = 'she tracks your food, supplements and workouts, and nudges you or adjusts your plan whenever needed.';
   var WHATSAPP_STEP = ['Track everything in one chat on WhatsApp',
     'Log food, supplements and workouts in seconds. Your nutritionist sees it all and supports you when you need her.'];
 
@@ -1362,13 +1352,7 @@
   }
 
   function stepsHtml() {
-    // Outside India there is no blood test: the plan starts with the clinical
-    // nutritionist, who also prescribes the supplements.
-    var steps = R.abroad ? [
-      ['Your clinical nutritionist, with you all 3 months', 'Calls at day 0 and day 45. In between, ' + NUT_TRACK],
-      ['3 months of supplements', 'Prescribed for you, delivered to you.'],
-      WHATSAPP_STEP.concat(weekChart())
-    ] : [
+    var steps = [
       ['Blood test at home', '60+ markers, on a day and time you pick.'],
       ['Your clinical nutritionist, one on one', 'Examines your wellness assessment and blood report, and guides you towards your goal.', resultsChart()],
       WHATSAPP_STEP.concat(weekChart())
@@ -1380,9 +1364,7 @@
 
   // What she does, on her card under the steps.
   function expertWhat() {
-    return R.abroad
-      ? 'Goes through your wellness assessment with you, prescribes your supplements and continuously monitors how your body responds to them.'
-      : 'Reads your blood report alongside your wellness assessment, and explains what each number means for you.';
+    return 'Reads your blood report alongside your wellness assessment, and explains what each number means for you.';
   }
 
   // Their three-month answer, said back above the plan (owner, 2026-12-24).
@@ -1398,7 +1380,7 @@
       '<p class="wish-n">That’s what your clinical nutritionist and I work towards with you.</p></div>';
   }
   function planTitle() {
-    var t = R.abroad ? 'a 90‑day plan built around you.' : 'let’s check your real levels.';
+    var t = 'let’s check your real levels.';
     return R.first ? esc(R.first) + ', ' + t : t.charAt(0).toUpperCase() + t.slice(1);
   }
   // Three testimonials from the home page, word for word as they were sent.
@@ -1435,12 +1417,7 @@
   }
 
   function questions() {
-    var qs = R.abroad ? [
-      ['What happens after I pay?', 'We message you on WhatsApp to set up your day 0 consultation with your clinical nutritionist, and we deliver your supplements for the whole plan.'],
-      ['Do I need a blood test?', 'No. Your nutritionist works from your answers and your consultation.'],
-      ['Do you deliver outside India?', 'Yes. Your supplements are delivered to the address you give us.'],
-      ['Is it safe with my medicines?', 'Your clinical nutritionist reads the medicines and supplements you listed before prescribing anything, and checks every supplement against them.']
-    ] : [
+    var qs = [
       ['What happens after I pay?', 'You pick a day and time for your home blood test. Once your report is in, you book your one-on-one call, and your clinical nutritionist goes through it with you.'],
       ['What if something shows up?', foundLine(), 'faq-found'],
       ['Why do I need a blood test?', 'Your answers show signals; only your blood shows levels.']
@@ -1471,15 +1448,15 @@
     var code = reportCode();
     if (fromChat || !code) {
       return '<section class="wrap sec wa-alt"><div class="wa-row"><div>' +
-        '<h2>Not ready yet?</h2>' +
+        '<h2>' + (R.abroad ? 'Keep going with Bud' : 'Not ready yet?') + '</h2>' +
         '<p>You can track your nutrition and activity with Bud on WhatsApp.</p></div>' +
         '<a class="btn btn-quiet" href="' + (fromChat ? WA_BUD : WA_START) + '">' +
           (fromChat ? 'Back to WhatsApp' : 'Chat with Bud on WhatsApp') + '</a></div></section>';
     }
     var href = WA_BUD + '?text=' + encodeURIComponent('Hi Bud! Please send my report (ref ' + code + ')');
     return '<section class="wrap sec wa-alt"><div class="wa-row"><div>' +
-      '<h2>Not ready yet?</h2>' +
-      '<p>Get this report on WhatsApp and track your food with me, free.</p></div>' +
+      '<h2>' + (R.abroad ? 'Keep going with Bud' : 'Not ready yet?') + '</h2>' +
+      '<p>Get this report on WhatsApp and track your food with me' + (R.abroad ? '' : ', free') + '.</p></div>' +
       '<a class="btn btn-quiet" href="' + href + '">Get my report on WhatsApp</a></div></section>';
   }
 
@@ -1523,6 +1500,14 @@
       main.innerHTML = hero() + signals() + '<section class="wrap sec wa-alt"><div class="wa-row"><div><h2>Your plan</h2>' +
         '<p>Every step, your blood report and your nutritionist’s notes.</p></div>' +
         '<a class="btn" href="/me">Back to your plan</a></div></section>' + footer();
+      stickyEl.innerHTML = '';
+      animate();
+      return;
+    }
+    // Outside India: no plan to buy (owner, 2026-12-31). The report, and Bud
+    // on WhatsApp.
+    if (R.abroad) {
+      main.innerHTML = hero() + signals() + onWhatsApp() + retake() + footer() + previewPill();
       stickyEl.innerHTML = '';
       animate();
       return;
@@ -1948,7 +1933,7 @@
   function renderPaid() {
     var p = r.purchase, key = PLANS[p.plan] || LEGACY[p.plan] ? p.plan : 'pro';
     var pl = planOf(key), blood = pl.blood;
-    var what = pl.monthly ? 'Bud 90-day plan' : /^Bud /.test(pl.title) ? pl.title : 'Bud ' + pl.title;
+    var what = /^Bud /.test(pl.title) ? pl.title : 'Bud ' + pl.title;
     var name = firstName((r.contact || {}).name || a.name);
     var booked = blood === 'test' && p.slot;
     var book = '', c = r.contact || {}, line = knownPlace();

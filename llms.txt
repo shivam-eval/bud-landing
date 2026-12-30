@@ -7,7 +7,7 @@
 > supplements and activity, and sending reminders. There is no app to
 > download. Operated by VoiceEval Technologies Private Limited.
 
-Last updated: 28 December 2026.
+Last updated: 31 December 2026.
 
 ## Who it is for
 
@@ -53,10 +53,8 @@ including people on GLP-1 medicines. Adults aged 18 and above.
 - After Bud Check, if something shows up in the blood report, the nutritionist
   explains how to work on it over 3 months. That is a separate plan, offered
   after the appointment, and optional.
-- Outside India - one 3-month plan, 79 US dollars a month, paid once as 237 US
-  dollars. Appointments with the clinical nutritionist at the start and at day
-  45, the supplements she prescribes delivered for all 3 months, and Bud on
-  WhatsApp. It has no blood test.
+- Outside India - no plan is sold on this page. The health assessment and the
+  report are free there too.
 - As a gift, in India - Bud Pro, 3 months, Rs 6,999: a home blood test, the
   clinical nutritionist, supplements delivered, Bud on WhatsApp and a check-in
   at day 45. See https://mybud.life/gift

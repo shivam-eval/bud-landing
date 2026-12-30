@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Kept out of search results until the US product is ready: change to
+     "index, follow" and add /us and /us/gift to sitemap.xml on launch day. -->
+<meta name="robots" content="noindex, follow">
+<title>Bud - Your personal health companion</title>
+<meta name="description" content="Bud is your personal health companion, right inside WhatsApp. Log meals from a photo, find out what to eat next, and keep your activity, water and reminders in one chat.">
+<link rel="canonical" href="https://mybud.life/us">
+<meta property="og:title" content="Bud - Your personal health companion">
+<meta property="og:description" content="Log meals from a photo, find out what to eat next, and keep your activity, water and reminders in one chat.">
+<meta property="og:url" content="https://mybud.life/us">
+<meta property="og:site_name" content="Bud">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://mybud.life/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://mybud.life/img/og-image.png">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" as="image" href="/img/hero-misty-hills.webp" type="image/webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<!--
+  The home page for the US and every country outside India (owner, 2026-12-31).
+  A page of its own: the India home page is index.html and is not changed here.
+  What it sells: Bud on WhatsApp, free for 6 hours with no card, then $9.99 a
+  month. A year as a gift is us-gift.html ($99). No blood test, nutritionist or
+  supplements yet; they are named once, as coming soon.
+  Every button opens WhatsApp with the website's own first message, which is
+  how Bud counts somebody as coming from the website: keep it word for word
+  (WEBSITE in app/services/attribution.py). The QR code holds the same link.
+  Photos: free under the Unsplash licence, as credited in index.html.
+-->
+<script src="/src.js"></script>
+<script>document.documentElement.classList.add('js');</script>
+<style>
+  :root {
+    --brand: #25705c;
+    --brand-700: #1d5a4a;
+    --brand-900: #0e3128;
+    --brand-50: #eef5f2;
+    --brand-100: #dbeae4;
+    --mint: #a6dcc7;
+    --paper: #f6f5f1;
+    --ink: #0f1f1a;
+    --muted: #5d6965;
+    --line: rgba(15, 31, 26, 0.1);
+    --glass: rgba(255, 255, 255, 0.72);
+    --sans: Manrope, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --serif: "Instrument Serif", Georgia, serif;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 100px; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; }
+  picture { display: contents; }
+  p, blockquote, dd { text-wrap: pretty; }
+  h1, h2, h3 { text-wrap: balance; }
+  [hidden] { display: none !important; }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 6px 6px 6px 22px;
+    border: 0;
+    border-radius: 100px;
+    font: 600 15px/1.2 var(--sans);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform .2s ease, background-color .2s ease, box-shadow .2s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+  .btn-arrow { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; flex: 0 0 auto; }
+  .btn-arrow svg { width: 16px; height: 16px; }
+  .btn-primary { background: var(--brand); color: #fff; box-shadow: 0 10px 28px -14px rgba(37, 112, 92, 0.9); }
+  .btn-primary:hover { background: var(--brand-700); }
+  .btn-primary .btn-arrow { background: #fff; color: var(--brand); }
+  .btn-onphoto { background: #fff; color: var(--brand-900); }
+  .btn-onphoto:hover { background: #eef5f2; }
+  .btn-onphoto .btn-arrow { background: var(--brand); color: #fff; }
+  .cta-glow { position: relative; isolation: isolate; }
+  .cta-glow::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+    animation: ctaHalo 2.8s ease-out 1s infinite;
+  }
+  @keyframes ctaHalo {
+    0% { box-shadow: 0 0 0 0 rgba(96, 190, 155, .55); }
+    70%, 100% { box-shadow: 0 0 0 12px rgba(96, 190, 155, 0); }
+  }
+
+  /* ---------- Top bar (as on the India home page) ---------- */
+  .nav {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding: 22px 28px;
+    border-radius: 32px;
+    border: 1px solid transparent;
+    transition: background-color .3s ease, box-shadow .3s ease, padding .3s ease, border-color .3s ease;
+  }
+  .nav.is-stuck {
+    padding-top: 12px;
+    padding-bottom: 12px;
+    background: rgba(246, 245, 241, 0.84);
+    border-color: rgba(255, 255, 255, 0.7);
+    box-shadow: 0 14px 34px -20px rgba(10, 35, 28, 0.45);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+  }
+  .nav-cta .t-short { display: none; }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    text-decoration: none;
+    font: 700 22px/1 var(--sans);
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .logo svg { width: 30px; height: 30px; }
+  .nav-links {
+    position: relative;
+    display: flex;
+    gap: 6px;
+    margin: 0 auto;
+    padding: 5px;
+    border-radius: 100px;
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .nav-links a {
+    padding: 9px 16px;
+    border-radius: 100px;
+    color: var(--ink);
+    text-decoration: none;
+    font: 500 14px/1 var(--sans);
+    transition: background-color .25s ease, color .25s ease;
+  }
+  .nav-links a:hover, .nav-links a:focus-visible { background: var(--brand-100); color: var(--brand-700); outline: none; }
+  .nav-right { display: flex; align-items: center; gap: 18px; }
+  .nav .btn { min-height: 44px; font-size: 14px; padding-left: 18px; }
+  .nav .btn-arrow { width: 32px; height: 32px; }
+  @media (min-width: 981px) {
+    .nav { display: grid; grid-template-columns: 1fr auto 1fr; }
+    .logo { justify-self: start; }
+    .nav-links { margin: 0; }
+    .nav-right { justify-self: end; }
+  }
+
+  .menu { display: none; position: relative; }
+  .menu-btn {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    cursor: pointer;
+    transition: background-color .25s ease;
+  }
+  .menu-btn span {
+    position: absolute;
+    left: 13px;
+    width: 18px;
+    height: 1.8px;
+    border-radius: 2px;
+    background: var(--ink);
+    transition: transform .4s cubic-bezier(.7, 0, .2, 1), top .4s cubic-bezier(.7, 0, .2, 1), background-color .25s ease;
+  }
+  .menu-btn span:nth-child(1) { top: 17px; }
+  .menu-btn span:nth-child(2) { top: 25px; }
+  .menu.open .menu-btn { background: var(--brand); border-color: var(--brand); }
+  .menu.open .menu-btn span { background: #fff; top: 21px; }
+  .menu.open .menu-btn span:nth-child(1) { transform: rotate(45deg); }
+  .menu.open .menu-btn span:nth-child(2) { transform: rotate(-45deg); }
+  .menu-panel {
+    position: absolute;
+    right: 0;
+    top: 54px;
+    width: 250px;
+    padding: 8px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    box-shadow: 0 30px 70px -24px rgba(15, 31, 26, 0.4);
+    display: flex;
+    flex-direction: column;
+    transform-origin: top right;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px) scale(0.94);
+    transition: opacity .25s ease, transform .35s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .35s;
+  }
+  .menu.open .menu-panel { opacity: 1; visibility: visible; transform: none; transition: opacity .25s ease, transform .45s cubic-bezier(.2, .9, .25, 1.15), visibility 0s; }
+  .menu-panel a { padding: 13px 14px; border-radius: 14px; text-decoration: none; color: var(--ink); font: 500 15px/1.2 var(--sans); }
+  .menu-panel a:hover { background: var(--brand-50); }
+  .menu-panel .menu-cta { margin-top: 4px; background: var(--brand); color: #fff; font-weight: 600; text-align: center; }
+  .menu-panel .menu-cta:hover { background: var(--brand-700); }
+
+  /* ---------- First screen ---------- */
+  .hero { position: relative; z-index: 20; padding: 12px; }
+  .hero-frame {
+    --gx: max(48px, calc((100% - 1240px) / 2));
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+    gap: clamp(36px, 5vw, 80px);
+    align-items: center;
+    min-height: min(880px, calc(100svh - 24px));
+    padding: 112px var(--gx) 56px;
+    border-radius: 32px;
+    overflow: hidden;
+    background: #e9ece8 url("/img/hero-misty-hills.jpg") center 62% / cover no-repeat;
+    background-image: image-set(url("/img/hero-misty-hills.webp") type("image/webp"), url("/img/hero-misty-hills.jpg") type("image/jpeg"));
+    isolation: isolate;
+  }
+  .hero-frame::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(58% 74% at 20% 38%, rgba(246, 245, 241, 0.94) 0%, rgba(246, 245, 241, 0.72) 46%, rgba(246, 245, 241, 0) 100%),
+      linear-gradient(180deg, rgba(246, 245, 241, 0.62) 0%, rgba(246, 245, 241, 0.2) 52%, rgba(246, 245, 241, 0) 70%),
+      linear-gradient(0deg, rgba(8, 30, 23, 0.5) 0%, rgba(8, 30, 23, 0) 34%);
+  }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font: 600 12px/1 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--brand); }
+  .eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .hero-text { align-self: start; padding-top: clamp(0px, 5vh, 52px); }
+  .hero-text h1 { margin: 18px 0 0; font: 600 clamp(42px, 4.6vw, 64px)/1.02 var(--sans); letter-spacing: -0.04em; }
+  .hero-text h1 em { display: block; font: italic 400 1.12em/1 var(--serif); letter-spacing: -0.01em; color: var(--brand-700); }
+  .hero-text > p { max-width: 460px; margin: 20px 0 0; font: 500 18px/1.5 var(--sans); letter-spacing: -0.01em; color: rgba(15, 31, 26, 0.82); }
+  .hero-text .btn { margin-top: 26px; min-height: 54px; font-size: 16px; padding-left: 24px; }
+  .hero-text .btn .btn-arrow { width: 42px; height: 42px; }
+  .hero-text .under { margin-top: 14px; font: 600 14.5px/1.45 var(--sans); color: var(--ink); }
+  .hero-text .under span { white-space: nowrap; }
+  .scan { display: none; width: fit-content; align-items: center; gap: 16px; margin-top: 28px; padding: 10px 22px 10px 10px; border-radius: 22px; background: rgba(255, 255, 255, 0.92); box-shadow: 0 24px 50px -30px rgba(10, 35, 28, 0.6); }
+  .scan-code { width: 86px; height: 86px; }
+  .scan-code svg { display: block; width: 100%; height: 100%; }
+  .scan p { margin: 0; max-width: 150px; font: 600 14px/1.45 var(--sans); color: var(--ink); }
+  @media (min-width: 981px) and (hover: hover) and (pointer: fine) { .scan { display: flex; } }
+
+  /* The sample chat. The new film takes this place when it is ready. */
+  .chat {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    justify-self: end;
+    border-radius: 28px;
+    background: #f3efe7;
+    overflow: hidden;
+    box-shadow: 0 44px 80px -34px rgba(8, 30, 23, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.55);
+    animation: rise 1s cubic-bezier(.2, .7, .2, 1) both .15s;
+  }
+  .chat-top { display: flex; align-items: center; gap: 11px; padding: 14px 18px; background: #fff; }
+  .chat-ava { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: var(--brand-50); }
+  .chat-ava svg { width: 24px; height: 24px; }
+  .chat-top b { display: block; font: 700 15px/1.2 var(--sans); }
+  .chat-top small { display: block; margin-top: 2px; font: 500 12px/1.2 var(--sans); color: var(--muted); }
+  .chat-body { display: flex; flex-direction: column; gap: 9px; padding: 16px 14px 20px; }
+  .msg { max-width: 82%; padding: 10px 13px; border-radius: 16px; font: 500 14px/1.45 var(--sans); }
+  .msg p { margin: 0; }
+  .msg p + p, .msg ul { margin: 8px 0 0; }
+  .msg ul { padding: 0; list-style: none; }
+  .msg li { display: flex; gap: 7px; }
+  .msg li::before { content: "•"; color: var(--brand); }
+  .msg.me { align-self: flex-end; border-bottom-right-radius: 5px; background: #d8f0df; }
+  .msg.bud { align-self: flex-start; border-bottom-left-radius: 5px; background: #fff; }
+  .msg.pic { width: 62%; padding: 5px; }
+  .msg.pic img { width: 100%; height: auto; aspect-ratio: 13 / 8.6; object-fit: cover; border-radius: 12px; }
+  .msg.pic p { padding: 7px 8px 4px; }
+  .js .chat .msg { opacity: 0; animation: msgIn .55s cubic-bezier(.2, .8, .2, 1) forwards calc(.5s + var(--n) * .75s); }
+  @keyframes msgIn { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- Sections ---------- */
+  .section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; margin-bottom: 44px; }
+  .section-head h2, .price-copy h2, .faq-side h2 {
+    margin: 16px 0 0;
+    font: 600 clamp(34px, 4.4vw, 58px)/1.02 var(--sans);
+    letter-spacing: -0.04em;
+  }
+  h2 em { font: italic 400 1.1em/1 var(--serif); letter-spacing: -0.01em; color: var(--brand); }
+  .js .reveal { opacity: 0; transform: translateY(28px); transition: opacity .9s ease, transform .9s cubic-bezier(.2, .7, .2, 1); transition-delay: calc(var(--d, 0) * 90ms); }
+  .js .reveal.in { opacity: 1; transform: none; }
+
+  /* ---------- What Bud does ---------- */
+  .does { max-width: 1240px; margin: 0 auto; padding: clamp(80px, 10vw, 128px) 24px 0; }
+  .does-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+  .do { position: relative; overflow: hidden; border-radius: 26px; min-height: 440px; isolation: isolate; background: var(--brand-900); color: #fff; }
+  .do-log, .do-fridge { grid-column: span 6; }
+  .do-sync, .do-day, .do-friends { grid-column: span 4; }
+  .do picture img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; filter: saturate(.92); }
+  .do.photo::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(9, 34, 27, 0.94) 0%, rgba(9, 34, 27, 0.62) 32%, rgba(9, 34, 27, 0) 66%); }
+  .do-text { position: absolute; left: 26px; right: 26px; bottom: 26px; }
+  .do h3 { margin: 0; font: 600 24px/1.15 var(--sans); letter-spacing: -0.025em; }
+  .do p { max-width: 42ch; margin: 9px 0 0; font: 500 15px/1.5 var(--sans); color: rgba(255, 255, 255, 0.82); }
+  .do .brands { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.2); font: 600 14px/1.5 var(--sans); color: #fff; }
+  .do-fridge { background: radial-gradient(620px 380px at 70% 8%, rgba(120, 200, 170, 0.32), transparent 66%), var(--brand-900); }
+  .fridge { position: absolute; left: 0; right: 0; top: 34px; height: calc(100% - 34px - 122px); }
+  .fridge svg { display: block; width: 100%; height: 100%; }
+  .do-fridge .do-text { left: 0; right: 0; bottom: 0; padding: 22px 26px 26px; background: var(--brand-900); }
+  .do-friends { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .do-friends p { color: var(--muted); }
+  .board { position: absolute; left: 26px; right: 26px; top: 30px; display: grid; gap: 18px; }
+  .board div { display: grid; grid-template-columns: 1fr auto; gap: 9px 12px; font: 600 15px/1.2 var(--sans); }
+  .board span:nth-child(2) { font-weight: 500; color: var(--muted); }
+  .board i { grid-column: 1 / -1; display: block; height: 6px; border-radius: 6px; background: #eceae4; overflow: hidden; }
+  .board i::before { content: ""; display: block; width: var(--w); height: 100%; border-radius: 6px; background: var(--brand); }
+  .board .you { color: var(--brand); }
+
+  /* ---------- How it works ---------- */
+  .think { padding: clamp(80px, 10vw, 128px) 12px 0; }
+  .think-inner {
+    position: relative;
+    max-width: 1416px;
+    margin: 0 auto;
+    padding: clamp(56px, 7vw, 96px) clamp(22px, 5vw, 72px);
+    border-radius: 32px;
+    overflow: hidden;
+    background:
+      radial-gradient(900px 560px at 88% -8%, rgba(76, 160, 132, 0.3), transparent 62%),
+      radial-gradient(760px 520px at -8% 112%, rgba(37, 112, 92, 0.38), transparent 60%),
+      #0a2720;
+    color: #fff;
+  }
+  .think .eyebrow { color: #8fd1b8; }
+  .think h2 em { color: var(--mint); }
+  .think .section-head > p { max-width: 330px; margin: 0; color: rgba(255, 255, 255, 0.66); font: 500 16px/1.6 var(--sans); }
+  .t-steps { position: relative; display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); column-gap: clamp(32px, 5vw, 72px); min-height: 540px; align-content: start; }
+  .t-step { display: contents; }
+  .t-tab {
+    grid-column: 1;
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 22px 0 24px;
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    background: none;
+    color: #fff;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+    position: relative;
+  }
+  .t-tab::before { content: ""; position: absolute; left: 0; top: -1px; width: 100%; height: 1px; background: var(--mint); transform: scaleX(0); transform-origin: left; }
+  .t-step.on .t-tab::before { transform: scaleX(1); }
+  .t-steps.auto .t-step.on .t-tab::before { animation: fill var(--hold, 8s) linear both; }
+  @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .t-tab b { display: flex; align-items: baseline; gap: 12px; font: 600 23px/1.2 var(--sans); letter-spacing: -0.025em; color: rgba(255, 255, 255, 0.46); transition: color .4s ease; }
+  .t-tab b span { flex: 0 0 12px; font: 600 12.5px/1 var(--sans); letter-spacing: 0.02em; color: rgba(255, 255, 255, 0.4); }
+  .t-step.on .t-tab b { color: #fff; }
+  .t-step.on .t-tab b span { color: var(--mint); }
+  .t-tab .t-say { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s cubic-bezier(.2, .7, .2, 1); }
+  .t-step.on .t-say { grid-template-rows: 1fr; }
+  .t-say > span { overflow: hidden; display: block; padding-left: 24px; font: 500 15.5px/1.55 var(--sans); color: rgba(255, 255, 255, 0.72); }
+  .t-say > span::before { content: ""; display: block; height: 10px; }
+  .t-tab:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; border-radius: 6px; }
+  .t-stage {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    left: calc(min(340px, 100%) + clamp(32px, 5vw, 72px));
+    border-radius: 26px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px) 0 0 / 100% 44px,
+      linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px) 0 0 / 44px 100%,
+      rgba(4, 20, 16, 0.55);
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(.985);
+    transition: opacity .55s ease, transform .55s cubic-bezier(.2, .7, .2, 1), visibility 0s linear .55s;
+  }
+  .t-step.on .t-stage { opacity: 1; visibility: visible; transform: none; transition: opacity .55s ease, transform .55s cubic-bezier(.2, .7, .2, 1), visibility 0s; }
+  .t-stage svg text { font-family: var(--sans); }
+
+  /* 1: what it knows about you, joining up */
+  .map { position: absolute; inset: 0; }
+  .map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .map .ln { fill: none; stroke: rgba(166, 220, 199, 0.42); stroke-width: 1.3; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .map .pulse { fill: none; stroke: #e4fbf1; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: .07 1; stroke-dashoffset: .07; opacity: 0; }
+  .map .nd { position: absolute; left: var(--x); top: var(--y); width: 150px; margin: -6px 0 0 -75px; text-align: center; opacity: 0; }
+  .map .nd::before { content: ""; display: block; width: 12px; height: 12px; margin: 0 auto 10px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 5px rgba(166, 220, 199, 0.16); }
+  .map .nd b { display: block; font: 600 15px/1.25 var(--sans); letter-spacing: -0.01em; }
+  .map .nd small { display: block; margin-top: 3px; font: 500 12.5px/1.3 var(--sans); color: rgba(255, 255, 255, 0.55); }
+  /* above the middle, the words sit over their dot, clear of the line */
+  .map .nd.up { display: flex; flex-direction: column; align-items: center; transform: translateY(calc(-100% + 12px)); }
+  .map .nd.up::before { order: 3; margin: 11px auto 0; flex: 0 0 auto; }
+  .map .core { position: absolute; left: 50%; top: 46%; width: 92px; height: 92px; margin: -46px 0 0 -46px; display: grid; place-items: center; border-radius: 50%; background: #fff; box-shadow: 0 0 70px rgba(166, 220, 199, 0.45); }
+  .map .core svg { position: static; width: 48px; height: 48px; }
+  .map .core::before, .map .core::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(166, 220, 199, 0.55); opacity: 0; }
+  .t-step.on .map .core::before { animation: halo 3.6s ease-out infinite; }
+  .t-step.on .map .core::after { animation: halo 3.6s ease-out 1.8s infinite; }
+  .t-step.on .map .ln { animation: draw .9s cubic-bezier(.4, 0, .2, 1) forwards calc(.3s + var(--i) * .42s); }
+  .t-step.on .map .nd { animation: pop .5s ease forwards calc(.85s + var(--i) * .42s); }
+  .t-step.on .map .pulse { animation: pulse 3.6s linear infinite calc(1.6s + var(--i) * .5s); }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes pop { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pulse { 0% { stroke-dashoffset: -1; opacity: 0; } 8% { opacity: 1; } 34% { stroke-dashoffset: 0; opacity: 1; } 40%, 100% { stroke-dashoffset: .07; opacity: 0; } }
+  @keyframes halo { from { transform: scale(1); opacity: .9; } to { transform: scale(2.5); opacity: 0; } }
+  @media (max-width: 760px) {
+    .map .nd { left: var(--mx); top: var(--my); width: 124px; margin-left: -62px; }
+    .map .nd b { font-size: 13.5px; }
+    .map .nd small { font-size: 12px; }
+    .map .core { width: 76px; height: 76px; margin: -38px 0 0 -38px; }
+    .map .core svg { width: 40px; height: 40px; }
+  }
+
+  /* 2: reading the plate */
+  .read { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) 250px; }
+  .read-pic { position: relative; overflow: hidden; }
+  .read-pic > div { position: absolute; left: 50%; top: 50%; height: 100%; aspect-ratio: 1300 / 860; transform: translate(-46%, -50%); }
+  .read-pic img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.82) saturate(.95); }
+  .read-pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 72%, rgba(6, 26, 21, 0.85)); }
+  .beam { position: absolute; left: 0; right: 0; top: -22%; height: 22%; background: linear-gradient(180deg, transparent, rgba(166, 220, 199, 0.42)); border-bottom: 1.5px solid #d8f5e8; opacity: 0; }
+  .pt { position: absolute; left: var(--x); top: var(--y); width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; border: 1.5px solid #fff; background: rgba(8, 40, 31, 0.35); opacity: 0; }
+  .pt::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: #fff; }
+  .read-list { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center; padding: 26px 26px 26px 22px; }
+  .read-list ol { margin: 0; padding: 0; list-style: none; }
+  .read-list li { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); font: 600 14px/1.25 var(--sans); opacity: 0; }
+  .read-list li small { display: block; margin-top: 3px; font: 500 12.5px/1.2 var(--sans); color: rgba(255, 255, 255, 0.55); }
+  .read-list li span:last-child { font-variant-numeric: tabular-nums; color: var(--mint); }
+  .read-sum { margin-top: 20px; opacity: 0; }
+  .read-sum strong { display: block; font: 600 44px/1 var(--sans); letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
+  .read-sum strong small { font: 500 15px/1 var(--sans); letter-spacing: 0; color: rgba(255, 255, 255, 0.62); }
+  .read-sum span { display: block; margin-top: 8px; font: 500 14.5px/1.4 var(--sans); color: rgba(255, 255, 255, 0.72); }
+  .t-step.on .beam { animation: beam 2.6s cubic-bezier(.45, 0, .55, 1) .3s 1 both; }
+  .t-step.on .pt { animation: ping .5s cubic-bezier(.2, .8, .2, 1.3) forwards calc(.7s + var(--i) * .32s); }
+  .t-step.on .read-list li { animation: slide .5s cubic-bezier(.2, .7, .2, 1) forwards calc(1s + var(--i) * .32s); }
+  .t-step.on .read-sum { animation: slide .6s cubic-bezier(.2, .7, .2, 1) forwards 3.1s; }
+  @keyframes beam { 0% { top: -22%; opacity: 1; } 96% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+  @keyframes ping { from { opacity: 0; transform: scale(2); } to { opacity: 1; transform: none; } }
+  @keyframes slide { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+
+  /* 3: seeing the gap before the day is over */
+  .ahead { position: absolute; inset: 0; }
+  .ahead > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ahead text { fill: rgba(255, 255, 255, 0.6); font-size: 13px; font-weight: 500; }
+  .ahead .big { fill: #fff; font-size: 14.5px; font-weight: 600; }
+  .ahead .goal { stroke: rgba(255, 255, 255, 0.34); stroke-dasharray: 3 6; }
+  .ahead .ate { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .ahead .miss { fill: none; stroke: #e8b27a; stroke-width: 2; stroke-dasharray: 2 7; stroke-linecap: round; opacity: 0; }
+  .ahead .fix { fill: none; stroke: var(--mint); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .ahead .area { fill: url(#fixfill); opacity: 0; }
+  .ahead .l { opacity: 0; }
+  .ahead .warn { fill: #f0c79a; }
+  .ahead .good { fill: var(--mint); }
+  .note { position: absolute; max-width: 292px; padding: 13px 15px; border-radius: 16px 16px 16px 5px; background: #fff; color: var(--ink); font: 500 13.5px/1.45 var(--sans); box-shadow: 0 24px 50px -20px rgba(0, 0, 0, 0.6); opacity: 0; }
+  .note small { display: block; margin-bottom: 4px; font: 700 12px/1.2 var(--sans); color: var(--brand); }
+  .note-a { left: 6%; top: 27%; }
+  @media (max-width: 760px) { .note-a { left: 5%; right: 5%; top: 7%; max-width: none; } }
+  .t-step.on .ate { animation: draw 1.2s ease forwards .35s; }
+  .t-step.on .miss, .t-step.on .l1 { animation: pop .7s ease forwards 1.6s; }
+  .t-step.on .note-a { animation: msgIn .6s cubic-bezier(.2, .8, .2, 1) forwards 2.5s; }
+  .t-step.on .fix { animation: draw 1.5s cubic-bezier(.4, 0, .2, 1) forwards 3.5s; }
+  .t-step.on .area { animation: pop 1s ease forwards 4.6s; }
+  .t-step.on .l2 { animation: pop .6s ease forwards 4.8s; }
+
+  /* ---------- Testimonials: words and names only ---------- */
+  .testimonials { max-width: 1240px; margin: 0 auto; padding: clamp(80px, 10vw, 128px) 24px 0; }
+  .testimonials .section-head { margin-bottom: 30px; }
+  .tm-track { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .tm-card { display: flex; flex-direction: column; margin: 0; padding: 30px 24px 28px; border-left: 1px solid var(--line); }
+  .tm-card:first-child { border-left: 0; padding-left: 0; }
+  .tm-card:last-child { padding-right: 0; }
+  .tm-card blockquote { margin: 0; }
+  .tm-card blockquote p { margin: 0; font: 400 20px/1.3 var(--serif); letter-spacing: -0.003em; }
+  .tm-name { margin-top: auto; padding-top: 22px; font: 700 14px/1.2 var(--sans); letter-spacing: -0.01em; }
+
+  /* ---------- Pricing ---------- */
+  .pricing { max-width: 1240px; margin: 0 auto; padding: clamp(80px, 10vw, 128px) 24px 0; display: grid; grid-template-columns: 1fr minmax(0, 480px); gap: clamp(32px, 6vw, 96px); align-items: center; }
+  .price-copy p { max-width: 420px; margin: 20px 0 0; color: var(--muted); font: 500 17px/1.6 var(--sans); }
+  .gift-line { display: block; max-width: 420px; margin-top: 34px; padding: 20px 0 0; border-top: 1px solid var(--line); text-decoration: none; }
+  .gift-line b { display: block; font: 600 17px/1.3 var(--sans); letter-spacing: -0.01em; }
+  .gift-line span { display: block; margin-top: 5px; font: 500 15px/1.5 var(--sans); color: var(--muted); }
+  .gift-line u { color: var(--brand); font-weight: 600; text-decoration-color: rgba(37, 112, 92, 0.35); text-underline-offset: 3px; }
+  .gift-line:hover u { text-decoration-color: currentColor; }
+  .price-card { padding: 34px 34px 28px; border-radius: 28px; background: #fff; box-shadow: 0 40px 80px -54px rgba(15, 31, 26, 0.6); }
+  .price-card h3 { margin: 0; font: 600 17px/1.2 var(--sans); }
+  .price-now { display: flex; align-items: baseline; gap: 8px; margin-top: 14px; }
+  .price-now strong { font: 600 62px/1 var(--sans); letter-spacing: -0.055em; }
+  .price-now span { font: 500 16px/1 var(--sans); color: var(--muted); }
+  .price-free { margin: 14px 0 0; font: 600 15.5px/1.45 var(--sans); color: var(--brand); }
+  .price-list { margin: 22px 0 0; padding: 20px 0 0; border-top: 1px solid var(--line); list-style: none; display: grid; gap: 12px; }
+  .price-list li { display: grid; grid-template-columns: 20px 1fr; gap: 11px; font: 500 15px/1.4 var(--sans); }
+  .price-list svg { width: 18px; height: 18px; margin-top: 1px; color: var(--brand); }
+  .price-card .btn { width: 100%; justify-content: space-between; margin-top: 26px; min-height: 54px; font-size: 16px; padding-left: 24px; }
+  .price-card .btn .btn-arrow { width: 42px; height: 42px; }
+  .price-fine { margin: 14px 0 0; text-align: center; color: var(--muted); font: 500 13px/1.5 var(--sans); }
+  .soon { max-width: 1192px; margin: clamp(56px, 7vw, 88px) auto 0; padding: 24px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px 40px; }
+  .soon b { font: italic 400 26px/1.1 var(--serif); color: var(--brand); }
+  .soon span { font: 500 16px/1.5 var(--sans); }
+  .soon-wrap { padding: 0 24px; }
+
+  /* ---------- FAQ ---------- */
+  .faq { max-width: 1240px; margin: 0 auto; padding: clamp(80px, 10vw, 128px) 24px 0; display: grid; grid-template-columns: 0.85fr 1.15fr; gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .faq-side { position: sticky; top: 110px; }
+  .faq-list { border-top: 1px solid var(--line); }
+  .faq-list details { border-bottom: 1px solid var(--line); }
+  .faq-list summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 24px 2px; list-style: none; cursor: pointer; font: 600 18px/1.4 var(--sans); letter-spacing: -0.01em; transition: color .2s ease; }
+  .faq-list summary::-webkit-details-marker { display: none; }
+  .faq-list summary:hover { color: var(--brand); }
+  .faq-ico { position: relative; width: 34px; height: 34px; flex: 0 0 auto; border-radius: 50%; background: var(--brand-50); transition: background-color .3s ease, transform .4s cubic-bezier(.2, .8, .2, 1); }
+  .faq-ico::before, .faq-ico::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 1.8px; margin: -0.9px 0 0 -6px; border-radius: 2px; background: var(--brand); transition: background-color .3s ease; }
+  .faq-ico::after { transform: rotate(90deg); }
+  .faq-list details[open] .faq-ico { background: var(--brand); transform: rotate(45deg); }
+  .faq-list details[open] .faq-ico::before, .faq-list details[open] .faq-ico::after { background: #fff; }
+  .faq-list details p { margin: 0; padding: 0 60px 26px 2px; color: var(--muted); font: 500 16px/1.65 var(--sans); }
+  .faq-list details a { color: var(--brand); font-weight: 600; }
+
+  /* ---------- Closing ---------- */
+  .cta-band { padding: clamp(80px, 10vw, 128px) 12px 0; }
+  .cta-inner {
+    position: relative;
+    max-width: 1416px;
+    margin: 0 auto;
+    padding: clamp(80px, 10vw, 130px) 24px;
+    border-radius: 32px;
+    text-align: center;
+    color: #fff;
+    background: #1b3a30 url("/img/hero-misty-hills.jpg") center 70% / cover no-repeat;
+    background-image: image-set(url("/img/hero-misty-hills.webp") type("image/webp"), url("/img/hero-misty-hills.jpg") type("image/jpeg"));
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .cta-inner::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(9, 34, 27, 0.35) 0%, rgba(9, 34, 27, 0.82) 100%); }
+  .cta-inner h2 { margin: 0 auto; max-width: 760px; font: 600 clamp(36px, 5vw, 66px)/1.02 var(--sans); letter-spacing: -0.04em; }
+  .cta-inner h2 em { color: #cfeadf; }
+  .cta-inner p { margin: 18px auto 0; max-width: 460px; color: rgba(255, 255, 255, 0.86); font: 500 17px/1.55 var(--sans); }
+  .cta-inner .btn { margin-top: 30px; }
+
+  /* ---------- Footer ---------- */
+  .site-footer { position: relative; max-width: 1240px; margin: 0 auto; padding: clamp(64px, 8vw, 96px) 24px 0; overflow: hidden; }
+  .foot-top { display: flex; justify-content: space-between; gap: 48px; flex-wrap: wrap; }
+  .foot-brand p { margin: 14px 0 0; color: var(--muted); font: 500 15px/1.6 var(--sans); }
+  .foot-brand p a { color: var(--ink); text-decoration: none; }
+  .foot-brand p a:hover { color: var(--brand); }
+  .foot-cols { display: flex; gap: clamp(40px, 7vw, 96px); flex-wrap: wrap; }
+  .foot-cols div { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .foot-cols h4 { margin: 0 0 6px; font: 700 12px/1 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--brand); }
+  .foot-cols a { color: var(--ink); text-decoration: none; font: 500 15px/1.4 var(--sans); }
+  .foot-cols a:hover { color: var(--brand); }
+  .foot-bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--muted); font: 500 13px/1.6 var(--sans); }
+  .foot-word {
+    margin: 28px 0 -0.09em;
+    text-align: center;
+    font: 700 clamp(130px, 26vw, 380px)/0.8 var(--sans);
+    letter-spacing: -0.065em;
+    background: linear-gradient(180deg, rgba(37, 112, 92, 0.9) 0%, rgba(37, 112, 92, 0.15) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    user-select: none;
+  }
+
+  /* ---------- Smaller screens ---------- */
+  @keyframes ctaIn { from { opacity: 0; transform: translateY(-6px) scale(.96); } to { opacity: 1; transform: none; } }
+  @media (max-width: 980px) {
+    .nav-links, .nav .btn { display: none; }
+    .nav .nav-cta .t-long { display: none; }
+    .nav .nav-cta .t-short { display: inline; }
+    .nav.show-cta .nav-cta { display: inline-flex; animation: ctaIn .35s cubic-bezier(.2, .8, .2, 1) both; }
+    .nav.show-cta { gap: 12px; }
+    .nav-right { margin-left: auto; }
+    .menu { display: block; margin-left: 0; }
+    .hero-frame { grid-template-columns: 1fr; min-height: 0; padding: 116px clamp(22px, 7vw, 64px) 56px; background-position: center bottom; }
+    .hero-text { padding-top: 0; }
+    .chat { justify-self: center; }
+    .do-log, .do-fridge { grid-column: span 12; }
+    .do-sync, .do-day, .do-friends { grid-column: span 6; }
+    .do-friends { grid-column: span 12; min-height: 330px; }
+    .pricing { grid-template-columns: 1fr; }
+    .price-card { width: 100%; max-width: 560px; }
+  }
+  @media (max-width: 1240px) {
+    .tm-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 24px; margin: 0 -24px; padding: 0 24px; scrollbar-width: none; }
+    .tm-track::-webkit-scrollbar { display: none; }
+    .tm-card { flex: 0 0 min(320px, 80vw); scroll-snap-align: start; }
+    .tm-card:first-child { padding-left: 0; }
+    .tm-card:last-child { padding-right: 24px; }
+  }
+  /* The three steps stack, each with its own picture under it. */
+  @media (max-width: 1040px) {
+    .t-steps { display: block; min-height: 0; }
+    .t-step { display: block; }
+    .t-step + .t-step { margin-top: 44px; }
+    .t-tab { padding: 20px 0 20px; cursor: default; }
+    .t-tab::before { display: none; }
+    .t-tab b { color: #fff; }
+    .t-tab b span { color: var(--mint); }
+    .t-tab .t-say { grid-template-rows: 1fr; }
+    .t-stage { position: relative; left: auto; right: auto; height: 520px; opacity: 1; visibility: visible; transform: none; }
+  }
+  @media (max-width: 900px) {
+    .faq { grid-template-columns: 1fr; }
+    .faq-side { position: static; }
+  }
+  @media (max-width: 760px) {
+    html { scroll-padding-top: 92px; }
+    .hero { padding: 8px; }
+    .nav { top: 8px; left: 8px; right: 8px; padding: 16px 18px; border-radius: 26px; }
+    .nav.is-stuck { padding: 10px 14px; }
+    .nav .nav-cta { min-height: 40px; padding-left: 14px; gap: 8px; font-size: 13.5px; }
+    .nav .nav-cta .btn-arrow { width: 28px; height: 28px; }
+    .nav .nav-cta .btn-arrow svg { width: 14px; height: 14px; }
+    .hero-frame { border-radius: 26px; padding: 100px 20px 28px; gap: 34px; }
+    .hero-text h1 { font-size: clamp(34px, 10.3vw, 52px); }
+    .hero-text > p { font-size: 17px; }
+    .section-head { flex-direction: column; align-items: flex-start; gap: 14px; margin-bottom: 28px; }
+    .do { min-height: 400px; }
+    .do-sync, .do-day { grid-column: span 12; }
+    .do-friends { min-height: 310px; }
+    .do-text { left: 22px; right: 22px; bottom: 22px; }
+    .price-card { padding: 28px 24px 24px; }
+    .soon { flex-direction: column; }
+    .faq-list summary { font-size: 16px; padding: 20px 0; }
+    .faq-list details p { padding-right: 8px; font-size: 15px; }
+    .cta-band, .think { padding-left: 8px; padding-right: 8px; }
+    .cta-inner, .think-inner { border-radius: 26px; }
+    .think-inner { padding-left: 14px; padding-right: 14px; }
+    .think .section-head, .t-tab { padding-left: 8px; padding-right: 8px; }
+    .foot-top { flex-direction: column; gap: 32px; }
+    .read { grid-template-columns: 1fr; grid-template-rows: 250px 1fr; }
+    .t-stage.tall { height: 640px; }
+    .read-pic > div { transform: translate(-50%, -50%); }
+    .read-pic::after { background: linear-gradient(180deg, transparent 72%, rgba(6, 26, 21, 0.85)); }
+    .read-list { padding: 14px 20px 22px; justify-content: flex-start; }
+    .read-list li { padding: 9px 0; }
+    .t-stage.mapped { height: 430px; }
+  }
+  @media (max-width: 420px) {
+    .hero-text .btn, .cta-inner .btn { width: 100%; justify-content: space-between; }
+  }
+  /* No motion asked for: everything is simply there. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .js .chat .msg, .js .reveal, .map .nd, .read-list li, .read-sum, .pt, .ahead .miss, .ahead .area, .ahead .l, .note { opacity: 1 !important; transform: none !important; }
+    .map .ln, .ahead .ate, .ahead .fix { stroke-dashoffset: 0 !important; }
+  }
+</style>
+<script src="/px.js" defer></script>
+</head>
+<body>
+  <nav class="nav" aria-label="Main">
+    <a class="logo" href="/us" aria-label="Bud home"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 29V14.5" stroke="#0f1f1a" stroke-width="2.6" stroke-linecap="round"/><path d="M16 17c0-5.6-3.4-9.7-9.8-10.6C5.3 13 8.5 17 16 17Z" fill="#25705c"/><path d="M16 14.6c.6-4.7 3.8-8 9.4-8C25.4 13 22.1 14.6 16 14.6Z" fill="#25705c" fill-opacity="0.6"/></svg>Bud</a>
+    <div class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a href="/us/gift">Gift health</a>
+    </div>
+    <div class="nav-right">
+      <a class="btn btn-primary nav-cta cta-glow" href="https://wa.me/15672352765?text=Hi%20bud%2C%20lets%20get%20started%21"><span class="t-long">Start free on WhatsApp</span><span class="t-short">Start free</span><span class="btn-arrow"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+    </div>
+    <div class="menu">
+      <button type="button" class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="menu-panel"><span></span><span></span></button>
+      <div class="menu-panel" id="menu-panel">
+        <a href="#how">How it works</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+        <a href="/us/gift">Gift health</a>
+        <a class="menu-cta" href="https://wa.me/15672352765?text=Hi%20bud%2C%20lets%20get%20started%21">Start free on WhatsApp</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-frame">
+      <div class="hero-text">
+        <span class="eyebrow">Meet Bud</span>
+        <h1>Your personal <em>health companion.</em></h1>
+        <p>Send a photo of your meal, find out what to eat next, and get a nudge right when you need one. All in WhatsApp.</p>
+        <a class="btn btn-primary cta-glow hero-cta" href="https://wa.me/15672352765?text=Hi%20bud%2C%20lets%20get%20started%21">Start free on WhatsApp <span class="btn-arrow"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <div class="under">Free for 6 hours. No card needed. <span>Then $9.99 a month.</span></div>
+        <div class="scan">
+          <div class="scan-code"><svg role="img" aria-label="QR code that opens Bud on WhatsApp" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 39 39" shape-rendering="crispEdges"><path fill="#0f1f1a" d="M1 1h7v1h-7zM9 1h4v1h-4zM15 1h6v1h-6zM24 1h2v1h-2zM27 1h1v1h-1zM31 1h7v1h-7zM1 2h1v1h-1zM7 2h1v1h-1zM10 2h2v1h-2zM16 2h1v1h-1zM19 2h2v1h-2zM22 2h1v1h-1zM25 2h1v1h-1zM27 2h2v1h-2zM31 2h1v1h-1zM37 2h1v1h-1zM1 3h1v1h-1zM3 3h3v1h-3zM7 3h1v1h-1zM9 3h2v1h-2zM12 3h3v1h-3zM16 3h1v1h-1zM19 3h1v1h-1zM23 3h3v1h-3zM27 3h1v1h-1zM29 3h1v1h-1zM31 3h1v1h-1zM33 3h3v1h-3zM37 3h1v1h-1zM1 4h1v1h-1zM3 4h3v1h-3zM7 4h1v1h-1zM11 4h1v1h-1zM17 4h4v1h-4zM22 4h2v1h-2zM31 4h1v1h-1zM33 4h3v1h-3zM37 4h1v1h-1zM1 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM10 5h1v1h-1zM15 5h1v1h-1zM18 5h3v1h-3zM24 5h1v1h-1zM26 5h1v1h-1zM29 5h1v1h-1zM31 5h1v1h-1zM33 5h3v1h-3zM37 5h1v1h-1zM1 6h1v1h-1zM7 6h1v1h-1zM9 6h4v1h-4zM16 6h2v1h-2zM20 6h1v1h-1zM22 6h3v1h-3zM27 6h1v1h-1zM31 6h1v1h-1zM37 6h1v1h-1zM1 7h7v1h-7zM9 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM23 7h1v1h-1zM25 7h1v1h-1zM27 7h1v1h-1zM29 7h1v1h-1zM31 7h7v1h-7zM12 8h2v1h-2zM15 8h1v1h-1zM17 8h1v1h-1zM19 8h1v1h-1zM22 8h1v1h-1zM26 8h1v1h-1zM1 9h1v1h-1zM3 9h1v1h-1zM7 9h2v1h-2zM10 9h1v1h-1zM12 9h1v1h-1zM17 9h4v1h-4zM22 9h1v1h-1zM25 9h1v1h-1zM28 9h2v1h-2zM32 9h1v1h-1zM35 9h1v1h-1zM37 9h1v1h-1zM2 10h1v1h-1zM5 10h1v1h-1zM11 10h3v1h-3zM15 10h1v1h-1zM17 10h3v1h-3zM25 10h2v1h-2zM29 10h1v1h-1zM31 10h3v1h-3zM35 10h3v1h-3zM2 11h8v1h-8zM13 11h3v1h-3zM17 11h1v1h-1zM19 11h2v1h-2zM22 11h2v1h-2zM25 11h2v1h-2zM29 11h1v1h-1zM31 11h2v1h-2zM34 11h2v1h-2zM37 11h1v1h-1zM2 12h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM8 12h3v1h-3zM12 12h3v1h-3zM16 12h3v1h-3zM22 12h1v1h-1zM24 12h3v1h-3zM30 12h2v1h-2zM33 12h3v1h-3zM1 13h2v1h-2zM5 13h1v1h-1zM7 13h5v1h-5zM15 13h1v1h-1zM17 13h2v1h-2zM20 13h2v1h-2zM25 13h1v1h-1zM27 13h1v1h-1zM31 13h1v1h-1zM34 13h1v1h-1zM37 13h1v1h-1zM1 14h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM8 14h2v1h-2zM12 14h1v1h-1zM14 14h5v1h-5zM20 14h2v1h-2zM24 14h4v1h-4zM31 14h2v1h-2zM34 14h1v1h-1zM37 14h1v1h-1zM1 15h1v1h-1zM3 15h1v1h-1zM6 15h2v1h-2zM9 15h1v1h-1zM11 15h2v1h-2zM14 15h1v1h-1zM16 15h2v1h-2zM20 15h4v1h-4zM25 15h4v1h-4zM30 15h1v1h-1zM34 15h2v1h-2zM2 16h1v1h-1zM5 16h2v1h-2zM11 16h3v1h-3zM15 16h1v1h-1zM17 16h2v1h-2zM21 16h1v1h-1zM23 16h4v1h-4zM28 16h2v1h-2zM32 16h3v1h-3zM37 16h1v1h-1zM1 17h1v1h-1zM3 17h2v1h-2zM7 17h1v1h-1zM9 17h1v1h-1zM12 17h2v1h-2zM16 17h1v1h-1zM18 17h1v1h-1zM20 17h4v1h-4zM25 17h2v1h-2zM29 17h1v1h-1zM31 17h3v1h-3zM36 17h1v1h-1zM2 18h1v1h-1zM4 18h3v1h-3zM8 18h1v1h-1zM10 18h1v1h-1zM13 18h3v1h-3zM18 18h1v1h-1zM21 18h3v1h-3zM28 18h2v1h-2zM32 18h3v1h-3zM36 18h2v1h-2zM1 19h3v1h-3zM5 19h4v1h-4zM10 19h2v1h-2zM14 19h3v1h-3zM18 19h2v1h-2zM21 19h6v1h-6zM29 19h4v1h-4zM34 19h1v1h-1zM37 19h1v1h-1zM2 20h1v1h-1zM4 20h2v1h-2zM8 20h1v1h-1zM11 20h2v1h-2zM20 20h2v1h-2zM24 20h1v1h-1zM26 20h1v1h-1zM28 20h3v1h-3zM32 20h3v1h-3zM2 21h2v1h-2zM7 21h2v1h-2zM11 21h1v1h-1zM14 21h5v1h-5zM21 21h1v1h-1zM24 21h1v1h-1zM28 21h5v1h-5zM34 21h3v1h-3zM1 22h1v1h-1zM3 22h4v1h-4zM8 22h1v1h-1zM10 22h1v1h-1zM13 22h2v1h-2zM16 22h2v1h-2zM20 22h7v1h-7zM28 22h1v1h-1zM31 22h1v1h-1zM1 23h1v1h-1zM4 23h1v1h-1zM6 23h7v1h-7zM14 23h1v1h-1zM16 23h6v1h-6zM24 23h2v1h-2zM27 23h2v1h-2zM30 23h1v1h-1zM34 23h2v1h-2zM1 24h1v1h-1zM3 24h3v1h-3zM9 24h1v1h-1zM11 24h2v1h-2zM14 24h1v1h-1zM16 24h1v1h-1zM19 24h2v1h-2zM22 24h1v1h-1zM24 24h3v1h-3zM29 24h1v1h-1zM31 24h4v1h-4zM5 25h5v1h-5zM13 25h3v1h-3zM17 25h3v1h-3zM22 25h1v1h-1zM24 25h3v1h-3zM28 25h2v1h-2zM31 25h3v1h-3zM36 25h1v1h-1zM3 26h1v1h-1zM5 26h2v1h-2zM13 26h1v1h-1zM17 26h3v1h-3zM22 26h1v1h-1zM24 26h2v1h-2zM28 26h2v1h-2zM31 26h3v1h-3zM35 26h1v1h-1zM37 26h1v1h-1zM1 27h5v1h-5zM7 27h2v1h-2zM10 27h1v1h-1zM12 27h1v1h-1zM17 27h1v1h-1zM19 27h2v1h-2zM23 27h5v1h-5zM29 27h1v1h-1zM32 27h3v1h-3zM37 27h1v1h-1zM5 28h2v1h-2zM9 28h1v1h-1zM13 28h1v1h-1zM15 28h3v1h-3zM22 28h1v1h-1zM25 28h2v1h-2zM31 28h1v1h-1zM34 28h1v1h-1zM37 28h1v1h-1zM1 29h2v1h-2zM6 29h3v1h-3zM11 29h1v1h-1zM13 29h1v1h-1zM15 29h1v1h-1zM17 29h1v1h-1zM20 29h5v1h-5zM28 29h7v1h-7zM9 30h1v1h-1zM11 30h1v1h-1zM13 30h2v1h-2zM17 30h2v1h-2zM21 30h1v1h-1zM23 30h1v1h-1zM25 30h3v1h-3zM29 30h1v1h-1zM33 30h1v1h-1zM36 30h1v1h-1zM1 31h7v1h-7zM9 31h1v1h-1zM11 31h1v1h-1zM13 31h1v1h-1zM15 31h3v1h-3zM20 31h8v1h-8zM29 31h1v1h-1zM31 31h1v1h-1zM33 31h1v1h-1zM1 32h1v1h-1zM7 32h1v1h-1zM11 32h2v1h-2zM14 32h1v1h-1zM16 32h3v1h-3zM20 32h1v1h-1zM23 32h1v1h-1zM28 32h2v1h-2zM33 32h1v1h-1zM1 33h1v1h-1zM3 33h3v1h-3zM7 33h1v1h-1zM10 33h2v1h-2zM14 33h3v1h-3zM18 33h1v1h-1zM20 33h4v1h-4zM25 33h2v1h-2zM28 33h6v1h-6zM36 33h2v1h-2zM1 34h1v1h-1zM3 34h3v1h-3zM7 34h1v1h-1zM10 34h1v1h-1zM21 34h1v1h-1zM23 34h4v1h-4zM28 34h1v1h-1zM30 34h1v1h-1zM33 34h2v1h-2zM1 35h1v1h-1zM3 35h3v1h-3zM7 35h1v1h-1zM9 35h1v1h-1zM12 35h1v1h-1zM14 35h3v1h-3zM18 35h1v1h-1zM21 35h7v1h-7zM30 35h1v1h-1zM32 35h6v1h-6zM1 36h1v1h-1zM7 36h1v1h-1zM10 36h4v1h-4zM15 36h1v1h-1zM18 36h1v1h-1zM20 36h3v1h-3zM24 36h1v1h-1zM29 36h2v1h-2zM33 36h2v1h-2zM1 37h7v1h-7zM9 37h2v1h-2zM12 37h1v1h-1zM16 37h4v1h-4zM22 37h1v1h-1zM25 37h1v1h-1zM27 37h1v1h-1zM29 37h4v1h-4zM34 37h1v1h-1zM37 37h1v1h-1z"/></svg>
+</div>
+          <p>On a computer? Scan this with your phone.</p>
+        </div>
+      </div>
+
+      <!-- Stands where the new film will go. -->
+      <div class="chat" role="img" aria-label="A sample chat: a photo of a lunch bowl comes back as around 660 calories and 23g of protein, then Bud suggests salmon for dinner.">
+        <div class="chat-top" aria-hidden="true">
+          <span class="chat-ava"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 29V14.5" stroke="#0f1f1a" stroke-width="2.6" stroke-linecap="round"/><path d="M16 17c0-5.6-3.4-9.7-9.8-10.6C5.3 13 8.5 17 16 17Z" fill="#25705c"/><path d="M16 14.6c.6-4.7 3.8-8 9.4-8C25.4 13 22.1 14.6 16 14.6Z" fill="#25705c" fill-opacity="0.6"/></svg></span>
+          <div><b>Bud</b><small>online</small></div>
+        </div>
+        <div class="chat-body" aria-hidden="true">
+          <div class="msg me pic" style="--n:0"><picture><source type="image/webp" srcset="/img/feat-track.webp"><img src="/img/feat-track.jpg" alt="" width="1300" height="860"></picture><p>lunch today</p></div>
+          <div class="msg bud" style="--n:1"><p>Chickpea and sweet potato bowl. Around 660 calories, 23g protein.</p><p><b>Your day so far</b></p><ul><li>Calories: 980 / 2,000</li><li>Protein: 52 / 110g</li></ul></div>
+          <div class="msg me" style="--n:2"><p>I have salmon and asparagus. Dinner?</p></div>
+          <div class="msg bud" style="--n:3"><p>Yes. Pan-sear the salmon, roast the asparagus and add half a cup of rice. Around 500 calories and 43g protein, in 20 minutes.</p></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="does" aria-labelledby="does-title">
+      <div class="section-head reveal">
+        <div>
+          <span class="eyebrow">What Bud does</span>
+          <h2 id="does-title">Your health, <em>in one chat.</em></h2>
+        </div>
+      </div>
+      <div class="does-grid">
+        <article class="do do-log photo reveal">
+          <picture><source type="image/webp" srcset="/img/feat-track.webp"><img src="/img/feat-track.jpg" alt="A bowl of chickpeas, avocado, sweet potato and quinoa" width="1300" height="860" loading="lazy" decoding="async"></picture>
+          <div class="do-text">
+            <h3>Log a meal any way you like</h3>
+            <p>A photo, a voice note or a few words. Bud works out the calories and protein in seconds.</p>
+          </div>
+        </article>
+        <article class="do do-fridge reveal" style="--d:1">
+          <div class="fridge"><svg viewBox="40 0 440 300" preserveAspectRatio="xMidYMax meet" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="frIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4faf7"/><stop offset="1" stop-color="#cfe3da"/></linearGradient>
+              <linearGradient id="frGl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+              <clipPath id="frClip"><path d="M70 34a18 18 0 0 1 18-18h344a18 18 0 0 1 18 18v266H70Z"/></clipPath>
+            </defs>
+            <path d="M58 32a26 26 0 0 1 26-26h352a26 26 0 0 1 26 26v268H58Z" fill="#e9f1ed"/>
+            <g clip-path="url(#frClip)">
+              <path d="M70 16h380v284H70Z" fill="url(#frIn)"/>
+              <path d="M70 16h380v60H70Z" fill="url(#frGl)"/>
+              <!-- top shelf: oat milk, yogurt, eggs, lemons -->
+              <ellipse cx="116" cy="146" rx="32" ry="5" fill="#0e3128" opacity=".12"/>
+              <path d="M96 78l8-18h24l8 18v66H96Z" fill="#fff"/><path d="M96 78h40v24H96Z" fill="#7fa8c9"/><path d="M104 60h24v-9h-24Z" fill="#5f8cb2"/><path d="M96 78l8-18h24l8 18Z" fill="#dfe9f1"/><path d="M104 116h24M104 124h16" stroke="#b8c9d6" stroke-width="4" stroke-linecap="round"/>
+              <ellipse cx="186" cy="146" rx="30" ry="5" fill="#0e3128" opacity=".12"/>
+              <path d="M160 100h52l-5 44h-42Z" fill="#fff"/><rect x="156" y="92" width="60" height="10" rx="5" fill="#25705c"/><circle cx="186" cy="122" r="10" fill="#dbeae4"/>
+              <ellipse cx="292" cy="146" rx="54" ry="5" fill="#0e3128" opacity=".12"/>
+              <g fill="#f0d3b4"><ellipse cx="258" cy="114" rx="12.5" ry="16"/><ellipse cx="282" cy="114" rx="12.5" ry="16"/><ellipse cx="306" cy="114" rx="12.5" ry="16"/><ellipse cx="330" cy="114" rx="12.5" ry="16"/></g>
+              <g fill="#fff" opacity=".45"><ellipse cx="254" cy="107" rx="3.5" ry="5"/><ellipse cx="278" cy="107" rx="3.5" ry="5"/><ellipse cx="302" cy="107" rx="3.5" ry="5"/><ellipse cx="326" cy="107" rx="3.5" ry="5"/></g>
+              <path d="M240 118q9 9 18 0 6 9 12 9t12-9q6 9 12 9t12-9q6 9 12 9t12-9q9 9 18 0l-5 26H245Z" fill="#a9b7b0"/>
+              <ellipse cx="394" cy="146" rx="34" ry="5" fill="#0e3128" opacity=".12"/>
+              <ellipse cx="380" cy="130" rx="17" ry="14" fill="#f1c84b"/><ellipse cx="409" cy="130" rx="17" ry="14" fill="#eabb35"/><path d="M362 129l-5-1M426 129l5-1" stroke="#d6a624" stroke-width="4" stroke-linecap="round"/>
+              <rect x="70" y="145" width="380" height="8" fill="#fff"/><rect x="70" y="153" width="380" height="5" fill="#0e3128" opacity=".08"/>
+              <!-- bottom shelf: spinach, feta, peppers, tomatoes -->
+              <ellipse cx="136" cy="262" rx="50" ry="6" fill="#0e3128" opacity=".12"/>
+              <g fill="#2f8a5b"><path d="M96 258c-14-22-6-46 14-54 10 20 6 42-14 54Z"/><path d="M124 260c-20-26-14-58 10-72 16 24 14 54-10 72Z" fill="#38a06a"/><path d="M150 260c-14-22-6-54 16-64 14 22 10 50-16 64Z"/><path d="M170 259c-8-16 0-40 18-46 8 18 2 38-18 46Z" fill="#46b07a"/></g>
+              <path d="M101 252c2-16 4-28 9-40M128 254c1-20 3-40 7-58M154 254c2-18 6-36 12-50M174 253c3-12 7-24 13-34" stroke="#d6f0e2" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+              <ellipse cx="258" cy="262" rx="42" ry="6" fill="#0e3128" opacity=".12"/>
+              <path d="M222 226l28-16 46 10v38l-46 4-28-6Z" fill="#fbfaf4"/><path d="M222 226l28-16 46 10-44 14Z" fill="#fff"/><path d="M252 234v28l44-4v-38Z" fill="#ebe8db"/><g fill="#d9d5c4"><circle cx="266" cy="244" r="2"/><circle cx="281" cy="238" r="2.4"/><circle cx="273" cy="252" r="1.8"/><circle cx="236" cy="242" r="2"/></g>
+              <ellipse cx="350" cy="262" rx="32" ry="6" fill="#0e3128" opacity=".12"/>
+              <path d="M326 226c-6 20 4 36 24 36s30-16 24-36c-4-10-14-10-24-5-10-5-20-5-24 5Z" fill="#d9583f"/><path d="M350 222c-4 12-4 26 0 39" stroke="#b8432d" stroke-width="2.4"/><path d="M350 221c0-8 2-12 8-14" stroke="#2f8a5b" stroke-width="5" stroke-linecap="round"/><path d="M334 230c-2 6-2 11 0 16" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".5"/>
+              <g fill="#e0674b"><circle cx="402" cy="250" r="12"/><circle cx="424" cy="250" r="12"/><circle cx="413" cy="233" r="12" fill="#ea7a5e"/></g>
+              <rect x="70" y="261" width="380" height="8" fill="#fff"/><rect x="70" y="269" width="380" height="5" fill="#0e3128" opacity=".08"/>
+            </g>
+            <!-- what Bud picks out -->
+            <g class="fr-pick" stroke="#25705c" stroke-width="2.6" stroke-linecap="round">
+              <path d="M234 100V90h10M334 90h10v10M344 138v10h-10M244 148h-10v-10"/>
+              <path d="M82 194v-10h10M184 184h10v10M194 254v10h-10M92 264H82v-10"/>
+              <path d="M212 212v-10h10M294 202h10v10M304 256v10h-10M222 266h-10v-10"/>
+            </g>
+            <g font-family="Manrope, sans-serif" font-size="13" font-weight="700" text-anchor="middle">
+              <rect x="263" y="66" width="52" height="22" rx="11" fill="#25705c"/><text x="289" y="81.5" fill="#fff">Eggs</text>
+              <rect x="104" y="160" width="68" height="22" rx="11" fill="#25705c"/><text x="138" y="175.5" fill="#fff">Spinach</text>
+              <rect x="232" y="178" width="52" height="22" rx="11" fill="#25705c"/><text x="258" y="193.5" fill="#fff">Feta</text>
+            </g>
+          </svg></div>
+          <div class="do-text">
+            <h3>Show Bud your fridge</h3>
+            <p>Take a picture of what’s inside and Bud tells you what to eat.</p>
+          </div>
+        </article>
+        <article class="do do-sync photo reveal">
+          <picture><source type="image/webp" srcset="/img/goal-weight.webp"><img src="/img/goal-weight.jpg" alt="A woman out for a walk on a sunlit path" width="900" height="1125" loading="lazy" decoding="async"></picture>
+          <div class="do-text">
+            <h3>Your activity, synced</h3>
+            <p>Workouts show up on their own from the apps you already use.</p>
+            <div class="brands">Strava, Oura, Garmin and Nike Run Club</div>
+          </div>
+        </article>
+        <article class="do do-day photo reveal" style="--d:1">
+          <picture><source type="image/webp" srcset="/img/goal-energy.webp"><img src="/img/goal-energy.jpg" alt="A woman with a cup of tea at her laptop in the morning" width="900" height="1125" loading="lazy" decoding="async"></picture>
+          <div class="do-text">
+            <h3>Morning plan, evening recap</h3>
+            <p>And reminders in between, for water, supplements or your next GLP-1 dose.</p>
+          </div>
+        </article>
+        <article class="do do-friends reveal" style="--d:2">
+          <div class="board" aria-hidden="true">
+            <div><span>Maya</span><span>14 of 21 days</span><i style="--w:67%"></i></div>
+            <div><span class="you">You</span><span>12 of 21 days</span><i style="--w:57%"></i></div>
+            <div><span>Chris</span><span>9 of 21 days</span><i style="--w:43%"></i></div>
+          </div>
+          <div class="do-text">
+            <h3>Better with friends</h3>
+            <p>Take on the 21-day challenge together and keep each other going.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="think" id="how" aria-labelledby="how-title">
+      <div class="think-inner">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">How it works</span>
+            <h2 id="how-title">It learns you. <em>Then it thinks ahead.</em></h2>
+          </div>
+        </div>
+        <div class="t-steps" id="steps">
+          <div class="t-step on">
+            <button type="button" class="t-tab" aria-expanded="true" aria-controls="stage-1">
+              <b><span>1</span>Say hi on WhatsApp</b>
+              <span class="t-say"><span>Tell Bud your goal, how you eat and what to keep off your plate. It remembers every word, so you only say it once.</span></span>
+            </button>
+            <div class="t-stage mapped" id="stage-1">
+              <div class="map" role="img" aria-label="What Bud knows about one person: their goal, training time, allergy, usual milk, height and weight, supplement and dislikes.">
+                <svg aria-hidden="true"></svg>
+                <div class="core" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 29V14.5" stroke="#0f1f1a" stroke-width="2.6" stroke-linecap="round"/><path d="M16 17c0-5.6-3.4-9.7-9.8-10.6C5.3 13 8.5 17 16 17Z" fill="#25705c"/><path d="M16 14.6c.6-4.7 3.8-8 9.4-8C25.4 13 22.1 14.6 16 14.6Z" fill="#25705c" fill-opacity="0.6"/></svg></div>
+                <div class="nd up" style="--i:0;--x:19%;--y:25%;--mx:23%;--my:19%"><b>Lose 10 lb, keep muscle</b><small>Your goal</small></div>
+                <div class="nd up" style="--i:1;--x:51%;--y:16%;--mx:64%;--my:15%"><b>No peanuts</b><small>Allergy</small></div>
+                <div class="nd up" style="--i:2;--x:82%;--y:27%;--mx:81%;--my:38%"><b>Gym at 6:30 am</b><small>Monday to Thursday</small></div>
+                <div class="nd" style="--i:3;--x:85%;--y:56%;--mx:80%;--my:59%"><b>Oat milk, always</b><small>In every coffee</small></div>
+                <div class="nd" style="--i:4;--x:69%;--y:82%;--mx:69%;--my:82%"><b>5′6″, 148 lb</b><small>Sets your targets</small></div>
+                <div class="nd" style="--i:5;--x:34%;--y:83%;--mx:24%;--my:78%"><b>Vitamin D</b><small>Every morning</small></div>
+                <div class="nd" style="--i:6;--x:14%;--y:57%;--mx:18%;--my:50%"><b>Hates cilantro</b><small>Noted</small></div>
+              </div>
+            </div>
+          </div>
+          <div class="t-step">
+            <button type="button" class="t-tab" aria-expanded="false" aria-controls="stage-2">
+              <b><span>2</span>Send your day as it happens</b>
+              <span class="t-say"><span>One photo is enough. Bud picks out what’s on the plate, works out how much of it there is and adds it up.</span></span>
+            </button>
+            <div class="t-stage tall" id="stage-2">
+              <div class="read" role="img" aria-label="Bud reading a photo of a bowl: chickpeas, sweet potato, quinoa, avocado and tahini, 660 calories and 23g of protein in total.">
+                <div class="read-pic" aria-hidden="true">
+                  <div>
+                    <picture><source type="image/webp" srcset="/img/feat-track.webp"><img src="/img/feat-track.jpg" alt="" width="1300" height="860" loading="lazy" decoding="async"></picture>
+                    <i class="pt" style="--i:0;--x:48%;--y:49%"></i>
+                    <i class="pt" style="--i:1;--x:64%;--y:62%"></i>
+                    <i class="pt" style="--i:2;--x:33%;--y:84%"></i>
+                    <i class="pt" style="--i:3;--x:27%;--y:41%"></i>
+                    <i class="pt" style="--i:4;--x:63%;--y:33%"></i>
+                    <i class="pt" style="--i:5;--x:72%;--y:80%"></i>
+                    <span class="beam"></span>
+                  </div>
+                </div>
+                <div class="read-list" aria-hidden="true">
+                  <ol>
+                    <li style="--i:0"><span>Chickpeas<small>¾ cup</small></span><span>200</span></li>
+                    <li style="--i:1"><span>Sweet potato<small>½ cup</small></span><span>90</span></li>
+                    <li style="--i:2"><span>Quinoa<small>½ cup</small></span><span>110</span></li>
+                    <li style="--i:3"><span>Avocado<small>½</small></span><span>120</span></li>
+                    <li style="--i:4"><span>Tahini<small>1 tbsp</small></span><span>90</span></li>
+                    <li style="--i:5"><span>Cauliflower, greens<small>1 cup</small></span><span>50</span></li>
+                  </ol>
+                  <div class="read-sum"><strong>660 <small>calories</small></strong><span>23g protein</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="t-step">
+            <button type="button" class="t-tab" aria-expanded="false" aria-controls="stage-3">
+              <b><span>3</span>Bud sees what’s coming</b>
+              <span class="t-say"><span>It knows where your day is heading before you do, and tells you the one thing that changes it.</span></span>
+            </button>
+            <div class="t-stage" id="stage-3">
+              <div class="ahead" role="img" aria-label="Protein through one day. At 1:30 pm the day was heading for 78g against a goal of 110g. Bud suggests Greek yogurt and salmon, and the day ends at 110g.">
+                <svg aria-hidden="true"></svg>
+                <div class="note note-a" aria-hidden="true"><small>1:30 pm</small>You’re heading for 78g of protein today, 32g short. Greek yogurt this afternoon and that salmon tonight gets you there.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="testimonials" aria-labelledby="testimonials-title">
+      <div class="section-head reveal">
+        <div>
+          <span class="eyebrow">Testimonials</span>
+          <h2 id="testimonials-title">From <em>the people.</em></h2>
+        </div>
+      </div>
+      <!-- Word for word as they sent them (index.html has the same five). -->
+      <div class="tm-track reveal" style="--d:1">
+        <figure class="tm-card"><blockquote><p>My energy and focus got better in week 3. I wasn’t expecting that. By 2nd month, my sleep improved too. Its not just the supplements but the overall personalized plan.</p></blockquote><figcaption class="tm-name">Deepakshi</figcaption></figure>
+        <figure class="tm-card"><blockquote><p>It basically helped me reduce my brainfog as now i dont need to switch b/w multiple apps whether it is nutrition tracking, blood report, supplements and physical activity tracking. I can manage everything on a whatsapp chat.</p></blockquote><figcaption class="tm-name">Malav</figcaption></figure>
+        <figure class="tm-card"><blockquote><p>I used to get random health advice from instagram and chatgpt. Having a clinical nutritionist to discuss my blood report and lifestyle with and Bud helping me stay on track every day makes the whole process feel more structured.</p></blockquote><figcaption class="tm-name">Mansi</figcaption></figure>
+        <figure class="tm-card"><blockquote><p>I’ve been using Bud for 25 days and I have to say… I’m LOVING what I’ve noticed so far!<br>I have more energy throughout my day AND I’ve been sleeping better at night</p></blockquote><figcaption class="tm-name">Anju</figcaption></figure>
+        <figure class="tm-card"><blockquote><p>Being able to track and manage everything on whatsapp is pretty cool and the way to go. Love it!</p></blockquote><figcaption class="tm-name">JC</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="pricing" id="pricing" aria-labelledby="pricing-title">
+      <div class="price-copy reveal">
+        <span class="eyebrow">Pricing</span>
+        <h2 id="pricing-title">One plan. <em>All of Bud.</em></h2>
+        <p>Try it on your next meal. If it isn’t for you, there’s nothing to cancel.</p>
+        <a class="gift-line" href="/us/gift"><b>Give a year of Bud</b><span><s>$120</s> $99 for the full year. <u>Gift health</u></span></a>
+      </div>
+      <div class="price-card reveal" style="--d:1">
+        <h3>Bud on WhatsApp</h3>
+        <div class="price-now"><strong>$9.99</strong><span>a month</span></div>
+        <p class="price-free">Free for your first 6 hours. No card needed.</p>
+        <ul class="price-list">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Log meals by photo, voice or text</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>What to eat next, from your fridge or anywhere else</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Activity synced from Strava, Oura, Garmin and Nike Run Club</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Water, supplements and reminders</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>A plan each morning and a recap each night</li>
+        </ul>
+        <a class="btn btn-primary" href="https://wa.me/15672352765?text=Hi%20bud%2C%20lets%20get%20started%21">Start free on WhatsApp <span class="btn-arrow"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <p class="price-fine">Renews each month. Cancel anytime.</p>
+      </div>
+    </section>
+
+    <div class="soon-wrap"><div class="soon reveal"><b>Coming soon</b><span>Home blood tests, a clinical nutritionist and personalized supplements</span></div></div>
+
+    <section class="faq" id="faq" aria-labelledby="faq-title">
+      <div class="faq-side reveal">
+        <span class="eyebrow">FAQ</span>
+        <h2 id="faq-title">Questions, <em>answered.</em></h2>
+      </div>
+      <div class="faq-list reveal" style="--d:1">
+        <details>
+          <summary>What is Bud?<span class="faq-ico" aria-hidden="true"></span></summary>
+          <p>Bud is your personal health companion, and it lives in WhatsApp. Send a photo of a meal and it counts the calories and protein. Send a photo of your fridge and it tells you what to eat. It keeps track of your food, activity, water and supplements, and reminds you when something’s due.</p>
+        </details>
+        <details>
+          <summary>What does it cost?<span class="faq-ico" aria-hidden="true"></span></summary>
+          <p>Your first 6 hours are free and you don’t need a card. After that, Bud is $9.99 a month. It renews each month until you cancel, and you can cancel anytime.</p>
+        </details>
+        <details>
+          <summary>Do I need to download an app?<span class="faq-ico" aria-hidden="true"></span></summary>
+          <p>Only WhatsApp, which is free on the App Store and Google Play. If you already have it, there’s nothing to install.</p>
+        </details>
+        <details>
+          <summary>Is Bud an AI or a real person?<span class="faq-ico" aria-hidden="true"></span></summary>
+          <p>Bud is AI. It reads your meal photos, counts calories and protein, and answers your food questions at any hour. The people who build it are at <a href="mailto:hi@mybud.life">hi@mybud.life</a>.</p>
+        </details>
+        <details>
+          <summary>Which apps and wearables does it sync with?<span class="faq-ico" aria-hidden="true"></span></summary>
+          <p>Strava, Oura, Garmin and Nike Run Club. Connect the one you use and your workouts show up in your chat.</p>
+        </details>
+        <details>
+          <summary>Does Bud work for people on GLP-1 medications like Ozempic, Wegovy or Mounjaro?<span class="faq-ico" aria-hidden="true"></span></summary>
+          <p>Yes. Bud plans around a smaller appetite, sizes food suggestions to match, and can remind you when your next dose is due. It’s not medical advice, so talk to your doctor about your treatment.</p>
+        </details>
+        <details>
+          <summary>Is this medical advice?<span class="faq-ico" aria-hidden="true"></span></summary>
+          <p>No. Bud helps with everyday food and habits. It doesn’t diagnose or treat anything, and it doesn’t replace your doctor. In an emergency, call 911 or your local emergency number.</p>
+        </details>
+        <details>
+          <summary>Can I do it with my friends?<span class="faq-ico" aria-hidden="true"></span></summary>
+          <p>Yes. Ask Bud to “invite buddies” and it gives you a link to share. Everyone who joins does the 21-day challenge with you: log one meal a day on any 21 of 30 days. You see each other’s progress, daily calories and protein on one leaderboard. Never what anyone ate, their weight or their phone number.</p>
+        </details>
+        <details>
+          <summary>Can I give Bud as a gift?<span class="faq-ico" aria-hidden="true"></span></summary>
+          <p>Yes. A full year is $99. <a href="/us/gift">See how gifting works</a>.</p>
+        </details>
+        <details>
+          <summary>Is my data private?<span class="faq-ico" aria-hidden="true"></span></summary>
+          <p>We never sell your data, and you can delete all of it at any time by telling Bud “delete all my data”. Our <a href="/privacy">Privacy Policy</a> has the details.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="cta-band" aria-labelledby="cta-title">
+      <div class="cta-inner reveal">
+        <h2 id="cta-title">Say hi. <em>Bud takes it from there.</em></h2>
+        <p>Free for 6 hours. No card needed.</p>
+        <a class="btn btn-onphoto" href="https://wa.me/15672352765?text=Hi%20bud%2C%20lets%20get%20started%21">Start free on WhatsApp <span class="btn-arrow"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <a class="logo" href="/us" aria-label="Bud home"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 29V14.5" stroke="#0f1f1a" stroke-width="2.6" stroke-linecap="round"/><path d="M16 17c0-5.6-3.4-9.7-9.8-10.6C5.3 13 8.5 17 16 17Z" fill="#25705c"/><path d="M16 14.6c.6-4.7 3.8-8 9.4-8C25.4 13 22.1 14.6 16 14.6Z" fill="#25705c" fill-opacity="0.6"/></svg></a>
+        <p>Your personal health companion.</p>
+        <p><a href="mailto:hi@mybud.life">hi@mybud.life</a></p>
+      </div>
+      <nav class="foot-cols" aria-label="Footer">
+        <div><h4>Explore</h4><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="/us/gift">Gift health</a></div>
+        <div><h4>Company</h4><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/">Bud in India</a></div>
+        <div><h4>Follow</h4><a href="https://www.instagram.com/mybud.life/">Instagram</a><a href="https://x.com/MyBudLife">X</a></div>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Bud</span>
+      <span>Operated by VoiceEval Technologies Private Limited</span>
+    </div>
+    <div class="foot-word" aria-hidden="true">Bud</div>
+  </footer>
+
+<script>
+(function () {
+  'use strict';
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // ---------- menu ----------
+  var menu = document.querySelector('.menu'), btn = menu.querySelector('.menu-btn');
+  function setMenu(open) {
+    menu.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  }
+  btn.addEventListener('click', function (ev) { ev.stopPropagation(); setMenu(!menu.classList.contains('open')); });
+  menu.querySelectorAll('.menu-panel a').forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
+  document.addEventListener('click', function (ev) { if (!menu.contains(ev.target)) setMenu(false); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') setMenu(false); });
+
+  // ---------- links to a part of this page ----------
+  document.addEventListener('click', function (ev) {
+    if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    var a = ev.target.closest && ev.target.closest('a[href^="#"]');
+    var target = a && document.getElementById(a.getAttribute('href').slice(1));
+    if (!target) return;
+    ev.preventDefault();
+    target.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'start' });
+  });
+
+  // ---------- top bar ----------
+  var bar = document.querySelector('.nav');
+  function stick() { bar.classList.toggle('is-stuck', window.scrollY > 8); }
+  window.addEventListener('scroll', stick, { passive: true });
+  stick();
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) {
+      bar.classList.toggle('show-cta', !es[0].isIntersecting && es[0].boundingClientRect.top < 80);
+    }, { rootMargin: '-80px 0px 0px 0px' }).observe(document.querySelector('.hero-cta'));
+  }
+
+  // ---------- things that fade in ----------
+  var items = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window) || document.visibilityState === 'hidden') {
+    items.forEach(function (el) { el.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    items.forEach(function (el) { io.observe(el); });
+  }
+
+  // ---------- how it works ----------
+  var box = document.getElementById('steps');
+  var steps = Array.prototype.slice.call(box.querySelectorAll('.t-step'));
+  var HOLD = [7500, 7500, 9500];
+  var stacked = window.matchMedia('(max-width: 1040px)');
+  var now = 0, timer = null, seen = false, taken = false;
+
+  // Both drawings are made at the size they are shown, so their words stay
+  // readable on a phone.
+  function drawMap() {
+    var map = box.querySelector('.map'), svg = map.querySelector('svg');
+    var w = map.clientWidth, h = map.clientHeight;
+    if (!w || !h) return;
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    var cx = w / 2, cy = h * 0.46, out = '';
+    map.querySelectorAll('.nd').forEach(function (n, i) {
+      var x = n.offsetLeft + n.offsetWidth / 2, y = n.offsetTop + 6;
+      // a line that would run through its own label stops above it
+      var bend = (i % 2 ? 1 : -1) * 16, dx = x - cx, dy = y - cy, l = Math.sqrt(dx * dx + dy * dy) || 1;
+      var mx = (x + cx) / 2 - dy / l * bend, my = (y + cy) / 2 + dx / l * bend;
+      var d = 'M' + cx + ' ' + cy + 'Q' + mx.toFixed(1) + ' ' + my.toFixed(1) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1);
+      out += '<path class="ln" pathLength="1" style="--i:' + i + '" d="' + d + '"/><path class="pulse" pathLength="1" style="--i:' + i + '" d="' + d + '"/>';
+    });
+    svg.innerHTML = out;
+  }
+  function drawAhead() {
+    var host = box.querySelector('.ahead'), svg = host.querySelector('svg');
+    var w = host.clientWidth, h = host.clientHeight;
+    if (!w || !h) return;
+    var small = w < 560, L = small ? 18 : 40, Rr = small ? 18 : 40, bottom = h - 58, top = small ? h * 0.42 : h * 0.19;
+    function X(hour) { return L + (hour - 7) / 15 * (w - L - Rr); }
+    function Y(g) { return bottom - g / 110 * (bottom - top); }
+    function curve(pts) {
+      var d = 'M' + X(pts[0][0]).toFixed(1) + ' ' + Y(pts[0][1]).toFixed(1);
+      for (var i = 1; i < pts.length; i++) {
+        var a = pts[i - 1], b = pts[i], m = (X(a[0]) + X(b[0])) / 2;
+        d += 'C' + m.toFixed(1) + ' ' + Y(a[1]).toFixed(1) + ' ' + m.toFixed(1) + ' ' + Y(b[1]).toFixed(1) + ' ' + X(b[0]).toFixed(1) + ' ' + Y(b[1]).toFixed(1);
+      }
+      return d;
+    }
+    var fix = [[13.5, 52], [16, 67], [19.5, 110], [22, 110]];
+    var miss = [[13.5, 52], [19.5, 78], [22, 78]];
+    function t(x, y, words, cls, anchor) { return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" class="' + (cls || '') + '" text-anchor="' + (anchor || 'start') + '">' + words + '</text>'; }
+    function dot(hour, g, fill, cls) { return '<circle class="' + (cls || '') + '" cx="' + X(hour).toFixed(1) + '" cy="' + Y(g).toFixed(1) + '" r="5.5" fill="' + fill + '" stroke="#06211a" stroke-width="3"/>'; }
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    svg.innerHTML =
+      '<defs><linearGradient id="fixfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a6dcc7" stop-opacity=".34"/><stop offset="1" stop-color="#a6dcc7" stop-opacity="0"/></linearGradient></defs>' +
+      '<line x1="' + L + '" x2="' + (w - Rr) + '" y1="' + bottom + '" y2="' + bottom + '" stroke="rgba(255,255,255,.16)"/>' +
+      '<line class="goal" x1="' + L + '" x2="' + (w - Rr) + '" y1="' + top + '" y2="' + top + '"/>' +
+      t(L, top - 13, small ? 'Goal: 110g' : 'Your protein goal: 110g', 'big') +
+      '<path class="area" d="' + curve(fix) + 'L' + X(22).toFixed(1) + ' ' + bottom + 'L' + X(13.5).toFixed(1) + ' ' + bottom + 'Z"/>' +
+      '<path class="ate" pathLength="1" d="' + curve([[7, 0], [8, 29], [12.4, 29], [13.5, 52]]) + '"/>' +
+      '<path class="miss" d="' + curve(miss) + '"/>' +
+      '<path class="fix" pathLength="1" d="' + curve(fix) + '"/>' +
+      dot(8.2, 29, '#fff') + dot(13.5, 52, '#fff') + dot(16, 67, '#a6dcc7', 'l l2') + dot(19.5, 110, '#a6dcc7', 'l l2') +
+      t(w - Rr, Y(78) + (small ? 38 : 24), small ? 'Heading for 78g' : 'Where today was heading: 78g', 'l l1 big warn', 'end') +
+      t(w - Rr, top - 13, 'Goal met', 'l l2 big good', 'end') +
+      t(X(8), bottom + 26, '8 am', '', 'middle') + t(X(13.5), bottom + 26, '1:30 pm', '', 'middle') + t(X(19.5), bottom + 26, '7:30 pm', '', 'middle') +
+      (small ? '' : t(X(16), bottom + 26, '4 pm', '', 'middle'));
+  }
+  function draw() { drawMap(); drawAhead(); }
+
+  function show(i) {
+    now = i;
+    steps.forEach(function (s, k) {
+      if (!stacked.matches) s.classList.toggle('on', k === i);
+      s.querySelector('.t-tab').setAttribute('aria-expanded', String(stacked.matches || k === i));
+    });
+  }
+  function next() {
+    clearTimeout(timer);
+    var run = seen && !taken && !stacked.matches && !still.matches;
+    box.classList.toggle('auto', run);
+    if (!run) return;
+    box.style.setProperty('--hold', HOLD[now] + 'ms');
+    timer = setTimeout(function () { show((now + 1) % steps.length); next(); }, HOLD[now]);
+  }
+  steps.forEach(function (s, i) {
+    // A step they pick stays put: the page stops turning them over.
+    s.querySelector('.t-tab').addEventListener('click', function () {
+      if (stacked.matches) return;
+      taken = true;
+      if (now !== i) show(i);
+      next();
+    });
+  });
+  // Stacked, each drawing plays once as it comes into view. Side by side, the
+  // first one waits until the section is on screen.
+  var each = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting && stacked.matches) e.target.parentNode.classList.add('on'); });
+  }, { threshold: 0.35 }) : null;
+  function layout() {
+    if (stacked.matches && each && !still.matches) {
+      steps.forEach(function (s) { s.classList.remove('on'); each.observe(s.querySelector('.t-stage')); });
+    } else if (stacked.matches) {
+      steps.forEach(function (s) { s.classList.add('on'); });
+    } else {
+      steps.forEach(function (s, k) { s.classList.toggle('on', seen && k === now); });
+      if (!seen) steps[0].classList.add('on');
+    }
+    show(now); draw(); next();
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) {
+      var first = es[0].isIntersecting && !seen;
+      seen = es[0].isIntersecting;
+      if (first && !stacked.matches && !taken) { steps[now].classList.remove('on'); void box.offsetWidth; show(now); }
+      next();
+    }, { threshold: 0.3 }).observe(box);
+  } else { seen = true; }
+  (stacked.addEventListener ? stacked.addEventListener.bind(stacked, 'change') : stacked.addListener.bind(stacked))(layout);
+  var wait;
+  window.addEventListener('resize', function () { clearTimeout(wait); wait = setTimeout(draw, 120); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+  layout();
+})();
+</script>
+</body>
+</html>
