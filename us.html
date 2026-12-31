@@ -1121,7 +1121,7 @@
     function again() {
       body.classList.add('out');
       later(function () {
-        msgs.forEach(function (m) { m.classList.remove('shown'); });
+        msgs.forEach(function (m) { m.classList.remove('shown'); m.style.animation = ''; });
         at = 0; roll.style.transition = 'none'; follow(); void roll.offsetWidth; roll.style.transition = '';
         body.classList.remove('out');
         say();
@@ -1134,6 +1134,8 @@
       follow();
       return;
     }
+    // The first photo is there from the start, so the chat is never empty.
+    msgs[0].style.animation = 'none'; msgs[0].classList.add('shown'); at = 1; follow();
     // Only while it is on screen and the tab is open.
     var visible = false;
     function sync() {
