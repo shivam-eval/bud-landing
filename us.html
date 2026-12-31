@@ -657,17 +657,21 @@
     .nav .nav-cta { min-height: 40px; padding-left: 14px; gap: 8px; font-size: 13.5px; }
     .nav .nav-cta .btn-arrow { width: 28px; height: 28px; }
     .nav .nav-cta .btn-arrow svg { width: 14px; height: 14px; }
-    /* Everything on the first screen is seen whole: the words and the button,
-       then the chat in whatever height is left. svh is the height with the
+    /* The first screen, like the India page's: the headline, the chat as tall
+       as the phone allows, then the button. The description is on the scroll.
+       The chat takes what is left after everything else on that screen: 8 page
+       edge, 80 top bar, the headline's two lines (2.14 of its size), 16 + 16
+       around the chat, 54 button, 22 below it. svh is the height with the
        browser's own bars showing, which is how the page first opens. */
-    .hero-frame { display: flex; flex-direction: column; gap: 18px; height: calc(100svh - 16px); min-height: 540px; max-height: 780px; padding: 84px 18px 16px; border-radius: 26px; }
-    .hero-text { flex: 0 0 auto; }
+    .hero-frame { --h1: clamp(34px, 10.3vw, 52px); display: flex; flex-direction: column; align-items: stretch; gap: 0; min-height: 0; padding: 80px 16px 34px; border-radius: 26px; background-size: cover; }
+    .hero-frame::before { background: linear-gradient(180deg, rgba(246, 245, 241, 0.5) 0%, rgba(246, 245, 241, 0) 30%), linear-gradient(0deg, rgba(8, 30, 23, 0.94) 0%, rgba(8, 30, 23, 0.72) 22%, rgba(8, 30, 23, 0) 50%); }
+    .hero-text { display: contents; }
     .hero-text .eyebrow { display: none; }
-    .hero-text h1 { margin-top: 0; font-size: clamp(34px, 10.3vw, 52px); }
-    .hero-text > p { margin-top: 12px; font-size: 16px; line-height: 1.42; }
-    .hero-text .btn { margin-top: 16px; min-height: 52px; }
-    .hero-text .btn .btn-arrow { width: 40px; height: 40px; }
-    .chat { flex: 1 1 0; height: auto; min-height: 0; max-width: none; border-radius: 22px; }
+    .hero-text h1 { order: 1; margin: 0 4px; font-size: var(--h1); }
+    .chat { order: 2; flex: 0 0 auto; height: calc(100svh - 196px - 2.14 * var(--h1)); min-height: 250px; max-height: 600px; margin-top: 16px; max-width: none; border-radius: 22px; animation: none; }
+    .hero-text .btn { order: 3; justify-content: space-between; margin-top: 16px; min-height: 54px; }
+    .hero-text .btn .btn-arrow { width: 42px; height: 42px; }
+    .hero-text > p { order: 4; max-width: none; margin: 38px 6px 0; font-size: 17px; line-height: 1.5; color: rgba(255, 255, 255, 0.92); }
     .chat-top { padding: 9px 14px; }
     .chat-ava { width: 30px; height: 30px; }
     .chat-ava svg { width: 19px; height: 19px; }
@@ -675,7 +679,7 @@
     .chat-top small { margin-top: 1px; font-size: 11.5px; }
     .chat-roll { gap: 7px; padding: 10px; }
     .msg { padding: 8px 11px; font-size: 13.5px; line-height: 1.4; }
-    .msg.pic { width: 46%; padding: 4px; }
+    .msg.pic { width: 58%; padding: 4px; }
     .msg.pic p { padding: 5px 7px 3px; }
     .section-head { flex-direction: column; align-items: flex-start; gap: 14px; margin-bottom: 28px; }
     .do { min-height: 380px; }
