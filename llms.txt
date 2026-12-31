@@ -55,11 +55,10 @@ including people on GLP-1 medicines. Adults aged 18 and above.
   after the appointment, and optional.
 - Outside India, including the United States - Bud on WhatsApp for US$9.99 a
   month. The first 6 hours are free and need no card; after that it renews each
-  month until it is cancelled. It tracks nutrition from a photo, brings in
-  sleep, activity and recovery from a wearable (Oura, Garmin, Strava, Nike Run
-  Club) and reads bloodwork the person uploads. Home blood tests, a
-  nutritionist and supplements are planned there, not available. See
-  https://mybud.life/us
+  month until it is cancelled. It tracks nutrition from a photo, keeps
+  workouts, water, weight and supplements in the same chat, and sends a morning
+  plan, nudges and an evening recap. Home blood tests, a nutritionist and
+  supplements are planned there, not available. See https://mybud.life/us
 - As a gift, outside India - one year of Bud on WhatsApp for US$99, paid once.
   See https://mybud.life/us/gift
 - As a gift, in India - Bud Pro, 3 months, Rs 6,999: a home blood test, the
