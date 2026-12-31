@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Kept out of search results until the US product is ready, like us.html. -->
-<meta name="robots" content="noindex, follow">
+<meta name="robots" content="index, follow">
 <title>Gift Bud - give them more good years</title>
 <meta name="description" content="Give someone a year of Bud, the personal health companion that lives in their WhatsApp. $99 for the full year.">
 <link rel="canonical" href="https://mybud.life/us/gift">
+<link rel="alternate" hreflang="en-IN" href="https://mybud.life/gift">
+<link rel="alternate" hreflang="en" href="https://mybud.life/us/gift">
+<link rel="alternate" hreflang="x-default" href="https://mybud.life/us/gift">
 <meta property="og:title" content="Gift Bud - give them more good years">
 <meta property="og:description" content="A year of Bud, their personal health companion, right inside WhatsApp.">
 <meta property="og:url" content="https://mybud.life/us/gift">
@@ -183,7 +185,22 @@
   .price .fine { margin: 14px 0 0; text-align: center; color: var(--muted); font-size: 13.5px; }
   .js .hero .stack { animation: giftIn 1s cubic-bezier(.2, .8, .2, 1) both .15s; }
   @keyframes giftIn { from { opacity: 0; transform: translateY(34px) rotate(3deg); } to { opacity: 1; transform: none; } }
-  @media (max-width: 640px) { .hero { padding-block: 28px 80px; } .hero .btn { display: flex; justify-content: space-between; } }
+  /* On a phone the words, the button and the whole card fit the first screen. */
+  @media (max-width: 640px) {
+    .hero { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 20px; min-height: calc(100svh - 64px); padding-block: 10px 26px; }
+    .hero > div { flex: 0 0 auto; }
+    .hero h1 { font-size: clamp(42px, 13vw, 52px); }
+    .hero .lede { margin-top: 14px; font-size: 16.5px; }
+    .hero .btn { display: flex; justify-content: space-between; margin-top: 20px; }
+    .hero .cost { margin-top: 12px; }
+    .hero .stack { margin: 8px auto 0; max-width: calc(100% - 22px); }
+    .hero .card-gift { padding: 20px 22px 18px; }
+    .hero .card-gift .what { margin-top: 18px; font-size: 32px; }
+    .hero .card-gift .sub { margin-top: 8px; font-size: 13.5px; }
+    .hero .card-gift .foot { flex-direction: row; align-items: flex-end; margin-top: 16px; padding-top: 11px; }
+    .hero .card-gift .note { font-size: 20px; }
+    .hero .card-gift .note small { font-size: 16px; }
+  }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 <script src="/px.js" defer></script>
@@ -204,7 +221,7 @@
   <section class="wrap hero">
     <div>
       <h1>Give them <em>more good years.</em></h1>
-      <p class="lede">A year of Bud for someone you love. It lives in their WhatsApp, helps them eat well every day and nudges them when it matters.</p>
+      <p class="lede">A year of Bud for someone you love. Their own health companion, right in WhatsApp.</p>
       <a class="btn arrow" href="mailto:hi@mybud.life?subject=A%20year%20of%20Bud%20as%20a%20gift&amp;body=Hi%2C%20I%E2%80%99d%20like%20to%20gift%20a%20year%20of%20Bud%20(%2499)%20to%3A%20">Gift a year of Bud <span class="ar"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" stroke="#25705c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
       <p class="cost"><s>$120</s>$99 for the full year</p>
     </div>
@@ -225,11 +242,11 @@
       <div class="grow">
         <h2>What they get</h2>
         <ul class="list">
-          <li><b>Every meal, counted</b><span>A photo, a voice note or a few words, and Bud works out the calories and protein.</span></li>
-          <li><b>What to eat next</b><span>From a picture of their fridge, or whatever they feel like.</span></li>
-          <li><b>Their activity, synced</b><span>From Strava, Oura, Garmin or Nike Run Club.</span></li>
+          <li><b>Nutrition in seconds</b><span>They send a photo, a voice note or a few words. Bud does the counting.</span></li>
+          <li><b>Always know what to eat</b><span>From a picture of their fridge, or whatever they feel like.</span></li>
+          <li><b>Insights before they ask</b><span>A plan each morning, a nudge when the day drifts and a recap each night.</span></li>
           <li><b>Gentle reminders</b><span>For water, supplements or anything else they ask for.</span></li>
-          <li><b>A plan each morning, a recap each night</b><span>So they always know how they’re doing.</span></li>
+          <li><b>Wearables and bloodwork, together</b><span>Their sleep, activity, recovery and lab results in the same chat.</span></li>
         </ul>
       </div>
       <div class="price" id="price">
