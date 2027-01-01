@@ -30,8 +30,10 @@
   A year of Bud as a gift, for the US and every country outside India (owner,
   2026-12-31): $99 for the year, struck against $120. The India gift page is
   gift.html and is not changed here.
-  There is no card checkout for this yet. Until the US payments are built, the
-  button writes an email to hi@mybud.life so a real order reaches a person.
+  Paying, and the link to send, are the script at the foot of this page; the
+  link opens us-g.html. Bud's server is app/us/gift.py in voice-eval/bud, which
+  charges its own copy of the price - a test there reads this page, so change
+  the two together.
 -->
 <script src="/src.js"></script>
 <script>document.documentElement.classList.add('js');</script>
@@ -201,6 +203,24 @@
     .hero .card-gift .note { font-size: 20px; }
     .hero .card-gift .note small { font-size: 16px; }
   }
+  /* ---------- paying, and the link ---------- */
+  .top:has(~ .flow:not([hidden])) .top-r { display: none; }
+  .flow { max-width: 520px; min-height: calc(100svh - 72px); padding-block: 40px 96px; }
+  .flow h1 { font-size: clamp(42px, 9vw, 60px); line-height: 1.02; }
+  .flow > p { margin: 14px 0 0; color: #4e5b57; font-size: 17px; }
+  .flow form { margin-top: 30px; }
+  .flow label { display: block; margin-top: 20px; font-size: 15px; font-weight: 600; }
+  .flow label span { color: var(--muted); font-weight: 400; }
+  .input { margin-top: 8px; width: 100%; height: 54px; padding: 0 16px; border: 1px solid rgba(18, 32, 27, 0.16); border-radius: 14px; background: #fff; font-size: 17px; }
+  textarea.input { height: auto; padding: 14px 16px; resize: none; line-height: 1.45; }
+  .input:focus { outline: 2px solid var(--brand); outline-offset: 1px; border-color: transparent; }
+  .input[aria-invalid] { border-color: var(--warn); }
+  .say { display: block; margin-top: 8px; color: var(--warn); font-size: 14.5px; font-weight: 600; }
+  .flow .btn { margin-top: 28px; min-height: 56px; font-size: 16.5px; }
+  .flow .small { margin: 16px 0 0; color: var(--muted); font-size: 13.5px; text-align: center; }
+  .flow .link { margin-top: 30px; padding: 20px 22px; border-radius: 18px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--hair); font-size: 19px; font-weight: 600; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+  .flow .link + .btn { margin-top: 14px; }
+  .plain { padding: 0; border: 0; background: none; color: var(--brand); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 <script src="/px.js" defer></script>
@@ -222,7 +242,7 @@
     <div>
       <h1>Give them <em>more good years.</em></h1>
       <p class="lede">A year of Bud for someone you love. Their own health companion, right in WhatsApp.</p>
-      <a class="btn arrow" href="mailto:hi@mybud.life?subject=A%20year%20of%20Bud%20as%20a%20gift&amp;body=Hi%2C%20I%E2%80%99d%20like%20to%20gift%20a%20year%20of%20Bud%20(%2499)%20to%3A%20">Gift a year of Bud <span class="ar"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" stroke="#25705c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+      <a class="btn arrow" href="#give" data-act="give">Gift a year of Bud <span class="ar"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" stroke="#25705c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
       <p class="cost"><s>$120</s>$99 for the full year</p>
     </div>
     <div>
@@ -252,7 +272,7 @@
       <div class="price" id="price">
         <h3>A year of Bud, as a gift</h3>
         <p class="now"><s>$120</s><strong>$99</strong><small>for the year</small></p>
-        <a class="btn block" href="mailto:hi@mybud.life?subject=A%20year%20of%20Bud%20as%20a%20gift&amp;body=Hi%2C%20I%E2%80%99d%20like%20to%20gift%20a%20year%20of%20Bud%20(%2499)%20to%3A%20">Gift a year of Bud</a>
+        <a class="btn block" href="#give" data-act="give">Gift a year of Bud</a>
         <p class="fine">Paid once. It doesn’t renew.</p>
       </div>
     </div>
@@ -269,7 +289,7 @@
 
   <section class="band">
     <h2>For the one you want to <em>grow old with.</em></h2>
-    <a class="btn light" href="mailto:hi@mybud.life?subject=A%20year%20of%20Bud%20as%20a%20gift&amp;body=Hi%2C%20I%E2%80%99d%20like%20to%20gift%20a%20year%20of%20Bud%20(%2499)%20to%3A%20">Gift a year of Bud</a>
+    <a class="btn light" href="#give" data-act="give">Gift a year of Bud</a>
   </section>
 
   <section class="faq">
@@ -288,5 +308,176 @@
 
   <footer class="foot"><div class="wrap"><span>Bud, your personal health companion.</span><nav><a href="/us">Home</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav></div></footer>
 </main>
+
+<main class="wrap flow" id="flow" tabindex="-1" hidden></main>
+
+<script>
+(function () {
+  'use strict';
+
+  // What is charged, in dollars. Bud's server holds its own copy and charges that.
+  var PRICE = 99;
+  var LIVE = /(^|\.)mybud\.life$/.test(location.hostname);
+  // Off mybud.life nothing is charged: `?api=` points a preview at a test server, and
+  // without it the steps are shown with a made-up link.
+  var API = LIVE ? 'https://api.mybud.life' : (new URLSearchParams(location.search).get('api') || '');
+  var KEY = 'bud-us-gift-v1', KEEP_MS = 2 * 86400000;
+  var landing = document.getElementById('landing'), flow = document.getElementById('flow');
+
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function first(t) { return String(t || '').trim().split(/\s+/)[0] || ''; }
+  // The order this browser is making. Kept for two days, so a page closed on the way back
+  // from paying picks up where it was.
+  function load() {
+    try { var k = JSON.parse(localStorage.getItem(KEY)) || {}; return k.at && Date.now() - k.at < KEEP_MS ? k : {}; } catch (e) { return {}; }
+  }
+  function keep() { g.at = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(g)); } catch (e) {} }
+  function newId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, function () { return (Math.random() * 16 | 0).toString(16); });
+  }
+  function track(name, params, id) { if (LIVE && window.budTrack) window.budTrack(name, params, id); }
+  function post(path, body) {
+    return fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, status: r.status, d: d || {} }; }); })
+      .catch(function () { return { ok: false, status: 0, d: {} }; });
+  }
+  function why(res) { return typeof res.d.detail === 'string' ? res.d.detail : ''; }
+  function trouble(res, what) { return res.status === 429 ? 'Too many tries. Wait a few minutes and try again.' : what; }
+
+  var g = load();
+
+  function show(html) {
+    landing.hidden = true; flow.hidden = false;
+    flow.innerHTML = html;
+    window.scrollTo(0, 0);
+    var at = flow.querySelector('[aria-invalid]') || flow;
+    at.focus({ preventScroll: at === flow });
+  }
+  function field(id, label, value, more, error) {
+    var on = ' class="input" id="' + id + '" name="' + id + '"' + more + (error ? ' aria-invalid="true" aria-describedby="' + id + '-say"' : '');
+    return '<label for="' + id + '">' + label + '</label>' +
+      (id === 'note' ? '<textarea rows="3"' + on + '>' + esc(value) + '</textarea>' : '<input value="' + esc(value) + '"' + on + '>') +
+      (error ? '<span class="say" role="alert" id="' + id + '-say">' + esc(error) + '</span>' : '');
+  }
+  function general(text) { return text ? '<span class="say" role="alert">' + esc(text) + '</span>' : ''; }
+  function value(id) { return (document.getElementById(id) || {}).value || ''; }
+  function busy(form, text) { var b = form.querySelector('button'); b.disabled = true; b.textContent = text; }
+
+  // ---------- 1. paying ----------
+  function askPay(bad, text) {
+    bad = bad || {};
+    show('<h1>A year of Bud, $' + PRICE + '</h1><p>Paid once. It doesn’t renew.</p>' +
+      '<form id="pay" novalidate>' +
+      field('name', 'Your first name', g.name, ' autocomplete="given-name" maxlength="60"', bad.name) +
+      field('email', 'Your email, for the link', g.email, ' type="email" autocomplete="email" maxlength="190"', bad.email) +
+      general(text) + '<button type="submit" class="btn block">Continue to payment</button>' +
+      '<p class="small">By paying you agree to our <a href="/terms">Terms</a>.</p></form>');
+  }
+  function pay(form) {
+    g.name = value('name').trim(); g.email = value('email').trim();
+    if (!g.id || g.paid) { g.id = newId(); g.link = ''; g.paid = null; }
+    keep();
+    var bad = {};
+    if (!/\p{L}/u.test(g.name)) bad.name = 'Add your first name.';
+    if (!/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(g.email)) bad.email = 'Check your email address.';
+    if (bad.name || bad.email) return askPay(bad);
+    if (!API) { g.paid = { code: 'K7P2QX', url: 'https://mybud.life/us/g/K7P2QX', to: '' }; keep(); return askWho(); }
+    busy(form, 'One moment…');
+    post('/us/gift/checkout', { id: g.id, name: g.name, email: g.email }).then(function (res) {
+      if (res.ok && res.d.status === 'paid') { g.paid = res.d; keep(); return afterPaid(); }
+      if (res.ok && res.d.url) { g.link = res.d.link; keep(); location.href = res.d.url; return; }
+      if (why(res) === 'bad_name') return askPay({ name: 'Add your first name.' });
+      if (why(res) === 'bad_email') return askPay({ email: 'Check your email address.' });
+      askPay({}, trouble(res, 'That didn’t work. Nothing was charged. Try again in a minute.'));
+    });
+  }
+
+  // ---------- 2. back from paying ----------
+  function check(tries) {
+    post('/us/gift/confirm', { id: g.id, link: g.link }).then(function (res) {
+      if (res.ok && res.d.status === 'paid') {
+        g.paid = res.d; keep();
+        track('Purchase', { value: PRICE, currency: 'USD' }, res.d.link);
+        return afterPaid();
+      }
+      if (tries < 6) return setTimeout(function () { check(tries + 1); }, 2000);
+      show('<h1>Not paid yet</h1><p>If you did pay, give it a minute and check again.</p>' +
+        '<button type="button" class="btn block" data-act="check">Check again</button>' +
+        '<p class="small"><button type="button" class="plain" data-act="give">Go back to payment</button></p>');
+    });
+  }
+  function afterPaid() { return g.paid.to ? ready() : askWho(); }
+
+  // ---------- 3. who it is for ----------
+  function askWho(bad, text) {
+    bad = bad || {};
+    show('<h1>Thank you, ' + esc(first(g.name)) + '. Who is it for?</h1>' +
+      '<form id="who" novalidate>' +
+      field('to', 'Their first name', g.to, ' autocomplete="off" maxlength="40"', bad.to) +
+      field('note', 'A note, <span>if you like</span>', g.note, ' maxlength="200"') +
+      general(text) + '<button type="submit" class="btn block">Get the link</button></form>');
+  }
+  function who(form) {
+    g.to = value('to').trim(); g.note = value('note').trim(); keep();
+    if (g.to.length < 2) return askWho({ to: 'Add their first name.' });
+    if (!API) { g.paid.to = g.to; keep(); return ready(); }
+    busy(form, 'One moment…');
+    post('/us/gift/details', { id: g.id, link: g.link || g.paid.link, to: g.to, note: g.note }).then(function (res) {
+      if (res.ok) { g.paid = res.d; keep(); return ready(); }
+      if (why(res) === 'bad_to') return askWho({ to: 'Add their first name.' });
+      // They have opened it already: it is theirs, and there is nothing to change.
+      if (why(res) === 'claimed') { g.paid.to = g.to; keep(); return ready(); }
+      askWho({}, trouble(res, 'That didn’t work. Try again in a minute.'));
+    });
+  }
+
+  // ---------- 4. the link ----------
+  function ready() {
+    show('<h1>' + esc(g.paid.to) + '’s year of Bud is ready</h1>' +
+      '<p class="link">' + esc(String(g.paid.url).replace(/^https:\/\//, '')) + '</p>' +
+      '<button type="button" class="btn block" data-act="copy">Copy the link</button>' +
+      '<p>Send it on the day you choose.' + (g.paid.emailed === false ? '' : ' It’s in your email too.') + '</p>' +
+      '<p class="small"><button type="button" class="plain" data-act="another">Give another year</button></p>');
+  }
+
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest('[data-act]'), act = t && t.getAttribute('data-act');
+    if (!t) return;
+    ev.preventDefault();
+    if (act === 'give' || act === 'another') {
+      if (act === 'another') { g = { name: g.name, email: g.email }; keep(); }
+      track('ViewContent');
+      if (location.hash !== '#give') history.pushState(null, '', '#give');
+      if (g.paid && act === 'give') return afterPaid();
+      askPay();
+    } else if (act === 'check') {
+      show('<p>Checking your payment…</p>'); check(3);
+    } else if (act === 'copy') {
+      var said = function (ok) { t.textContent = ok ? 'Copied' : 'Press and hold the link to copy it'; setTimeout(function () { t.textContent = 'Copy the link'; }, 2500); };
+      if (navigator.clipboard) navigator.clipboard.writeText(g.paid.url).then(function () { said(true); }, function () { said(false); });
+      else said(false);
+    }
+  });
+  document.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    if (ev.target.id === 'pay') pay(ev.target); else if (ev.target.id === 'who') who(ev.target);
+  });
+  window.addEventListener('popstate', function () {
+    if (location.hash === '#give') { if (g.paid) afterPaid(); else askPay(); }
+    else { flow.hidden = true; landing.hidden = false; }
+  });
+
+  // ---------- arriving ----------
+  var back = new URLSearchParams(location.search).get('razorpay_payment_link_id');
+  if (back) history.replaceState(null, '', location.pathname + '#give');
+  if (back && API) {
+    if (g.id && g.link === back) { show('<p>Checking your payment…</p>'); check(0); }
+    else show('<h1>Thank you</h1><p>Your gift is paid for. The link is on its way to your email.</p>');
+  } else if (location.hash === '#give') {
+    if (g.paid) afterPaid(); else askPay();
+  }
+})();
+</script>
 </body>
 </html>

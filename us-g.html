@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>A year of Bud, for you</title>
+<meta name="description" content="Your own AI health companion, right in WhatsApp. It’s all paid for.">
+<meta property="og:title" content="A year of Bud, for you">
+<meta property="og:description" content="Your own AI health companion, right in WhatsApp. It’s all paid for.">
+<meta property="og:site_name" content="Bud">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://mybud.life/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<!--
+  What a gift's link opens: mybud.life/us/g/<code> (2027-01-01). Who it is from,
+  and one button, which opens WhatsApp with the gift's code already typed - Bud
+  starts the year when that message arrives (app/us/gift.py in voice-eval/bud,
+  which reads "GIFT-XXXXXX"; the words around it are for whoever sends it).
+  No Meta pixel here: they were given this, and did not come from an ad.
+-->
+<script src="/src.js"></script>
+<style>
+  :root { --brand: #25705c; --brand-700: #1d5a4a; --band: #0f3a30; --band-ink: #eef4f1; --band-muted: rgba(238, 244, 241, 0.66); --paper: #f6f5f1; --ink: #0f1f1a; --muted: #5f6b67; --sans: Manrope, system-ui, -apple-system, "Segoe UI", sans-serif; --serif: "Instrument Serif", Georgia, serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; background: var(--paper); color: var(--ink); font: 400 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  header { padding: 20px 24px; }
+  .logo { display: inline-flex; align-items: center; gap: 9px; color: inherit; text-decoration: none; font: 700 22px/1 var(--sans); letter-spacing: -0.02em; }
+  .logo svg { width: 30px; height: 30px; }
+  main { flex: 1; width: 100%; max-width: 520px; margin: 0 auto; padding: 24px 24px 96px; display: flex; flex-direction: column; justify-content: center; }
+  h1 { margin: 0; font: 400 clamp(44px, 11vw, 64px)/1 var(--serif); letter-spacing: -0.015em; text-wrap: balance; }
+  p { margin: 16px 0 0; color: #4e5b57; text-wrap: pretty; }
+  a { color: var(--brand-700); }
+  .card { margin-top: 34px; padding: 26px; border-radius: 24px; background: var(--band); color: var(--band-ink); box-shadow: 0 34px 70px -34px rgba(8, 30, 23, 0.75); }
+  .card .brand { display: inline-flex; align-items: center; gap: 8px; font: 700 18px/1 var(--sans); }
+  .card .brand svg { width: 24px; height: 24px; }
+  .card .what { margin: 30px 0 0; color: inherit; font: 400 40px/1 var(--serif); }
+  .card .note { margin: 26px 0 0; padding-top: 18px; border-top: 1px solid rgba(238, 244, 241, 0.16); color: inherit; font: italic 400 25px/1.2 var(--serif); overflow-wrap: anywhere; }
+  .card .from { margin: 6px 0 0; color: var(--band-muted); font: italic 400 19px/1.2 var(--serif); }
+  .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; margin-top: 28px; padding: 0 26px; border: 0; border-radius: 100px; background: var(--brand); color: #fff; font: 600 16.5px/1.2 var(--sans); text-decoration: none; cursor: pointer; }
+  .btn:hover { background: var(--brand-700); }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<header><a class="logo" href="/us" aria-label="Bud home"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 29V14.5" stroke="#0f1f1a" stroke-width="2.6" stroke-linecap="round"/><path d="M16 17c0-5.6-3.4-9.7-9.8-10.6C5.3 13 8.5 17 16 17Z" fill="#25705c"/><path d="M16 14.6c.6-4.7 3.8-8 9.4-8C25.4 13 22.1 14.6 16 14.6Z" fill="#25705c" fill-opacity="0.6"/></svg>Bud</a></header>
+<main id="main"><p role="status">One moment…</p></main>
+
+<script>
+(function () {
+  'use strict';
+
+  var LIVE = /(^|\.)mybud\.life$/.test(location.hostname);
+  var params = new URLSearchParams(location.search);
+  var API = LIVE ? 'https://api.mybud.life' : (params.get('api') || '');
+  var BUD = '15672352765';
+  var main = document.getElementById('main');
+  var code = ((location.pathname.match(/\/us\/g\/([A-Za-z0-9]+)/) || [])[1] || params.get('code') || '').toUpperCase();
+
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function say(title, line, more) { main.innerHTML = '<h1>' + esc(title) + '</h1><p>' + line + '</p>' + (more || ''); }
+
+  function card(gift) {
+    var from = gift.from || 'A friend';
+    var hi = 'Hi Bud! I have a gift from ' + from + ' (GIFT-' + gift.code + ')';
+    main.innerHTML = '<h1>' + (gift.to ? esc(gift.to) + ', a' : 'A') + ' year of Bud from ' + esc(from) + '</h1>' +
+      '<div class="card"><span class="brand"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 29V14.5" stroke="#eef4f1" stroke-width="2.6" stroke-linecap="round"/><path d="M16 17c0-5.6-3.4-9.7-9.8-10.6C5.3 13 8.5 17 16 17Z" fill="#7fbfa6"/><path d="M16 14.6c.6-4.7 3.8-8 9.4-8C25.4 13 22.1 14.6 16 14.6Z" fill="#7fbfa6" fill-opacity="0.6"/></svg>Bud</span><p class="what">A year of Bud</p>' +
+      (gift.note ? '<p class="note">“' + esc(gift.note) + '”</p><p class="from">' + esc(from) + '</p>' : '') + '</div>' +
+      '<p>Your own AI health companion, right in WhatsApp. It’s all paid for.</p>' +
+      '<a class="btn" href="https://wa.me/' + BUD + '?text=' + encodeURIComponent(hi) + '">Say hi to Bud</a>';
+  }
+
+  var lost = function () { say('This link doesn’t work', 'Check the link, or ask whoever sent it to send it again.'); };
+  if (!API) return card({ code: 'K7P2QX', from: 'Emma', to: 'Linda', note: 'Here’s to many more years.' });
+  if (!/^[A-Z0-9]{6}$/.test(code)) return lost();
+  fetch(API + '/us/gift/lookup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code }) })
+    .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, status: r.status, d: d }; }); })
+    .catch(function () { return { ok: false, status: 0, d: {} }; })
+    .then(function (res) {
+      if (res.ok && res.d.opened) return say('This gift has already been opened', 'If that wasn’t you, email <a href="mailto:hi@mybud.life">hi@mybud.life</a>.');
+      if (res.ok) return card(res.d);
+      if (res.status === 404) return lost();
+      say('That didn’t work', 'Check your connection and try again.', '<button type="button" class="btn" id="again">Try again</button>');
+      document.getElementById('again').onclick = function () { location.reload(); };
+    });
+})();
+</script>
+</body>
+</html>
