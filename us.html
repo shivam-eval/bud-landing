@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="index, follow">
 <title>Bud - Your personal health companion</title>
-<meta name="description" content="Bud is your personal health companion on WhatsApp. Track your nutrition from a photo, sync your wearable, upload your bloodwork and get insights before you ask. $9.99 a month.">
+<meta name="description" content="Bud is your personal health companion on iMessage and WhatsApp. Track your nutrition from a photo, sync your wearable, upload your bloodwork and get insights before you ask. $9.99 a month.">
 <link rel="canonical" href="https://mybud.life/us">
 <link rel="alternate" hreflang="en-IN" href="https://mybud.life/in">
 <link rel="alternate" hreflang="en" href="https://mybud.life/us">
 <link rel="alternate" hreflang="x-default" href="https://mybud.life/us">
 <meta property="og:title" content="Bud - Your personal health companion">
-<meta property="og:description" content="Track your nutrition from a photo, sync your wearable, upload your bloodwork and get insights before you ask, all in one WhatsApp chat.">
+<meta property="og:description" content="Track your nutrition from a photo, sync your wearable, upload your bloodwork and get insights before you ask, all in one chat on iMessage or WhatsApp.">
 <meta property="og:url" content="https://mybud.life/us">
 <meta property="og:site_name" content="Bud">
 <meta property="og:type" content="website">
@@ -32,12 +32,14 @@
 <!--
   The home page for the US and every country outside India (owner, 2026-12-31).
   A page of its own: the India home page is index.html and is not changed here.
-  What it sells: Bud on WhatsApp, free for 6 hours with no card, then $9.99 a
+  What it sells: Bud on iMessage or WhatsApp, free for 6 hours with no card, then $9.99 a
   month. A year as a gift is us-gift.html ($99). No blood test, nutritionist or
   supplements yet; they are named once, as coming soon.
-  Every button opens WhatsApp with the US page's own first message, which is
-  how Bud counts somebody as coming from the website: keep it word for word
-  (US_WEBSITE in app/services/attribution.py). The QR code holds the same link.
+  Two equal buttons everywhere, iMessage and WhatsApp (owner, 2027-01-01). Both open
+  the chat with the US page's own first message, which is how Bud counts somebody as
+  coming from the website and gives them the US version: keep it word for word
+  (US_WEBSITE in app/services/attribution.py). The QR code opens this page on a
+  phone, where both buttons are.
   Photos: free under the Unsplash licence, as credited in index.html, plus
   img/us-fridge.jpg   https://unsplash.com/photos/gC-cKJebRhg (Onur Burak Akin)
   img/us-friends.jpg  https://unsplash.com/photos/Z0xJwm549Ss (Sweet Life)
@@ -103,6 +105,11 @@
   .btn-onphoto { background: #fff; color: var(--brand-900); }
   .btn-onphoto:hover { background: #eef5f2; }
   .btn-onphoto .btn-arrow { background: var(--brand); color: #fff; }
+  /* The two apps, side by side and the same size. */
+  .apps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .apps .btn { justify-content: center; gap: 9px; padding: 6px 14px; }
+  .app { width: 20px; height: 20px; flex: 0 0 auto; }
+  .start-on { margin: 0; font: 600 15px/1.3 var(--sans); }
   .cta-glow { position: relative; isolation: isolate; }
   .cta-glow::before {
     content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
@@ -137,7 +144,6 @@
     backdrop-filter: blur(18px) saturate(140%);
     -webkit-backdrop-filter: blur(18px) saturate(140%);
   }
-  .nav-cta .t-short { display: none; }
   .logo {
     display: inline-flex;
     align-items: center;
@@ -229,8 +235,15 @@
   .menu.open .menu-panel { opacity: 1; visibility: visible; transform: none; transition: opacity .25s ease, transform .45s cubic-bezier(.2, .9, .25, 1.15), visibility 0s; }
   .menu-panel a { padding: 13px 14px; border-radius: 14px; text-decoration: none; color: var(--ink); font: 500 15px/1.2 var(--sans); }
   .menu-panel a:hover { background: var(--brand-50); }
-  .menu-panel .menu-cta { margin-top: 4px; background: var(--brand); color: #fff; font-weight: 600; text-align: center; }
-  .menu-panel .menu-cta:hover { background: var(--brand-700); }
+  .menu-panel p { margin: 6px 14px 8px; font: 600 13px/1.3 var(--sans); color: var(--muted); }
+  .menu-panel .apps { gap: 6px; }
+  .menu-panel .apps .btn { min-height: 46px; padding: 6px 8px; color: #fff; font-size: 14px; border-radius: 14px; }
+  .menu-panel .apps .btn:hover { background: var(--brand-700); }
+  /* "Start free" in the top bar opens the same choice. */
+  .pick { display: block; }
+  .pick .menu-panel { top: 60px; width: 210px; background: #fff; }
+  .pick .menu-panel a { display: flex; align-items: center; gap: 11px; font-weight: 600; }
+  .pick .menu-panel .app { color: var(--brand); }
 
   /* ---------- First screen ---------- */
   .hero { position: relative; z-index: 20; padding: 12px; }
@@ -264,9 +277,10 @@
   .hero-text { align-self: start; padding-top: clamp(0px, 5vh, 52px); }
   .hero-text h1 { margin: 18px 0 0; font: 600 clamp(42px, 4.6vw, 64px)/1.02 var(--sans); letter-spacing: -0.04em; }
   .hero-text h1 em { display: block; font: italic 400 1.12em/1 var(--serif); letter-spacing: -0.01em; color: var(--brand-700); }
-  .hero-text > p { max-width: 460px; margin: 20px 0 0; font: 500 18px/1.5 var(--sans); letter-spacing: -0.01em; color: rgba(15, 31, 26, 0.82); }
-  .hero-text .btn { margin-top: 26px; min-height: 54px; font-size: 16px; padding-left: 24px; }
-  .hero-text .btn .btn-arrow { width: 42px; height: 42px; }
+  .hero-text > p:not(.start-on) { max-width: 460px; margin: 20px 0 0; font: 500 18px/1.5 var(--sans); letter-spacing: -0.01em; color: rgba(15, 31, 26, 0.82); }
+  .hero-text .start-on { margin-top: 28px; }
+  .hero-text .apps { max-width: 380px; margin-top: 12px; }
+  .hero-text .btn { min-height: 54px; font-size: 16px; }
   .scan { display: none; width: fit-content; align-items: center; gap: 16px; margin-top: 28px; padding: 10px 22px 10px 10px; border-radius: 22px; background: rgba(255, 255, 255, 0.92); box-shadow: 0 24px 50px -30px rgba(10, 35, 28, 0.6); }
   .scan-code { width: 86px; height: 86px; }
   .scan-code svg { display: block; width: 100%; height: 100%; }
@@ -528,8 +542,8 @@
   .price-now span { font: 500 16px/1 var(--sans); color: rgba(255, 255, 255, 0.7); }
   .price-day { margin: 10px 0 0; font: italic 400 23px/1.2 var(--serif); color: var(--mint); }
   .price-free { margin: auto 0 0; padding-top: 36px; font: 600 15.5px/1.45 var(--sans); }
-  .plan-buy .btn { width: 100%; justify-content: space-between; margin-top: 16px; min-height: 54px; font-size: 16px; padding-left: 24px; }
-  .plan-buy .btn .btn-arrow { width: 42px; height: 42px; }
+  .plan-buy .apps { margin-top: 16px; }
+  .plan-buy .btn { min-height: 54px; font-size: 16px; }
   .price-fine { margin: 14px 0 0; text-align: center; color: rgba(255, 255, 255, 0.66); font: 500 13px/1.5 var(--sans); }
   .plan-in { display: grid; grid-template-columns: 1fr 1fr; gap: 34px 36px; margin: 0; padding: 40px 40px 42px; list-style: none; align-content: center; }
   .plan-in li { display: grid; grid-template-columns: 24px 1fr; column-gap: 14px; align-content: start; }
@@ -581,7 +595,9 @@
   .cta-inner::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(9, 34, 27, 0.35) 0%, rgba(9, 34, 27, 0.82) 100%); }
   .cta-inner h2 { margin: 0 auto; max-width: 760px; font: 600 clamp(36px, 5vw, 66px)/1.02 var(--sans); letter-spacing: -0.04em; }
   .cta-inner h2 em { color: #cfeadf; }
-  .cta-inner .btn { margin-top: 30px; }
+  .cta-inner .start-on { margin-top: 28px; }
+  .cta-inner .apps { max-width: 380px; margin: 12px auto 0; }
+  .cta-inner .btn { min-height: 54px; font-size: 16px; }
 
   /* ---------- Footer ---------- */
   .site-footer { position: relative; max-width: 1240px; margin: 0 auto; padding: clamp(64px, 8vw, 96px) 24px 0; overflow: hidden; }
@@ -611,8 +627,7 @@
   @keyframes ctaIn { from { opacity: 0; transform: translateY(-6px) scale(.96); } to { opacity: 1; transform: none; } }
   @media (max-width: 980px) {
     .nav-links, .nav .btn { display: none; }
-    .nav .nav-cta .t-long { display: none; }
-    .nav .nav-cta .t-short { display: inline; }
+    .nav .apps .btn { display: inline-flex; }
     .nav.show-cta .nav-cta { display: inline-flex; animation: ctaIn .35s cubic-bezier(.2, .8, .2, 1) both; }
     .nav.show-cta { gap: 12px; }
     .nav-right { margin-left: auto; }
@@ -660,17 +675,17 @@
        as the phone allows, then the button. The description is on the scroll.
        The chat takes what is left after everything else on that screen: 8 page
        edge, 80 top bar, the headline's two lines (2.14 of its size), 16 + 16
-       around the chat, 54 button, 22 below it. svh is the height with the
+       around the chat, 26 for the line over the buttons, 54 button, 22 below it. svh is the height with the
        browser's own bars showing, which is how the page first opens. */
     .hero-frame { --h1: clamp(34px, 10.3vw, 52px); display: flex; flex-direction: column; align-items: stretch; gap: 0; min-height: 0; padding: 80px 16px 34px; border-radius: 26px; background-size: cover; }
     .hero-frame::before { background: linear-gradient(180deg, rgba(246, 245, 241, 0.5) 0%, rgba(246, 245, 241, 0) 30%), linear-gradient(0deg, rgba(8, 30, 23, 0.94) 0%, rgba(8, 30, 23, 0.72) 22%, rgba(8, 30, 23, 0) 50%); }
     .hero-text { display: contents; }
     .hero-text .eyebrow { display: none; }
     .hero-text h1 { order: 1; margin: 0 4px; font-size: var(--h1); }
-    .chat { order: 2; flex: 0 0 auto; height: calc(100svh - 196px - 2.14 * var(--h1)); min-height: 250px; max-height: 600px; margin-top: 16px; max-width: none; border-radius: 22px; animation: none; }
-    .hero-text .btn { order: 3; justify-content: space-between; margin-top: 16px; min-height: 54px; }
-    .hero-text .btn .btn-arrow { width: 42px; height: 42px; }
-    .hero-text > p { order: 4; max-width: none; margin: 38px 6px 0; font-size: 17px; line-height: 1.5; color: rgba(255, 255, 255, 0.92); }
+    .chat { order: 2; flex: 0 0 auto; height: calc(100svh - 222px - 2.14 * var(--h1)); min-height: 250px; max-height: 600px; margin-top: 16px; max-width: none; border-radius: 22px; animation: none; }
+    .hero-text .start-on { order: 3; margin: 14px 0 0; line-height: 20px; text-align: center; color: #fff; }
+    .hero-text .apps { order: 3; max-width: none; margin-top: 8px; }
+    .hero-text > p:not(.start-on) { order: 4; max-width: none; margin: 38px 6px 0; font-size: 17px; line-height: 1.5; color: rgba(255, 255, 255, 0.92); }
     .chat-top { padding: 9px 14px; }
     .chat-ava { width: 30px; height: 30px; }
     .chat-ava svg { width: 19px; height: 19px; }
@@ -716,9 +731,6 @@
     .t-stage.mapped { height: 372px; }
     .t-stage { height: 400px; }
   }
-  @media (max-width: 420px) {
-    .hero-text .btn, .cta-inner .btn { width: 100%; justify-content: space-between; }
-  }
   /* No motion asked for: everything is simply there. */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -739,7 +751,8 @@
       <a href="/us/gift">Gift health</a>
     </div>
     <div class="nav-right">
-      <a class="btn btn-primary nav-cta cta-glow" href="https://wa.me/15672352765?text=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><span class="t-long">Start free on WhatsApp</span><span class="t-short">Start free</span><span class="btn-arrow"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+      <div class="menu pick"><a class="btn btn-primary nav-cta cta-glow" href="#start" role="button" aria-expanded="false" aria-controls="pick-panel">Start free <span class="btn-arrow"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+      <div class="menu-panel" id="pick-panel"><p>Start free on</p><a href="sms:+16283175794&amp;body=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><svg class="app" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2.6c-4.7 0-8.4 3-8.4 6.8 0 2.3 1.3 4.2 3.4 5.5-.1 1-.6 1.9-1.4 2.6 1.6-.1 2.9-.6 3.9-1.5.8.2 1.6.3 2.5.3 4.7 0 8.4-3.1 8.4-6.9S14.7 2.6 10 2.6Z"/></svg>iMessage</a><a href="https://wa.me/15672352765?text=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><svg class="app" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2 18l1.2-4.2A7.8 7.8 0 1 1 6.2 16.9L2 18Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.1 6.2c.3-.3.8-.3 1 .1l.6 1.2c.1.3.1.6-.1.8l-.5.6c.6 1.2 1.5 2.1 2.7 2.7l.6-.6c.2-.2.5-.2.8-.1l1.2.6c.4.2.5.7.2 1-.6.7-1.4 1-2.2.8-2.7-.7-4.6-2.6-5.2-5.1-.2-.8.2-1.5.9-2Z" fill="currentColor"/></svg>WhatsApp</a></div></div>
     </div>
     <div class="menu">
       <button type="button" class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="menu-panel"><span></span><span></span></button>
@@ -748,7 +761,8 @@
         <a href="#pricing">Pricing</a>
         <a href="#faq">FAQ</a>
         <a href="/us/gift">Gift health</a>
-        <a class="menu-cta" href="https://wa.me/15672352765?text=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21">Start free on WhatsApp</a>
+        <p>Start free on</p>
+        <div class="apps" role="group" aria-label="Start free"><a class="btn btn-primary" href="sms:+16283175794&amp;body=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><svg class="app" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2.6c-4.7 0-8.4 3-8.4 6.8 0 2.3 1.3 4.2 3.4 5.5-.1 1-.6 1.9-1.4 2.6 1.6-.1 2.9-.6 3.9-1.5.8.2 1.6.3 2.5.3 4.7 0 8.4-3.1 8.4-6.9S14.7 2.6 10 2.6Z"/></svg>iMessage</a><a class="btn btn-primary" href="https://wa.me/15672352765?text=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><svg class="app" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2 18l1.2-4.2A7.8 7.8 0 1 1 6.2 16.9L2 18Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.1 6.2c.3-.3.8-.3 1 .1l.6 1.2c.1.3.1.6-.1.8l-.5.6c.6 1.2 1.5 2.1 2.7 2.7l.6-.6c.2-.2.5-.2.8-.1l1.2.6c.4.2.5.7.2 1-.6.7-1.4 1-2.2.8-2.7-.7-4.6-2.6-5.2-5.1-.2-.8.2-1.5.9-2Z" fill="currentColor"/></svg>WhatsApp</a></div>
       </div>
     </div>
   </nav>
@@ -759,9 +773,10 @@
         <span class="eyebrow">Meet Bud</span>
         <h1>Your personal <em>health companion.</em></h1>
         <p>Track your nutrition from a photo. Sync your wearable, and your sleep, activity and recovery flow in. Upload your bloodwork. Bud reads it all and tells you what’s next.</p>
-        <a class="btn btn-primary cta-glow hero-cta" href="https://wa.me/15672352765?text=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21">Start free on WhatsApp <span class="btn-arrow"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <p class="start-on" id="start">Start free on</p>
+        <div class="apps hero-cta" role="group" aria-label="Start free"><a class="btn btn-primary" href="sms:+16283175794&amp;body=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><svg class="app" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2.6c-4.7 0-8.4 3-8.4 6.8 0 2.3 1.3 4.2 3.4 5.5-.1 1-.6 1.9-1.4 2.6 1.6-.1 2.9-.6 3.9-1.5.8.2 1.6.3 2.5.3 4.7 0 8.4-3.1 8.4-6.9S14.7 2.6 10 2.6Z"/></svg>iMessage</a><a class="btn btn-primary" href="https://wa.me/15672352765?text=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><svg class="app" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2 18l1.2-4.2A7.8 7.8 0 1 1 6.2 16.9L2 18Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.1 6.2c.3-.3.8-.3 1 .1l.6 1.2c.1.3.1.6-.1.8l-.5.6c.6 1.2 1.5 2.1 2.7 2.7l.6-.6c.2-.2.5-.2.8-.1l1.2.6c.4.2.5.7.2 1-.6.7-1.4 1-2.2.8-2.7-.7-4.6-2.6-5.2-5.1-.2-.8.2-1.5.9-2Z" fill="currentColor"/></svg>WhatsApp</a></div>
         <div class="scan">
-          <div class="scan-code"><svg role="img" aria-label="QR code that opens Bud on WhatsApp" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 39 39" shape-rendering="crispEdges"><path fill="#0f1f1a" d="M1 1h7v1h-7zM11 1h3v1h-3zM15 1h1v1h-1zM17 1h1v1h-1zM19 1h1v1h-1zM22 1h3v1h-3zM26 1h3v1h-3zM31 1h7v1h-7zM1 2h1v1h-1zM7 2h1v1h-1zM9 2h1v1h-1zM12 2h1v1h-1zM15 2h5v1h-5zM26 2h2v1h-2zM31 2h1v1h-1zM37 2h1v1h-1zM1 3h1v1h-1zM3 3h3v1h-3zM7 3h1v1h-1zM10 3h1v1h-1zM17 3h4v1h-4zM22 3h2v1h-2zM26 3h2v1h-2zM29 3h1v1h-1zM31 3h1v1h-1zM33 3h3v1h-3zM37 3h1v1h-1zM1 4h1v1h-1zM3 4h3v1h-3zM7 4h1v1h-1zM12 4h2v1h-2zM15 4h1v1h-1zM17 4h1v1h-1zM19 4h1v1h-1zM23 4h2v1h-2zM26 4h1v1h-1zM28 4h1v1h-1zM31 4h1v1h-1zM33 4h3v1h-3zM37 4h1v1h-1zM1 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM13 5h1v1h-1zM17 5h1v1h-1zM19 5h1v1h-1zM21 5h2v1h-2zM26 5h1v1h-1zM28 5h2v1h-2zM31 5h1v1h-1zM33 5h3v1h-3zM37 5h1v1h-1zM1 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM13 6h2v1h-2zM16 6h1v1h-1zM18 6h1v1h-1zM22 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM31 6h1v1h-1zM37 6h1v1h-1zM1 7h7v1h-7zM9 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM23 7h1v1h-1zM25 7h1v1h-1zM27 7h1v1h-1zM29 7h1v1h-1zM31 7h7v1h-7zM10 8h1v1h-1zM13 8h1v1h-1zM15 8h1v1h-1zM17 8h4v1h-4zM22 8h1v1h-1zM24 8h1v1h-1zM28 8h1v1h-1zM1 9h1v1h-1zM3 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM10 9h3v1h-3zM14 9h2v1h-2zM17 9h1v1h-1zM19 9h1v1h-1zM24 9h2v1h-2zM29 9h1v1h-1zM33 9h1v1h-1zM36 9h1v1h-1zM1 10h2v1h-2zM4 10h3v1h-3zM8 10h1v1h-1zM10 10h1v1h-1zM12 10h2v1h-2zM15 10h3v1h-3zM19 10h2v1h-2zM22 10h1v1h-1zM25 10h1v1h-1zM27 10h1v1h-1zM29 10h2v1h-2zM33 10h3v1h-3zM37 10h1v1h-1zM3 11h3v1h-3zM7 11h1v1h-1zM10 11h3v1h-3zM15 11h5v1h-5zM23 11h3v1h-3zM29 11h3v1h-3zM33 11h1v1h-1zM35 11h3v1h-3zM4 12h1v1h-1zM6 12h1v1h-1zM10 12h1v1h-1zM12 12h4v1h-4zM17 12h1v1h-1zM20 12h1v1h-1zM28 12h2v1h-2zM31 12h1v1h-1zM34 12h1v1h-1zM36 12h1v1h-1zM1 13h2v1h-2zM7 13h1v1h-1zM10 13h2v1h-2zM15 13h2v1h-2zM21 13h2v1h-2zM25 13h3v1h-3zM30 13h3v1h-3zM34 13h1v1h-1zM36 13h2v1h-2zM3 14h1v1h-1zM5 14h2v1h-2zM9 14h1v1h-1zM11 14h4v1h-4zM16 14h2v1h-2zM21 14h1v1h-1zM25 14h1v1h-1zM27 14h2v1h-2zM30 14h2v1h-2zM36 14h2v1h-2zM2 15h3v1h-3zM7 15h2v1h-2zM10 15h3v1h-3zM15 15h4v1h-4zM21 15h6v1h-6zM32 15h1v1h-1zM35 15h1v1h-1zM37 15h1v1h-1zM2 16h1v1h-1zM6 16h1v1h-1zM10 16h2v1h-2zM13 16h1v1h-1zM15 16h1v1h-1zM20 16h3v1h-3zM25 16h2v1h-2zM29 16h3v1h-3zM33 16h1v1h-1zM36 16h1v1h-1zM1 17h1v1h-1zM4 17h2v1h-2zM7 17h2v1h-2zM10 17h4v1h-4zM21 17h2v1h-2zM24 17h2v1h-2zM28 17h3v1h-3zM34 17h1v1h-1zM36 17h1v1h-1zM1 18h1v1h-1zM3 18h2v1h-2zM6 18h1v1h-1zM11 18h6v1h-6zM20 18h2v1h-2zM24 18h3v1h-3zM29 18h2v1h-2zM33 18h2v1h-2zM37 18h1v1h-1zM1 19h2v1h-2zM4 19h1v1h-1zM6 19h2v1h-2zM9 19h1v1h-1zM11 19h1v1h-1zM13 19h2v1h-2zM19 19h3v1h-3zM23 19h3v1h-3zM29 19h1v1h-1zM31 19h1v1h-1zM33 19h1v1h-1zM36 19h2v1h-2zM1 20h2v1h-2zM6 20h1v1h-1zM9 20h1v1h-1zM14 20h3v1h-3zM18 20h1v1h-1zM21 20h2v1h-2zM24 20h1v1h-1zM32 20h1v1h-1zM35 20h2v1h-2zM1 21h1v1h-1zM4 21h1v1h-1zM7 21h3v1h-3zM11 21h1v1h-1zM17 21h1v1h-1zM20 21h3v1h-3zM24 21h1v1h-1zM26 21h1v1h-1zM28 21h2v1h-2zM31 21h1v1h-1zM34 21h2v1h-2zM2 22h1v1h-1zM5 22h2v1h-2zM9 22h1v1h-1zM12 22h2v1h-2zM16 22h1v1h-1zM18 22h1v1h-1zM21 22h3v1h-3zM25 22h1v1h-1zM30 22h3v1h-3zM34 22h1v1h-1zM36 22h1v1h-1zM1 23h2v1h-2zM4 23h1v1h-1zM6 23h3v1h-3zM10 23h1v1h-1zM13 23h5v1h-5zM19 23h1v1h-1zM21 23h1v1h-1zM25 23h3v1h-3zM31 23h2v1h-2zM35 23h1v1h-1zM37 23h1v1h-1zM3 24h1v1h-1zM5 24h2v1h-2zM8 24h2v1h-2zM11 24h4v1h-4zM16 24h1v1h-1zM18 24h2v1h-2zM22 24h1v1h-1zM24 24h3v1h-3zM28 24h4v1h-4zM33 24h1v1h-1zM36 24h1v1h-1zM1 25h1v1h-1zM6 25h2v1h-2zM9 25h3v1h-3zM17 25h1v1h-1zM19 25h2v1h-2zM22 25h1v1h-1zM24 25h3v1h-3zM29 25h2v1h-2zM34 25h1v1h-1zM37 25h1v1h-1zM4 26h1v1h-1zM8 26h3v1h-3zM13 26h2v1h-2zM16 26h5v1h-5zM25 26h2v1h-2zM28 26h3v1h-3zM34 26h4v1h-4zM1 27h1v1h-1zM4 27h1v1h-1zM7 27h3v1h-3zM14 27h1v1h-1zM16 27h2v1h-2zM19 27h1v1h-1zM22 27h4v1h-4zM27 27h1v1h-1zM29 27h2v1h-2zM33 27h1v1h-1zM36 27h2v1h-2zM2 28h2v1h-2zM5 28h1v1h-1zM8 28h1v1h-1zM10 28h4v1h-4zM17 28h1v1h-1zM20 28h1v1h-1zM25 28h1v1h-1zM30 28h2v1h-2zM36 28h2v1h-2zM1 29h1v1h-1zM3 29h1v1h-1zM7 29h1v1h-1zM12 29h2v1h-2zM16 29h1v1h-1zM18 29h2v1h-2zM21 29h1v1h-1zM23 29h1v1h-1zM26 29h1v1h-1zM29 29h5v1h-5zM35 29h2v1h-2zM9 30h1v1h-1zM11 30h1v1h-1zM13 30h1v1h-1zM16 30h1v1h-1zM20 30h5v1h-5zM26 30h4v1h-4zM33 30h2v1h-2zM1 31h7v1h-7zM12 31h2v1h-2zM15 31h4v1h-4zM21 31h3v1h-3zM25 31h1v1h-1zM28 31h2v1h-2zM31 31h1v1h-1zM33 31h2v1h-2zM36 31h2v1h-2zM1 32h1v1h-1zM7 32h1v1h-1zM14 32h1v1h-1zM16 32h1v1h-1zM22 32h1v1h-1zM24 32h1v1h-1zM26 32h1v1h-1zM29 32h1v1h-1zM33 32h2v1h-2zM37 32h1v1h-1zM1 33h1v1h-1zM3 33h3v1h-3zM7 33h1v1h-1zM9 33h1v1h-1zM11 33h1v1h-1zM14 33h2v1h-2zM21 33h1v1h-1zM23 33h4v1h-4zM29 33h6v1h-6zM37 33h1v1h-1zM1 34h1v1h-1zM3 34h3v1h-3zM7 34h1v1h-1zM11 34h1v1h-1zM15 34h2v1h-2zM20 34h3v1h-3zM25 34h1v1h-1zM32 34h5v1h-5zM1 35h1v1h-1zM3 35h3v1h-3zM7 35h1v1h-1zM9 35h2v1h-2zM12 35h1v1h-1zM20 35h2v1h-2zM23 35h3v1h-3zM27 35h2v1h-2zM33 35h1v1h-1zM37 35h1v1h-1zM1 36h1v1h-1zM7 36h1v1h-1zM10 36h2v1h-2zM13 36h4v1h-4zM18 36h2v1h-2zM21 36h1v1h-1zM24 36h1v1h-1zM26 36h1v1h-1zM29 36h5v1h-5zM36 36h1v1h-1zM1 37h7v1h-7zM9 37h2v1h-2zM13 37h1v1h-1zM17 37h2v1h-2zM20 37h1v1h-1zM25 37h4v1h-4zM31 37h1v1h-1zM36 37h2v1h-2z"/></svg>
+          <div class="scan-code"><svg role="img" aria-label="QR code that opens this page on your phone" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 27 27" shape-rendering="crispEdges"><path fill="#0f1f1a" d="M1 1h7v1h-7zM9 1h2v1h-2zM12 1h1v1h-1zM14 1h2v1h-2zM19 1h7v1h-7zM1 2h1v1h-1zM7 2h1v1h-1zM9 2h6v1h-6zM19 2h1v1h-1zM25 2h1v1h-1zM1 3h1v1h-1zM3 3h3v1h-3zM7 3h1v1h-1zM9 3h3v1h-3zM13 3h3v1h-3zM19 3h1v1h-1zM21 3h3v1h-3zM25 3h1v1h-1zM1 4h1v1h-1zM3 4h3v1h-3zM7 4h1v1h-1zM10 4h1v1h-1zM12 4h4v1h-4zM17 4h1v1h-1zM19 4h1v1h-1zM21 4h3v1h-3zM25 4h1v1h-1zM1 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h3v1h-3zM14 5h2v1h-2zM17 5h1v1h-1zM19 5h1v1h-1zM21 5h3v1h-3zM25 5h1v1h-1zM1 6h1v1h-1zM7 6h1v1h-1zM11 6h1v1h-1zM13 6h3v1h-3zM19 6h1v1h-1zM25 6h1v1h-1zM1 7h7v1h-7zM9 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM19 7h7v1h-7zM12 8h1v1h-1zM14 8h1v1h-1zM1 9h1v1h-1zM4 9h6v1h-6zM12 9h1v1h-1zM15 9h1v1h-1zM17 9h2v1h-2zM21 9h1v1h-1zM23 9h3v1h-3zM1 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM10 10h2v1h-2zM13 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h5v1h-5zM1 11h5v1h-5zM7 11h1v1h-1zM9 11h3v1h-3zM16 11h1v1h-1zM18 11h1v1h-1zM20 11h3v1h-3zM25 11h1v1h-1zM1 12h1v1h-1zM3 12h1v1h-1zM5 12h2v1h-2zM9 12h1v1h-1zM11 12h2v1h-2zM15 12h1v1h-1zM19 12h7v1h-7zM2 13h2v1h-2zM5 13h1v1h-1zM7 13h1v1h-1zM11 13h1v1h-1zM13 13h1v1h-1zM17 13h1v1h-1zM19 13h2v1h-2zM25 13h1v1h-1zM1 14h1v1h-1zM4 14h2v1h-2zM9 14h1v1h-1zM14 14h1v1h-1zM16 14h2v1h-2zM21 14h1v1h-1zM24 14h1v1h-1zM1 15h7v1h-7zM10 15h1v1h-1zM12 15h2v1h-2zM16 15h2v1h-2zM19 15h1v1h-1zM21 15h5v1h-5zM1 16h1v1h-1zM5 16h2v1h-2zM10 16h3v1h-3zM16 16h1v1h-1zM20 16h1v1h-1zM22 16h2v1h-2zM25 16h1v1h-1zM1 17h1v1h-1zM4 17h1v1h-1zM7 17h2v1h-2zM15 17h1v1h-1zM17 17h5v1h-5zM23 17h2v1h-2zM9 18h1v1h-1zM11 18h4v1h-4zM17 18h1v1h-1zM21 18h1v1h-1zM23 18h2v1h-2zM1 19h7v1h-7zM9 19h4v1h-4zM17 19h1v1h-1zM19 19h1v1h-1zM21 19h1v1h-1zM25 19h1v1h-1zM1 20h1v1h-1zM7 20h1v1h-1zM9 20h1v1h-1zM13 20h1v1h-1zM15 20h1v1h-1zM17 20h1v1h-1zM21 20h1v1h-1zM24 20h2v1h-2zM1 21h1v1h-1zM3 21h3v1h-3zM7 21h1v1h-1zM9 21h2v1h-2zM13 21h9v1h-9zM24 21h2v1h-2zM1 22h1v1h-1zM3 22h3v1h-3zM7 22h1v1h-1zM9 22h1v1h-1zM11 22h1v1h-1zM15 22h1v1h-1zM17 22h3v1h-3zM24 22h2v1h-2zM1 23h1v1h-1zM3 23h3v1h-3zM7 23h1v1h-1zM13 23h1v1h-1zM15 23h1v1h-1zM21 23h5v1h-5zM1 24h1v1h-1zM7 24h1v1h-1zM10 24h2v1h-2zM15 24h1v1h-1zM19 24h3v1h-3zM23 24h3v1h-3zM1 25h7v1h-7zM9 25h2v1h-2zM14 25h2v1h-2zM17 25h1v1h-1zM19 25h1v1h-1zM22 25h1v1h-1zM25 25h1v1h-1z"/></svg>
 </div>
           <p>On a laptop? Scan this with your phone.</p>
         </div>
@@ -858,7 +873,7 @@
         <div class="t-steps" id="steps">
           <div class="t-step on">
             <button type="button" class="t-tab" aria-expanded="true" aria-controls="stage-1">
-              <b><span>1</span>Say hi on WhatsApp</b>
+              <b><span>1</span>Say hi</b>
               <span class="t-say"><span>Tell Bud your goal, how you eat and what to keep off your plate. It remembers every word, so you only say it once.</span></span>
             </button>
             <div class="t-stage mapped" id="stage-1">
@@ -970,7 +985,7 @@
           <div class="price-now"><strong>$9.99</strong><span>a month</span></div>
           <p class="price-day">About 33 cents a day</p>
           <p class="price-free">Start for free. No card needed.</p>
-          <a class="btn btn-onphoto" href="https://wa.me/15672352765?text=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21">Get started <span class="btn-arrow"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+          <div class="apps" role="group" aria-label="Get started"><a class="btn btn-onphoto" href="sms:+16283175794&amp;body=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><svg class="app" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2.6c-4.7 0-8.4 3-8.4 6.8 0 2.3 1.3 4.2 3.4 5.5-.1 1-.6 1.9-1.4 2.6 1.6-.1 2.9-.6 3.9-1.5.8.2 1.6.3 2.5.3 4.7 0 8.4-3.1 8.4-6.9S14.7 2.6 10 2.6Z"/></svg>iMessage</a><a class="btn btn-onphoto" href="https://wa.me/15672352765?text=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><svg class="app" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2 18l1.2-4.2A7.8 7.8 0 1 1 6.2 16.9L2 18Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.1 6.2c.3-.3.8-.3 1 .1l.6 1.2c.1.3.1.6-.1.8l-.5.6c.6 1.2 1.5 2.1 2.7 2.7l.6-.6c.2-.2.5-.2.8-.1l1.2.6c.4.2.5.7.2 1-.6.7-1.4 1-2.2.8-2.7-.7-4.6-2.6-5.2-5.1-.2-.8.2-1.5.9-2Z" fill="currentColor"/></svg>WhatsApp</a></div>
           <p class="price-fine">Renews each month. Cancel anytime.</p>
         </div>
         <ul class="plan-in">
@@ -1003,7 +1018,7 @@
       <div class="faq-list reveal" style="--d:1">
         <details>
           <summary>What is Bud?<span class="faq-ico" aria-hidden="true"></span></summary>
-          <p>Bud is your personal health companion on WhatsApp. It tracks your nutrition from a photo, a voice note or a few words. It brings in sleep, activity and recovery from your wearable, and it reads the bloodwork you upload. Then it puts all of that together with your goals, your allergies and your routine, and tells you what to do next: a plan in the morning, a nudge when your day drifts and a recap at night.</p>
+          <p>Bud is your personal health companion on iMessage and WhatsApp. It tracks your nutrition from a photo, a voice note or a few words. It brings in sleep, activity and recovery from your wearable, and it reads the bloodwork you upload. Then it puts all of that together with your goals, your allergies and your routine, and tells you what to do next: a plan in the morning, a nudge when your day drifts and a recap at night.</p>
         </details>
         <details>
           <summary>What does it cost?<span class="faq-ico" aria-hidden="true"></span></summary>
@@ -1011,7 +1026,7 @@
         </details>
         <details>
           <summary>Do I need to download an app?<span class="faq-ico" aria-hidden="true"></span></summary>
-          <p>Only WhatsApp, which is free on the App Store and Google Play. If you already have it, there’s nothing to install.</p>
+          <p>No. On an iPhone, you text Bud on iMessage, which is already there. Or use WhatsApp, on any phone. It’s free on the App Store and Google Play.</p>
         </details>
         <details>
           <summary>Is Bud an AI or a real person?<span class="faq-ico" aria-hidden="true"></span></summary>
@@ -1047,7 +1062,8 @@
     <section class="cta-band" aria-labelledby="cta-title">
       <div class="cta-inner reveal">
         <h2 id="cta-title">Say hi. <em>Bud takes it from there.</em></h2>
-        <a class="btn btn-onphoto" href="https://wa.me/15672352765?text=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21">Start free on WhatsApp <span class="btn-arrow"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <p class="start-on">Start free on</p>
+        <div class="apps" role="group" aria-label="Start free"><a class="btn btn-onphoto" href="sms:+16283175794&amp;body=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><svg class="app" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2.6c-4.7 0-8.4 3-8.4 6.8 0 2.3 1.3 4.2 3.4 5.5-.1 1-.6 1.9-1.4 2.6 1.6-.1 2.9-.6 3.9-1.5.8.2 1.6.3 2.5.3 4.7 0 8.4-3.1 8.4-6.9S14.7 2.6 10 2.6Z"/></svg>iMessage</a><a class="btn btn-onphoto" href="https://wa.me/15672352765?text=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><svg class="app" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2 18l1.2-4.2A7.8 7.8 0 1 1 6.2 16.9L2 18Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.1 6.2c.3-.3.8-.3 1 .1l.6 1.2c.1.3.1.6-.1.8l-.5.6c.6 1.2 1.5 2.1 2.7 2.7l.6-.6c.2-.2.5-.2.8-.1l1.2.6c.4.2.5.7.2 1-.6.7-1.4 1-2.2.8-2.7-.7-4.6-2.6-5.2-5.1-.2-.8.2-1.5.9-2Z" fill="currentColor"/></svg>WhatsApp</a></div>
       </div>
     </section>
   </main>
@@ -1078,16 +1094,19 @@
   var still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   // ---------- menu ----------
-  var menu = document.querySelector('.menu'), btn = menu.querySelector('.menu-btn');
-  function setMenu(open) {
-    menu.classList.toggle('open', open);
-    btn.setAttribute('aria-expanded', String(open));
-    btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-  }
-  btn.addEventListener('click', function (ev) { ev.stopPropagation(); setMenu(!menu.classList.contains('open')); });
-  menu.querySelectorAll('.menu-panel a').forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
-  document.addEventListener('click', function (ev) { if (!menu.contains(ev.target)) setMenu(false); });
-  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') setMenu(false); });
+  // Two of them: the small-screen menu, and "Start free" in the top bar.
+  document.querySelectorAll('.menu').forEach(function (menu) {
+    var pick = menu.classList.contains('pick'), btn = menu.querySelector(pick ? '.nav-cta' : '.menu-btn');
+    function setMenu(open) {
+      menu.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      if (!pick) btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    }
+    btn.addEventListener('click', function (ev) { ev.preventDefault(); setMenu(!menu.classList.contains('open')); });
+    menu.querySelectorAll('.menu-panel a').forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
+    document.addEventListener('click', function (ev) { if (!menu.contains(ev.target)) setMenu(false); });
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') setMenu(false); });
+  });
 
   // ---------- links to a part of this page ----------
   document.addEventListener('click', function (ev) {
