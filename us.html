@@ -33,7 +33,7 @@
   The home page for the US and every country outside India (owner, 2026-12-31).
   A page of its own: the India home page is index.html and is not changed here.
   What it sells: Bud on iMessage or WhatsApp, free for 6 hours with no card, then $9.99 a
-  month. A year as a gift is us-gift.html ($99). No blood test, nutritionist or
+  month, or $99 for a year. A year as a gift is us-gift.html ($99). No blood test, nutritionist or
   supplements yet; they are named once, as coming soon.
   Two equal buttons everywhere, iMessage and WhatsApp (owner, 2027-01-01). Both open
   the chat with the US page's own first message, which is how Bud counts somebody as
@@ -81,44 +81,32 @@
   [hidden] { display: none !important; }
 
   /* ---------- Buttons ---------- */
+  /* One family: a deep, quiet pill on light, a white one on dark. The two apps carry
+     their own icon, so each is known before it is read. */
   .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 48px;
-    padding: 6px 6px 6px 22px;
-    border: 0;
-    border-radius: 100px;
-    font: 600 15px/1.2 var(--sans);
-    text-decoration: none;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: transform .2s ease, background-color .2s ease, box-shadow .2s ease;
+    position: relative;
+    display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+    min-height: 58px; padding: 0 26px 0 20px;
+    border: 0; border-radius: 100px;
+    font: 600 17px/1 var(--sans); letter-spacing: -.015em; text-decoration: none; white-space: nowrap; cursor: pointer;
+    transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s ease, filter .25s ease;
   }
-  .btn:hover { transform: translateY(-1px); }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: translateY(0) scale(.985); }
   .btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
-  .btn-arrow { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; flex: 0 0 auto; }
-  .btn-arrow svg { width: 16px; height: 16px; }
-  .btn-primary { background: var(--brand); color: #fff; box-shadow: 0 10px 28px -14px rgba(37, 112, 92, 0.9); }
-  .btn-primary:hover { background: var(--brand-700); }
-  .btn-primary .btn-arrow { background: #fff; color: var(--brand); }
-  .btn-onphoto { background: #fff; color: var(--brand-900); }
-  .btn-onphoto:hover { background: #eef5f2; }
-  .btn-onphoto .btn-arrow { background: var(--brand); color: #fff; }
-  /* The two apps, side by side and the same size. */
-  .apps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .apps .btn { justify-content: center; gap: 9px; padding: 6px 14px; }
-  .app { width: 20px; height: 20px; flex: 0 0 auto; }
-  .start-on { margin: 0; font: 600 15px/1.3 var(--sans); }
-  .cta-glow { position: relative; isolation: isolate; }
-  .cta-glow::before {
-    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
-    animation: ctaHalo 2.8s ease-out 1s infinite;
-  }
-  @keyframes ctaHalo {
-    0% { box-shadow: 0 0 0 0 rgba(96, 190, 155, .55); }
-    70%, 100% { box-shadow: 0 0 0 12px rgba(96, 190, 155, 0); }
-  }
+  .btn-primary { color: #fff; background: linear-gradient(180deg, #24423a, #0f211b); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 0 0 1px rgba(255, 255, 255, .05), 0 1px 2px rgba(10, 35, 28, .3), 0 18px 32px -16px rgba(10, 35, 28, .6); }
+  .btn-primary:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .06), 0 2px 4px rgba(10, 35, 28, .3), 0 26px 40px -18px rgba(10, 35, 28, .7); }
+  .btn-onphoto { color: var(--ink); background: linear-gradient(180deg, #fff, #f3f5f2); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .9), 0 1px 2px rgba(0, 0, 0, .18), 0 20px 34px -18px rgba(0, 0, 0, .55); }
+  .ico { width: 32px; height: 32px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 9.5px; color: #fff; box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .08), 0 1px 2px rgba(0, 0, 0, .16); }
+  .ico svg { width: 20px; height: 20px; }
+  .ico-im { background: linear-gradient(180deg, #4aa8ff, #0a74f5); }
+  .ico-wa { background: linear-gradient(180deg, #43e069, #12b848); }
+  .apps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .apps .btn { padding: 0 18px 0 14px; }
+  .pair { display: flex; }
+  .pair .ico { width: 24px; height: 24px; border-radius: 7.5px; box-shadow: 0 0 0 2px #1a322b; }
+  .pair .ico svg { width: 15px; height: 15px; }
+  .pair .ico + .ico { margin-left: -6px; }
 
   /* ---------- Top bar (as on the India home page) ---------- */
   .nav {
@@ -176,8 +164,7 @@
   }
   .nav-links a:hover, .nav-links a:focus-visible { background: var(--brand-100); color: var(--brand-700); outline: none; }
   .nav-right { display: flex; align-items: center; gap: 18px; }
-  .nav .btn { min-height: 44px; font-size: 14px; padding-left: 18px; }
-  .nav .btn-arrow { width: 32px; height: 32px; }
+  .nav .btn { min-height: 46px; gap: 11px; font-size: 15px; padding: 0 12px 0 20px; }
   @media (min-width: 981px) {
     .nav { display: grid; grid-template-columns: 1fr auto 1fr; }
     .logo { justify-self: start; }
@@ -236,14 +223,13 @@
   .menu-panel a { padding: 13px 14px; border-radius: 14px; text-decoration: none; color: var(--ink); font: 500 15px/1.2 var(--sans); }
   .menu-panel a:hover { background: var(--brand-50); }
   .menu-panel p { margin: 6px 14px 8px; font: 600 13px/1.3 var(--sans); color: var(--muted); }
-  .menu-panel .apps { gap: 6px; }
-  .menu-panel .apps .btn { min-height: 46px; padding: 6px 8px; color: #fff; font-size: 14px; border-radius: 14px; }
-  .menu-panel .apps .btn:hover { background: var(--brand-700); }
+  .menu-panel .apps { grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
+  .menu-panel .apps .btn { min-height: 52px; padding: 0 16px; border-radius: 100px; color: #fff; font-size: 16px; }
   /* "Start free" in the top bar opens the same choice. */
   .pick { display: block; }
   .pick .menu-panel { top: 60px; width: 210px; background: #fff; }
   .pick .menu-panel a { display: flex; align-items: center; gap: 11px; font-weight: 600; }
-  .pick .menu-panel .app { color: var(--brand); }
+  .pick .menu-panel .ico { width: 30px; height: 30px; }
 
   /* ---------- First screen ---------- */
   .hero { position: relative; z-index: 20; padding: 12px; }
@@ -255,7 +241,7 @@
     gap: clamp(36px, 5vw, 80px);
     align-items: center;
     min-height: min(880px, calc(100svh - 24px));
-    padding: 112px var(--gx) 56px;
+    padding: 104px var(--gx) 40px;
     border-radius: 32px;
     overflow: hidden;
     background: #e9ece8 url("/img/hero-misty-hills.jpg") center 62% / cover no-repeat;
@@ -277,63 +263,94 @@
   .hero-text { align-self: start; padding-top: clamp(0px, 5vh, 52px); }
   .hero-text h1 { margin: 18px 0 0; font: 600 clamp(42px, 4.6vw, 64px)/1.02 var(--sans); letter-spacing: -0.04em; }
   .hero-text h1 em { display: block; font: italic 400 1.12em/1 var(--serif); letter-spacing: -0.01em; color: var(--brand-700); }
-  .hero-text > p:not(.start-on) { max-width: 460px; margin: 20px 0 0; font: 500 18px/1.5 var(--sans); letter-spacing: -0.01em; color: rgba(15, 31, 26, 0.82); }
-  .hero-text .start-on { margin-top: 28px; }
-  .hero-text .apps { max-width: 380px; margin-top: 12px; }
-  .hero-text .btn { min-height: 54px; font-size: 16px; }
+  .hero-text > p { max-width: 460px; margin: 20px 0 0; font: 500 18px/1.5 var(--sans); letter-spacing: -0.01em; color: rgba(15, 31, 26, 0.82); }
+  .hero-text .apps { max-width: 392px; margin-top: 34px; }
   .scan { display: none; width: fit-content; align-items: center; gap: 16px; margin-top: 28px; padding: 10px 22px 10px 10px; border-radius: 22px; background: rgba(255, 255, 255, 0.92); box-shadow: 0 24px 50px -30px rgba(10, 35, 28, 0.6); }
   .scan-code { width: 86px; height: 86px; }
   .scan-code svg { display: block; width: 100%; height: 100%; }
   .scan p { margin: 0; max-width: 150px; font: 600 14px/1.45 var(--sans); color: var(--ink); }
   @media (min-width: 981px) and (hover: hover) and (pointer: fine) { .scan { display: flex; } }
 
-  /* The sample chat, on a loop. The new film takes this place when it is
-     ready. Its height is fixed, and what is said earlier slides up out of
-     view, so nothing on the page moves while it plays. */
-  .chat {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    max-width: 440px;
-    height: min(600px, calc(100svh - 190px));
-    min-height: 440px;
-    justify-self: end;
-    border-radius: 28px;
-    background: #f3efe7;
-    overflow: hidden;
-    box-shadow: 0 44px 80px -34px rgba(8, 30, 23, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.55);
-    animation: rise 1s cubic-bezier(.2, .7, .2, 1) both .15s;
+  /* ---------- The film: a day with Bud on iMessage ----------
+     Drawn live, so it is sharp at any size and there is nothing to download. Everything
+     inside is laid out at 390 wide and scaled to fit. Every frame is worked out from one
+     clock (see the script), which is also how the MP4 of it is made. */
+  .phone {
+    --w: min(372px, calc((100svh - 150px) * .505));
+    position: relative; justify-self: center; align-self: center;
+    width: var(--w); height: calc(var(--w) / .505); flex: 0 0 auto;
+    padding: calc(var(--w) * .026); border-radius: calc(var(--w) * .148);
+    background: linear-gradient(145deg, #2a3230, #0b110f 55%, #27302d);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .16) inset, 0 60px 90px -40px rgba(8, 30, 23, .75), 0 24px 40px -24px rgba(8, 30, 23, .55);
   }
-  .chat-top { flex: 0 0 auto; display: flex; align-items: center; gap: 11px; padding: 14px 18px; background: #fff; }
-  .chat-ava { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: var(--brand-50); }
-  .chat-ava svg { width: 24px; height: 24px; }
-  .chat-top b { display: block; font: 700 15px/1.2 var(--sans); }
-  .chat-top small { display: block; margin-top: 2px; font: 500 12px/1.2 var(--sans); color: var(--muted); }
-  .chat-body { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; transition: opacity .35s ease; }
-  .chat-body.out { opacity: 0; }
-  .chat-roll { position: absolute; left: 0; right: 0; top: 0; display: flex; flex-direction: column; gap: 9px; padding: 16px 14px; transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
-  .msg { max-width: 82%; padding: 10px 13px; border-radius: 16px; font: 500 14px/1.45 var(--sans); }
-  .msg p { margin: 0; }
-  .msg p + p, .msg ul { margin: 8px 0 0; }
-  .msg ul { padding: 0; list-style: none; }
-  .msg li { display: flex; gap: 7px; }
-  .msg li::before { content: "•"; color: var(--brand); }
-  .msg.me { align-self: flex-end; border-bottom-right-radius: 5px; background: #d8f0df; }
-  .msg.bud { align-self: flex-start; border-bottom-left-radius: 5px; background: #fff; }
-  .msg.pic { width: 62%; padding: 5px; }
-  .msg.pic img { width: 100%; height: auto; aspect-ratio: 13 / 8.6; object-fit: cover; border-radius: 12px; }
-  .msg.pic p { padding: 7px 8px 4px; }
-  .js .chat .msg { display: none; }
-  .js .chat .msg.shown { display: block; animation: msgIn .4s cubic-bezier(.2, .8, .2, 1); }
-  .js .chat .msg.typing { display: flex; gap: 5px; padding: 14px 15px; }
-  .msg.typing { display: none; }
-  .msg.typing i { width: 7px; height: 7px; border-radius: 50%; background: #9db3aa; animation: dots .9s ease-in-out infinite; }
-  .msg.typing i:nth-child(2) { animation-delay: .15s; }
-  .msg.typing i:nth-child(3) { animation-delay: .3s; }
-  @keyframes dots { 0%, 60%, 100% { transform: none; opacity: .55; } 30% { transform: translateY(-4px); opacity: 1; } }
+  .phone-screen { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: calc(var(--w) * .124); background: #fff; }
+  .phone-in { position: absolute; left: 0; top: 0; width: 390px; height: 772px; display: flex; flex-direction: column; transform-origin: 0 0; color: #0b0b0c; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  .ph-status { position: relative; flex: 0 0 auto; height: 50px; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 28px 7px 34px; background: #f8f8f9; font-size: 16.5px; font-weight: 600; letter-spacing: -.01em; }
+  .ph-status i { position: absolute; left: 50%; top: 11px; width: 116px; height: 33px; margin-left: -58px; border-radius: 20px; background: #000; }
+  .ph-status svg { height: 13px; width: auto; display: block; }
+  .ph-head { position: relative; flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 0 9px; background: #f8f8f9; border-bottom: .5px solid #d5d5d9; }
+  .ph-ava { width: 50px; height: 50px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(180deg, #f3faf6, #d5eadf); }
+  .ph-ava svg { width: 31px; height: 31px; }
+  .ph-head b { display: flex; align-items: center; gap: 3px; font-size: 12.5px; font-weight: 500; }
+  .ph-head b svg { width: 6px; height: 10px; color: #b9b9bf; }
+  .ph-back, .ph-cam { position: absolute; top: 19px; color: #0a7cff; }
+  .ph-back { left: 14px; width: 13px; height: 22px; }
+  .ph-cam { right: 18px; width: 29px; height: 20px; }
+  .ph-body { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+  .ph-roll { position: absolute; left: 0; right: 0; top: 0; padding: 10px 15px 12px; display: flow-root; will-change: transform; }
+  .it { position: relative; width: fit-content; max-width: 292px; margin-top: 9px; }
+  .it.near { margin-top: 3px; }
+  .js .it { opacity: 0; }
+  .it.me { margin-left: auto; transform-origin: 100% 100%; }
+  .it.bud { transform-origin: 0 100%; }
+  .it.when { width: auto; max-width: none; margin: 14px 0 4px; text-align: center; color: #8a8a8f; font-size: 11.5px; line-height: 1.35; }
+  .it.when b { font-weight: 600; }
+  .bb { position: relative; padding: 8px 14px 9px; border-radius: 19px; font-size: 16.5px; line-height: 1.3; letter-spacing: -.012em; }
+  .me .bb { color: #fff; background: linear-gradient(180deg, #2f95ff, #0a7cff 50%); }
+  .bud .bb { background: #e9e9eb; }
+  .tail::after { content: ""; position: absolute; bottom: 0; width: 17px; height: 17px; }
+  .me .tail::after { right: -6px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17'%3E%3Cpath fill='%230a7cff' d='M11 0C11 8 12.600 13.400 17 16.400 12.400 17.300 7.800 16 4.400 12.600L0 6 4 0Z'/%3E%3C/svg%3E"); }
+  .bud .tail::after { left: -6px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17'%3E%3Cpath transform='matrix(-1 0 0 1 17 0)' fill='%23e9e9eb' d='M11 0C11 8 12.600 13.400 17 16.400 12.400 17.300 7.800 16 4.400 12.600L0 6 4 0Z'/%3E%3C/svg%3E"); }
+  .bb > span { position: relative; z-index: 1; display: block; }
+  .bb .src { display: flex; align-items: flex-start; gap: 6px; margin-top: 7px; padding-top: 7px; border-top: 1px solid rgba(0, 0, 0, .1); color: #55615d; font-size: 12.5px; line-height: 1.3; letter-spacing: 0; }
+  .bb .src svg { flex: 0 0 auto; width: 13px; height: 13px; margin-top: 1px; color: #25705c; }
+  .seen { margin: 3px 3px 0 0; text-align: right; color: #8a8a8f; font-size: 11px; font-weight: 500; }
+  .ph-pic { display: block; overflow: hidden; border-radius: 19px; }
+  .ph-pic img { width: 214px; height: 158px; object-fit: cover; }
+  .ph-pic svg { display: block; width: 176px; height: 206px; }
+  .heart { position: absolute; right: -11px; top: -14px; z-index: 2; width: 31px; height: 31px; display: grid; place-items: center; border-radius: 50%; background: #0a7cff; box-shadow: 0 0 0 2px #fff; transform: scale(0); }
+  .heart svg { width: 16px; height: 16px; }
+  .ph-type { position: absolute; left: 15px; top: 0; display: flex; gap: 5px; padding: 13px 14px; border-radius: 19px; background: #e9e9eb; opacity: 0; transform-origin: 0 100%; }
+  .ph-type i { width: 8px; height: 8px; border-radius: 50%; background: #8f8f95; }
+  .ph-input { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 7px 14px 30px; background: #fff; }
+  .ph-plus { width: 33px; height: 33px; display: grid; place-items: center; border-radius: 50%; background: #ebebee; color: #6d6d73; }
+  .ph-plus svg { width: 15px; height: 15px; }
+  .ph-field { position: relative; flex: 1 1 auto; height: 35px; display: flex; align-items: center; padding: 0 13px; border: 1px solid #dcdce0; border-radius: 18px; font-size: 16.5px; letter-spacing: -.012em; color: #0b0b0c; white-space: nowrap; overflow: hidden; }
+  .ph-field em { font-style: normal; color: #b6b6bc; }
+  .ph-field u { width: 2px; height: 20px; margin-left: 1px; background: #0a7cff; }
+  .ph-send { position: absolute; right: 3px; top: 3px; width: 27px; height: 27px; display: grid; place-items: center; border-radius: 50%; background: #0a7cff; color: #fff; opacity: 0; }
+  .ph-send svg { width: 13px; height: 13px; }
+  .ph-bar { position: absolute; left: 50%; bottom: 8px; width: 134px; height: 5px; margin-left: -67px; border-radius: 4px; background: #0b0b0c; }
+  /* the two pictures Bud answers with */
+  .card { width: 290px; padding: 15px 16px 14px; border-radius: 19px; background: #f8f6f0; box-shadow: 0 0 0 1px rgba(15, 31, 26, .07) inset; color: #0f1f1a; font-family: var(--sans); }
+  .card-top { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600; color: #5d6965; }
+  .card-top svg { width: 18px; height: 18px; }
+  .card h4 { margin: 7px 0 0; font: 400 27px/1.05 var(--serif); letter-spacing: -.01em; }
+  .card h4 + p { margin: 3px 0 0; font-size: 12.5px; font-weight: 500; color: #5d6965; }
+  .lab + .lab { margin-top: 15px; }
+  .labs-in { margin-top: 13px; }
+  .lab div { display: flex; align-items: baseline; gap: 6px; font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
+  .lab div span { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .lab div span small { font-size: 11.5px; font-weight: 500; color: #5d6965; }
+  .lab div em { padding: 3px 7px; border-radius: 20px; background: #f6dfc4; color: #8a4b12; font: 700 11px/1 var(--sans); }
+  .rng { position: relative; height: 6px; margin-top: 10px; border-radius: 6px; background: linear-gradient(90deg, #e3dfd3 var(--a), #8fcdb5 var(--a), #8fcdb5 var(--b), #e3dfd3 var(--b)); }
+  .rng i { position: absolute; top: 50%; left: var(--at); width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; border-radius: 50%; background: #d9822b; box-shadow: 0 0 0 3px #f8f6f0; }
+  .rng + small { display: block; margin-top: 7px; font-size: 11.5px; font-weight: 500; color: #7b8682; }
+  .card-foot { margin-top: 13px; padding-top: 11px; border-top: 1px solid rgba(15, 31, 26, .1); font-size: 12.5px; font-weight: 600; color: #25705c; }
+  .plot { display: block; width: 100%; height: auto; margin-top: 10px; overflow: visible; }
+  .plot text { font: 500 10.5px var(--sans); fill: #7b8682; }
+  .plot .t { font-weight: 700; font-size: 11.5px; }
   @keyframes msgIn { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
-  /* Moves, never fades in: the chat is on the screen from the first moment. */
-  @keyframes rise { from { transform: translateY(26px); } to { transform: none; } }
 
   /* ---------- Sections ---------- */
   .section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; margin-bottom: 44px; }
@@ -346,36 +363,13 @@
   .js .reveal { opacity: 0; transform: translateY(28px); transition: opacity .9s ease, transform .9s cubic-bezier(.2, .7, .2, 1); transition-delay: calc(var(--d, 0) * 90ms); }
   .js .reveal.in { opacity: 1; transform: none; }
 
-  /* ---------- What Bud does ---------- */
-  .does { max-width: 1240px; margin: 0 auto; padding: clamp(80px, 10vw, 128px) 24px 0; }
-  .does-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
-  .do { position: relative; overflow: hidden; border-radius: 26px; min-height: 440px; isolation: isolate; background: var(--brand-900); color: #fff; }
-  .do-log, .do-fridge { grid-column: span 6; }
-  .do-sync, .do-blood, .do-day { grid-column: span 4; }
-  .do-friends { grid-column: 1 / -1; }
-  .do picture img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; filter: saturate(.92); }
-  .do.photo::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(9, 34, 27, 0.94) 0%, rgba(9, 34, 27, 0.62) 32%, rgba(9, 34, 27, 0) 66%); }
-  .do-text { position: absolute; left: 26px; right: 26px; bottom: 26px; }
-  .do h3 { margin: 0; font: 600 24px/1.15 var(--sans); letter-spacing: -0.025em; }
-  .do p { max-width: 42ch; margin: 9px 0 0; font: 500 15px/1.5 var(--sans); color: rgba(255, 255, 255, 0.82); }
-  .do .brands { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.2); font: 600 14px/1.5 var(--sans); color: #fff; }
-  .do-fridge img { object-position: 40% 50%; }
-  .do.do-friends picture img { object-position: 50% 0; }
-  .do.do-friends.photo::after { background: linear-gradient(90deg, rgba(9, 34, 27, 0.86) 0%, rgba(9, 34, 27, 0.5) 36%, rgba(9, 34, 27, 0) 66%); }
-  .do-blood { background: radial-gradient(460px 320px at 80% 0%, rgba(120, 200, 170, 0.3), transparent 68%), var(--brand-900); }
-  .labs { position: absolute; left: 26px; right: 26px; top: 30px; display: grid; gap: 22px; }
-  .labs div { display: grid; grid-template-columns: 1fr auto; gap: 10px 12px; align-items: baseline; font: 600 15px/1.2 var(--sans); }
-  .labs span:nth-child(2) { font: 500 14px/1.2 var(--sans); color: rgba(255, 255, 255, 0.72); }
-  .labs i { grid-column: 1 / -1; position: relative; display: block; height: 6px; border-radius: 6px; background: linear-gradient(90deg, rgba(255, 255, 255, 0.16) var(--a), var(--mint) var(--a), var(--mint) var(--b), rgba(255, 255, 255, 0.16) var(--b)); }
-  .labs i::after { content: ""; position: absolute; left: var(--at); top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px var(--brand-900); }
-
   /* ---------- How it works ---------- */
-  .think { padding: clamp(80px, 10vw, 128px) 12px 0; }
+  .think { padding: clamp(44px, 5vw, 72px) 12px 0; }
   .think-inner {
     position: relative;
     max-width: 1416px;
     margin: 0 auto;
-    padding: clamp(56px, 7vw, 96px) clamp(22px, 5vw, 72px);
+    padding: clamp(52px, 5vw, 72px) clamp(22px, 5vw, 72px);
     border-radius: 32px;
     overflow: hidden;
     background:
@@ -386,8 +380,9 @@
   }
   .think .eyebrow { color: #8fd1b8; }
   .think h2 em { color: var(--mint); }
+  .think h2 em { display: block; }
   .think .section-head > p { max-width: 330px; margin: 0; color: rgba(255, 255, 255, 0.66); font: 500 16px/1.6 var(--sans); }
-  .t-steps { position: relative; display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); column-gap: clamp(32px, 5vw, 72px); min-height: 540px; align-content: start; }
+  .t-steps { position: relative; display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); column-gap: clamp(32px, 5vw, 72px); min-height: 580px; align-content: start; }
   .t-step { display: contents; }
   .t-tab {
     grid-column: 1;
@@ -511,14 +506,101 @@
   .ahead .good { fill: var(--mint); }
   .note { position: absolute; max-width: 292px; padding: 13px 15px; border-radius: 16px 16px 16px 5px; background: #fff; color: var(--ink); font: 500 13.5px/1.45 var(--sans); box-shadow: 0 24px 50px -20px rgba(0, 0, 0, 0.6); opacity: 0; }
   .note small { display: block; margin-bottom: 4px; font: 700 12px/1.2 var(--sans); color: var(--brand); }
-  .note-a { left: 6%; top: 27%; }
-  @media (max-width: 760px) { .note-a { left: 5%; right: 5%; top: 7%; max-width: none; } }
+  /* 2: a goal, where they stand on it, and what the research says */
+  .goal { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 26px; padding: 30px clamp(20px, 4.4%, 40px); }
+  .goal-q { margin: 0 0 14px; font: 600 15px/1.3 var(--sans); color: rgba(255, 255, 255, .62); opacity: 0; }
+  .goal ul { display: flex; flex-wrap: wrap; gap: 9px; margin: 0; padding: 0; list-style: none; }
+  .goal li { position: relative; padding: 10px 15px; border-radius: 100px; border: 1px solid rgba(255, 255, 255, .18); font: 600 14px/1.1 var(--sans); color: rgba(255, 255, 255, .8); opacity: 0; }
+  .goal li.pick::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; background: var(--mint); opacity: 0; }
+  .goal li.pick span { position: relative; }
+  .goal-two { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); gap: 14px; }
+  .goal-you, .goal-fact { border-radius: 20px; padding: 20px 20px 19px; opacity: 0; }
+  .goal-you { background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .1); }
+  .goal-fact { display: flex; flex-direction: column; background: #f8f6f0; color: var(--ink); }
+  .goal small { display: block; font: 600 12.5px/1.3 var(--sans); color: rgba(255, 255, 255, .6); }
+  .goal-fact small { color: var(--brand); }
+  .goal-you strong { display: block; margin-top: 9px; font: 600 37px/1 var(--sans); letter-spacing: -.045em; white-space: nowrap; }
+  .goal-you strong i { font: 500 16px/1 var(--sans); letter-spacing: 0; color: rgba(255, 255, 255, .6); }
+  .nights { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; align-items: end; height: 84px; margin-top: 20px; }
+  .nights::before { content: ""; position: absolute; left: 0; right: 0; bottom: 87.5%; border-top: 1px dashed rgba(255, 255, 255, .42); }
+  .nights i { height: var(--h); border-radius: 5px 5px 3px 3px; background: rgba(166, 220, 199, .38); transform: scaleY(0); transform-origin: bottom; }
+  .nights i.ok { background: var(--mint); }
+  .goal-you p { margin: 11px 0 0; font: 500 12.5px/1.35 var(--sans); color: rgba(255, 255, 255, .6); }
+  .goal-fact blockquote { margin: 11px 0 0; font: 400 23px/1.16 var(--serif); letter-spacing: -.005em; }
+  .goal-fact cite { margin-top: 9px; font: 600 12.5px/1.35 var(--sans); color: var(--muted); }
+  .goal-fact p { display: flex; flex-wrap: wrap; gap: 3px 10px; margin: auto 0 0; padding-top: 14px; font: 600 15px/1.35 var(--sans); letter-spacing: -.01em; }
+  .goal-fact p b { font-weight: 600; color: var(--brand); }
+  .t-step.on .goal-q { animation: pop .4s ease forwards .05s; }
+  .t-step.on .goal li { animation: pop .3s ease forwards calc(.1s + var(--i) * .05s); }
+  .t-step.on .goal li.pick { animation: pop .3s ease forwards calc(.1s + var(--i) * .05s), picked .35s ease forwards .95s; }
+  .t-step.on .goal li.pick::before { animation: pop .3s ease forwards .95s; }
+  @keyframes picked { to { opacity: 1; color: #08281f; border-color: transparent; } }
+  .t-step.on .goal-you { animation: riseIn .55s cubic-bezier(.2, .7, .2, 1) forwards 1.2s; }
+  .t-step.on .nights i { animation: grow .55s cubic-bezier(.2, .7, .2, 1) forwards calc(1.45s + var(--i) * .06s); }
+  .t-step.on .goal-fact { animation: riseIn .55s cubic-bezier(.2, .7, .2, 1) forwards 1.9s; }
+  @keyframes riseIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  @keyframes grow { to { transform: scaleY(1); } }
+
+  /* 3: reading a lab report, and the one before it */
+  .blood { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); }
+  .blood-pic { position: relative; overflow: hidden; background: linear-gradient(155deg, #dccbae, #b99f78 55%, #8a714c); }
+  .blood-pic svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .blood-pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 70%, rgba(6, 26, 21, .5)); }
+  .blood-in { display: flex; flex-direction: column; justify-content: center; padding: 26px 30px; }
+  .blood-in > small { font: 600 13px/1.3 var(--sans); color: rgba(255, 255, 255, .6); opacity: 0; }
+  .mk { padding: 17px 0 18px; border-bottom: 1px solid rgba(255, 255, 255, .1); opacity: 0; }
+  .mk div { display: flex; align-items: baseline; gap: 8px; font: 600 15.5px/1.2 var(--sans); letter-spacing: -.01em; }
+  .mk div span { margin-left: auto; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, .5); font-weight: 500; }
+  .mk div b { font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
+  .mk .rng2 { position: relative; display: block; height: 6px; margin: 14px 0 0; border-radius: 6px; background: linear-gradient(90deg, rgba(255, 255, 255, .15) var(--a), rgba(166, 220, 199, .55) var(--a), rgba(166, 220, 199, .55) var(--b), rgba(255, 255, 255, .15) var(--b)); }
+  .mk .rng2 i { position: absolute; top: 50%; left: var(--to); width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px #0b2b23; }
+  .mk .rng2 i.was { left: var(--from); width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; background: #7f9a91; }
+  .mk p { margin: 11px 0 0; font: 500 13px/1.35 var(--sans); color: rgba(255, 255, 255, .62); }
+  .mk p.ok { color: var(--mint); }
+  .mk p.hi { color: #f0c79a; }
+  .blood-do { margin: 20px 0 0; font: 500 14.5px/1.5 var(--sans); color: rgba(255, 255, 255, .86); opacity: 0; }
+  .blood-do b { color: #fff; }
+  .t-step.on .blood .beam { animation: beam 1.4s cubic-bezier(.45, 0, .55, 1) .1s 1 both; }
+  .t-step.on .blood-in > small { animation: pop .4s ease forwards .7s; }
+  .t-step.on .mk { animation: slide .5s cubic-bezier(.2, .7, .2, 1) forwards calc(.8s + var(--i) * .22s); }
+  .t-step.on .mk .rng2 i:not(.was) { animation: move .9s cubic-bezier(.3, .7, .2, 1) backwards calc(1.25s + var(--i) * .22s); }
+  @keyframes move { from { left: var(--from); } }
+  .t-step.on .blood-do { animation: slide .6s cubic-bezier(.2, .7, .2, 1) forwards 2.3s; }
+
+  /* 5: last night, the day's moving and every meal on one line */
+  .ahead .lane { fill: rgba(255, 255, 255, .5); font-size: 12.5px; font-weight: 600; }
+  .ahead .val { fill: #fff; font-size: 14px; font-weight: 600; }
+  .ahead .nightbar { fill: rgba(166, 220, 199, .16); }
+  .ahead .deep { fill: #5aa78d; } .ahead .light { fill: #a6dcc7; } .ahead .rem { fill: #d8f1e7; }
+  .ahead .mv { fill: rgba(255, 255, 255, .26); } .ahead .gym { fill: #e8b27a; }
+  .ahead .l0 { opacity: 0; }
+  .t-step.on .ahead .l0 { animation: pop .45s ease forwards calc(.05s + var(--i) * .03s); }
+  .ahead .ate { stroke-dashoffset: 1; }
+  .note-a { left: 5%; top: 238px; }
   .t-step.on .ate { animation: draw .6s ease forwards .1s; }
   .t-step.on .miss, .t-step.on .l1 { animation: pop .4s ease forwards .7s; }
   .t-step.on .note-a { animation: msgIn .6s cubic-bezier(.2, .8, .2, 1) forwards 1s; }
   .t-step.on .fix { animation: draw .8s cubic-bezier(.4, 0, .2, 1) forwards 1.5s; }
   .t-step.on .area { animation: pop .5s ease forwards 2.1s; }
   .t-step.on .l2 { animation: pop .4s ease forwards 2.2s; }
+
+  /* ---------- Science-backed ---------- */
+  .sci { max-width: 1240px; margin: 0 auto; padding: clamp(80px, 10vw, 128px) 24px 0; display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: clamp(36px, 6vw, 96px); align-items: start; }
+  .sci h2 { margin: 16px 0 0; font: 600 clamp(34px, 4.4vw, 58px)/1.02 var(--sans); letter-spacing: -.04em; }
+  .sci h2 em { display: block; }
+  .sci-side > p { max-width: 380px; margin: 22px 0 0; font: 500 17px/1.55 var(--sans); color: var(--muted); }
+  .sci-all { display: inline-flex; align-items: center; gap: 8px; margin-top: 24px; font: 600 15.5px/1.2 var(--sans); color: var(--brand); text-decoration: none; }
+  .sci-all svg { width: 15px; height: 15px; transition: transform .25s ease; }
+  .sci-all:hover svg { transform: translateX(3px); }
+  /* ask it */
+  .says { position: relative; display: flex; flex-direction: column; gap: 10px; padding: clamp(22px, 3.4vw, 44px); border-radius: 30px; background: #fff; box-shadow: 0 50px 90px -64px rgba(15, 31, 26, .7); font: 500 17px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif; letter-spacing: -.01em; }
+  .says > div { max-width: 84%; padding: 12px 17px; border-radius: 22px; }
+  .says .b { align-self: flex-start; background: #ececee; }
+  .says .m { align-self: flex-end; background: linear-gradient(180deg, #2f95ff, #0a7cff); color: #fff; }
+  .says .link { width: 100%; max-width: 360px; padding: 0; overflow: hidden; background: #ececee; }
+  .says .link a { display: block; padding: 15px 17px 14px; color: inherit; text-decoration: none; }
+  .says .link b { display: block; font-weight: 600; line-height: 1.3; }
+  .says .link small { display: block; margin-top: 4px; font-size: 13.5px; color: #6b6b70; }
 
   /* ---------- Testimonials: words and names only, on the move ---------- */
   .testimonials { padding: clamp(80px, 10vw, 128px) 0 0; overflow: hidden; }
@@ -536,14 +618,27 @@
   .pricing .section-head { margin-bottom: 36px; }
   .plan { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); border-radius: 30px; background: #fff; box-shadow: 0 50px 90px -64px rgba(15, 31, 26, 0.7); overflow: hidden; }
   .plan-buy { display: flex; flex-direction: column; padding: 40px 36px 34px; color: #fff; background: radial-gradient(520px 380px at 100% 0%, rgba(76, 160, 132, 0.42), transparent 66%), var(--brand-900); }
-  .plan-buy h3 { margin: 0; font: 600 17px/1.2 var(--sans); }
-  .price-now { display: flex; align-items: baseline; gap: 8px; margin-top: 20px; }
+  .plan-buy h3 { margin: 0 0 20px; font: 600 17px/1.2 var(--sans); }
+  .per { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: 100%; margin: 0 0 30px; padding: 4px; border-radius: 100px; background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+  .per::before { content: ""; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 100px; background: #fff; box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .6); transition: transform .35s cubic-bezier(.3, .9, .3, 1); }
+  .plan.year .per::before { transform: translateX(100%); }
+  .per button { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 100px; background: none; color: rgba(255, 255, 255, .78); font: 600 14.5px/1 var(--sans); letter-spacing: -.01em; cursor: pointer; transition: color .25s ease; }
+  .per button[aria-pressed="true"] { color: var(--brand-900); }
+  .per button:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+  .per em { padding: 4px 7px; border-radius: 20px; background: var(--mint); color: #08281f; font: 700 11px/1 var(--sans); letter-spacing: 0; transition: background-color .25s ease; }
+  .price-now { min-height: 68px; margin-top: 0; flex-wrap: nowrap; }
+  .price-now s { align-self: flex-end; margin: 0 4px 9px 0; font: 500 22px/1 var(--sans); letter-spacing: -.02em; color: rgba(255, 255, 255, .5); text-decoration-thickness: 1.5px; }
+  .plan [data-per="year"], .plan.year [data-per="month"] { display: none; }
+  .plan.year [data-per="year"] { display: revert; }
+  .plan.year .price-now [data-per="year"] { display: inline; }
+  .plan.year .price-now s[data-per="year"] { display: inline-block; }
+  .price-now { display: flex; align-items: baseline; gap: 8px; }
   .price-now strong { font: 600 68px/1 var(--sans); letter-spacing: -0.055em; }
   .price-now span { font: 500 16px/1 var(--sans); color: rgba(255, 255, 255, 0.7); }
   .price-day { margin: 10px 0 0; font: italic 400 23px/1.2 var(--serif); color: var(--mint); }
   .price-free { margin: auto 0 0; padding-top: 36px; font: 600 15.5px/1.45 var(--sans); }
   .plan-buy .apps { margin-top: 16px; }
-  .plan-buy .btn { min-height: 54px; font-size: 16px; }
+  .plan-buy .apps .btn { padding: 0 14px 0 10px; gap: 10px; font-size: 16px; }
   .price-fine { margin: 14px 0 0; text-align: center; color: rgba(255, 255, 255, 0.66); font: 500 13px/1.5 var(--sans); }
   .plan-in { display: grid; grid-template-columns: 1fr 1fr; gap: 34px 36px; margin: 0; padding: 40px 40px 42px; list-style: none; align-content: center; }
   .plan-in li { display: grid; grid-template-columns: 24px 1fr; column-gap: 14px; align-content: start; }
@@ -595,9 +690,7 @@
   .cta-inner::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(9, 34, 27, 0.35) 0%, rgba(9, 34, 27, 0.82) 100%); }
   .cta-inner h2 { margin: 0 auto; max-width: 760px; font: 600 clamp(36px, 5vw, 66px)/1.02 var(--sans); letter-spacing: -0.04em; }
   .cta-inner h2 em { color: #cfeadf; }
-  .cta-inner .start-on { margin-top: 28px; }
-  .cta-inner .apps { max-width: 380px; margin: 12px auto 0; }
-  .cta-inner .btn { min-height: 54px; font-size: 16px; }
+  .cta-inner .apps { max-width: 392px; margin: 36px auto 0; }
 
   /* ---------- Footer ---------- */
   .site-footer { position: relative; max-width: 1240px; margin: 0 auto; padding: clamp(64px, 8vw, 96px) 24px 0; overflow: hidden; }
@@ -634,11 +727,6 @@
     .menu { display: block; margin-left: 0; }
     .hero-frame { grid-template-columns: 1fr; min-height: 0; padding: 116px clamp(22px, 7vw, 64px) 56px; background-position: center bottom; }
     .hero-text { padding-top: 0; }
-    .chat { justify-self: center; }
-    .do-log, .do-fridge { grid-column: span 12; }
-    .do-sync, .do-blood { grid-column: span 6; }
-    .do-day { grid-column: span 12; }
-    .do-day img { object-position: 50% 30%; }
     .plan { grid-template-columns: 1fr; }
     .soon-in { grid-template-columns: 1fr; }
     .soon-in > * { padding: 24px 0; border-left: 0; border-top: 1px solid var(--line); }
@@ -660,7 +748,7 @@
     .t-stage { position: relative; left: auto; right: auto; height: 520px; opacity: 1; visibility: visible; transform: none; }
   }
   @media (max-width: 900px) {
-    .faq { grid-template-columns: 1fr; }
+    .faq, .sci { grid-template-columns: 1fr; }
     .faq-side { position: static; }
   }
   @media (max-width: 760px) {
@@ -668,42 +756,30 @@
     .hero { padding: 8px; }
     .nav { top: 8px; left: 8px; right: 8px; padding: 16px 18px; border-radius: 26px; }
     .nav.is-stuck { padding: 10px 14px; }
-    .nav .nav-cta { min-height: 40px; padding-left: 14px; gap: 8px; font-size: 13.5px; }
-    .nav .nav-cta .btn-arrow { width: 28px; height: 28px; }
-    .nav .nav-cta .btn-arrow svg { width: 14px; height: 14px; }
-    /* The first screen, like the India page's: the headline, the chat as tall
-       as the phone allows, then the button. The description is on the scroll.
-       The chat takes what is left after everything else on that screen: 8 page
-       edge, 80 top bar, the headline's two lines (2.14 of its size), 16 + 16
-       around the chat, 26 for the line over the buttons, 54 button, 22 below it. svh is the height with the
-       browser's own bars showing, which is how the page first opens. */
+    .nav .nav-cta { min-height: 42px; padding: 0 9px 0 16px; gap: 9px; font-size: 14.5px; }
+    /* The first screen: the headline, the chat as tall as the phone allows, then the
+       buttons. The description is on the scroll. Their own phone is the frame, so the
+       drawn one goes: 80 top bar, 24 top line, two lines of headline (2.14 of its size), 16 and 16
+       round the chat, 56 button, 22 below it. svh is the height with the browser's own
+       bars showing, which is how the page first opens. */
     .hero-frame { --h1: clamp(34px, 10.3vw, 52px); display: flex; flex-direction: column; align-items: stretch; gap: 0; min-height: 0; padding: 80px 16px 34px; border-radius: 26px; background-size: cover; }
     .hero-frame::before { background: linear-gradient(180deg, rgba(246, 245, 241, 0.5) 0%, rgba(246, 245, 241, 0) 30%), linear-gradient(0deg, rgba(8, 30, 23, 0.94) 0%, rgba(8, 30, 23, 0.72) 22%, rgba(8, 30, 23, 0) 50%); }
     .hero-text { display: contents; }
-    .hero-text .eyebrow { display: none; }
+    .hero-text .eyebrow { order: 0; margin: 0 4px 9px; }
     .hero-text h1 { order: 1; margin: 0 4px; font-size: var(--h1); }
-    .chat { order: 2; flex: 0 0 auto; height: calc(100svh - 222px - 2.14 * var(--h1)); min-height: 250px; max-height: 600px; margin-top: 16px; max-width: none; border-radius: 22px; animation: none; }
-    .hero-text .start-on { order: 3; margin: 14px 0 0; line-height: 20px; text-align: center; color: #fff; }
-    .hero-text .apps { order: 3; max-width: none; margin-top: 8px; }
-    .hero-text > p:not(.start-on) { order: 4; max-width: none; margin: 38px 6px 0; font-size: 17px; line-height: 1.5; color: rgba(255, 255, 255, 0.92); }
-    .chat-top { padding: 9px 14px; }
-    .chat-ava { width: 30px; height: 30px; }
-    .chat-ava svg { width: 19px; height: 19px; }
-    .chat-top b { font-size: 14px; }
-    .chat-top small { margin-top: 1px; font-size: 11.5px; }
-    .chat-roll { gap: 7px; padding: 10px; }
-    .msg { padding: 8px 11px; font-size: 13.5px; line-height: 1.4; }
-    .msg.pic { width: 58%; padding: 4px; }
-    .msg.pic p { padding: 5px 7px 3px; }
+    .phone { order: 2; align-self: stretch; width: auto; height: calc(100svh - 222px - 2.14 * var(--h1)); min-height: 290px; max-height: 620px; margin-top: 16px; padding: 0; border-radius: 24px; background: none; box-shadow: 0 30px 60px -30px rgba(8, 30, 23, .8); }
+    .phone-screen { border-radius: 24px; }
+    .ph-status, .ph-input, .ph-bar { display: none; }
+    .ph-head { flex-direction: row; justify-content: center; gap: 8px; padding: 9px 0; }
+    .ph-ava { width: 32px; height: 32px; }
+    .ph-ava svg { width: 20px; height: 20px; }
+    .ph-head b { font-size: 15px; font-weight: 600; }
+    .ph-back, .ph-cam { top: 15px; }
+    .ph-cam { top: 16px; }
+    .hero-text .apps { order: 3; max-width: none; margin-top: 16px; gap: 10px; }
+    .hero-text .btn { min-height: 56px; color: var(--ink); background: linear-gradient(180deg, #fff, #f3f5f2); box-shadow: 0 1px 2px rgba(0, 0, 0, .2), 0 18px 30px -16px rgba(0, 0, 0, .6); }
+    .hero-text > p { order: 4; max-width: none; margin: 34px 6px 0; font-size: 17px; line-height: 1.5; color: rgba(255, 255, 255, 0.92); }
     .section-head { flex-direction: column; align-items: flex-start; gap: 14px; margin-bottom: 28px; }
-    .do { min-height: 380px; }
-    .do-sync, .do-blood, .do-day { grid-column: span 12; }
-    .do-day { min-height: 420px; }
-    /* All three of them in the picture, with the words underneath it. */
-    .do-friends { background: var(--brand-900); }
-    .do.do-friends picture img { height: 66%; object-position: 50% 0; }
-    .do.do-friends.photo::after { background: linear-gradient(0deg, var(--brand-900) 34%, rgba(9, 34, 27, 0) 56%); }
-    .do-text { left: 22px; right: 22px; bottom: 22px; }
     .plan-buy { padding: 30px 24px 24px; }
     .plan-in { grid-template-columns: 1fr; gap: 22px; padding: 30px 24px 32px; }
     .price-free { padding-top: 24px; }
@@ -730,12 +806,29 @@
     .read-sum strong { font-size: 38px; }
     .t-stage.mapped { height: 372px; }
     .t-stage { height: 400px; }
+    .t-stage.goaled { height: auto; }
+    .goal { position: static; gap: 20px; padding: 20px 16px 16px; }
+    .goal li { padding: 9px 12px; font-size: 13px; }
+    .goal ul { gap: 7px; }
+    .goal-two { grid-template-columns: 1fr; gap: 10px; }
+    .nights { height: 64px; margin-top: 16px; }
+    .goal-fact blockquote { font-size: 21px; }
+    .blood { position: static; grid-template-columns: 1fr; }
+    .blood-pic { height: 178px; }
+    .blood-pic svg { height: 130%; }
+    .blood-pic::after { background: linear-gradient(180deg, transparent 70%, rgba(6, 26, 21, .6)); }
+    .blood-in { padding: 18px 18px 20px; }
+    .mk { padding: 14px 0 15px; }
+    .t-stage.dayed { height: 520px; }
+    .t-stage.dayed .ahead > svg { top: 0; }
+    .note-a { left: 4%; right: 4%; top: auto; bottom: 14px; max-width: none; }
   }
   /* No motion asked for: everything is simply there. */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
-    .js .reveal, .map .nd, .read-list li, .read-sum, .pt, .ahead .miss, .ahead .area, .ahead .l, .note { opacity: 1 !important; transform: none !important; }
+    .js .reveal, .map .nd, .read-list li, .read-sum, .pt, .ahead .miss, .ahead .area, .ahead .l, .ahead .l0, .goal-q, .goal li, .goal-you, .goal-fact, .blood-in > small, .mk, .blood-do, .note { opacity: 1 !important; transform: none !important; }
     .tm-run { width: auto; overflow-x: auto; }
+    .nights i { transform: none !important; }
     .map .ln, .ahead .ate, .ahead .fix { stroke-dashoffset: 0 !important; }
   }
 </style>
@@ -751,8 +844,8 @@
       <a href="/us/gift">Gift health</a>
     </div>
     <div class="nav-right">
-      <div class="menu pick"><a class="btn btn-primary nav-cta cta-glow" href="#start" role="button" aria-expanded="false" aria-controls="pick-panel">Start free <span class="btn-arrow"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-      <div class="menu-panel" id="pick-panel"><p>Start free on</p><a href="sms:+16283175794&amp;body=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><svg class="app" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2.6c-4.7 0-8.4 3-8.4 6.8 0 2.3 1.3 4.2 3.4 5.5-.1 1-.6 1.9-1.4 2.6 1.6-.1 2.9-.6 3.9-1.5.8.2 1.6.3 2.5.3 4.7 0 8.4-3.1 8.4-6.9S14.7 2.6 10 2.6Z"/></svg>iMessage</a><a href="https://wa.me/15672352765?text=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><svg class="app" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2 18l1.2-4.2A7.8 7.8 0 1 1 6.2 16.9L2 18Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.1 6.2c.3-.3.8-.3 1 .1l.6 1.2c.1.3.1.6-.1.8l-.5.6c.6 1.2 1.5 2.1 2.7 2.7l.6-.6c.2-.2.5-.2.8-.1l1.2.6c.4.2.5.7.2 1-.6.7-1.4 1-2.2.8-2.7-.7-4.6-2.6-5.2-5.1-.2-.8.2-1.5.9-2Z" fill="currentColor"/></svg>WhatsApp</a></div></div>
+      <div class="menu pick"><a class="btn btn-primary nav-cta" href="#start" role="button" aria-expanded="false" aria-controls="pick-panel">Start free <span class="pair"><span class="ico ico-im" aria-hidden="true"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 2.6c-4.7 0-8.4 3-8.4 6.8 0 2.3 1.3 4.2 3.4 5.5-.1 1-.6 1.9-1.4 2.6 1.6-.1 2.9-.6 3.9-1.5.8.2 1.6.3 2.5.3 4.7 0 8.4-3.1 8.4-6.9S14.7 2.6 10 2.6Z"/></svg></span><span class="ico ico-wa" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M2 18l1.2-4.2A7.8 7.8 0 1 1 6.2 16.9L2 18Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.1 6.2c.3-.3.8-.3 1 .1l.6 1.2c.1.3.1.6-.1.8l-.5.6c.6 1.2 1.5 2.1 2.7 2.7l.6-.6c.2-.2.5-.2.8-.1l1.2.6c.4.2.5.7.2 1-.6.7-1.4 1-2.2.8-2.7-.7-4.6-2.6-5.2-5.1-.2-.8.2-1.5.9-2Z" fill="currentColor"/></svg></span></span></a>
+      <div class="menu-panel" id="pick-panel"><a href="sms:+16283175794&amp;body=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><span class="ico ico-im" aria-hidden="true"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 2.6c-4.7 0-8.4 3-8.4 6.8 0 2.3 1.3 4.2 3.4 5.5-.1 1-.6 1.9-1.4 2.6 1.6-.1 2.9-.6 3.9-1.5.8.2 1.6.3 2.5.3 4.7 0 8.4-3.1 8.4-6.9S14.7 2.6 10 2.6Z"/></svg></span>iMessage</a><a href="https://wa.me/15672352765?text=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><span class="ico ico-wa" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M2 18l1.2-4.2A7.8 7.8 0 1 1 6.2 16.9L2 18Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.1 6.2c.3-.3.8-.3 1 .1l.6 1.2c.1.3.1.6-.1.8l-.5.6c.6 1.2 1.5 2.1 2.7 2.7l.6-.6c.2-.2.5-.2.8-.1l1.2.6c.4.2.5.7.2 1-.6.7-1.4 1-2.2.8-2.7-.7-4.6-2.6-5.2-5.1-.2-.8.2-1.5.9-2Z" fill="currentColor"/></svg></span>WhatsApp</a></div></div>
     </div>
     <div class="menu">
       <button type="button" class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="menu-panel"><span></span><span></span></button>
@@ -761,8 +854,7 @@
         <a href="#pricing">Pricing</a>
         <a href="#faq">FAQ</a>
         <a href="/us/gift">Gift health</a>
-        <p>Start free on</p>
-        <div class="apps" role="group" aria-label="Start free"><a class="btn btn-primary" href="sms:+16283175794&amp;body=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><svg class="app" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2.6c-4.7 0-8.4 3-8.4 6.8 0 2.3 1.3 4.2 3.4 5.5-.1 1-.6 1.9-1.4 2.6 1.6-.1 2.9-.6 3.9-1.5.8.2 1.6.3 2.5.3 4.7 0 8.4-3.1 8.4-6.9S14.7 2.6 10 2.6Z"/></svg>iMessage</a><a class="btn btn-primary" href="https://wa.me/15672352765?text=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><svg class="app" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2 18l1.2-4.2A7.8 7.8 0 1 1 6.2 16.9L2 18Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.1 6.2c.3-.3.8-.3 1 .1l.6 1.2c.1.3.1.6-.1.8l-.5.6c.6 1.2 1.5 2.1 2.7 2.7l.6-.6c.2-.2.5-.2.8-.1l1.2.6c.4.2.5.7.2 1-.6.7-1.4 1-2.2.8-2.7-.7-4.6-2.6-5.2-5.1-.2-.8.2-1.5.9-2Z" fill="currentColor"/></svg>WhatsApp</a></div>
+        <div class="apps" role="group" aria-label="Start free"><a class="btn btn-primary" href="sms:+16283175794&amp;body=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><span class="ico ico-im" aria-hidden="true"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 2.6c-4.7 0-8.4 3-8.4 6.8 0 2.3 1.3 4.2 3.4 5.5-.1 1-.6 1.9-1.4 2.6 1.6-.1 2.9-.6 3.9-1.5.8.2 1.6.3 2.5.3 4.7 0 8.4-3.1 8.4-6.9S14.7 2.6 10 2.6Z"/></svg></span>iMessage</a><a class="btn btn-primary" href="https://wa.me/15672352765?text=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><span class="ico ico-wa" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M2 18l1.2-4.2A7.8 7.8 0 1 1 6.2 16.9L2 18Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.1 6.2c.3-.3.8-.3 1 .1l.6 1.2c.1.3.1.6-.1.8l-.5.6c.6 1.2 1.5 2.1 2.7 2.7l.6-.6c.2-.2.5-.2.8-.1l1.2.6c.4.2.5.7.2 1-.6.7-1.4 1-2.2.8-2.7-.7-4.6-2.6-5.2-5.1-.2-.8.2-1.5.9-2Z" fill="currentColor"/></svg></span>WhatsApp</a></div>
       </div>
     </div>
   </nav>
@@ -770,11 +862,10 @@
   <header class="hero">
     <div class="hero-frame">
       <div class="hero-text">
-        <span class="eyebrow">Meet Bud</span>
+        <span class="eyebrow">Science-backed</span>
         <h1>Your personal <em>health companion.</em></h1>
         <p>Track your nutrition from a photo. Sync your wearable, and your sleep, activity and recovery flow in. Upload your bloodwork. Bud reads it all and tells you what’s next.</p>
-        <p class="start-on" id="start">Start free on</p>
-        <div class="apps hero-cta" role="group" aria-label="Start free"><a class="btn btn-primary" href="sms:+16283175794&amp;body=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><svg class="app" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2.6c-4.7 0-8.4 3-8.4 6.8 0 2.3 1.3 4.2 3.4 5.5-.1 1-.6 1.9-1.4 2.6 1.6-.1 2.9-.6 3.9-1.5.8.2 1.6.3 2.5.3 4.7 0 8.4-3.1 8.4-6.9S14.7 2.6 10 2.6Z"/></svg>iMessage</a><a class="btn btn-primary" href="https://wa.me/15672352765?text=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><svg class="app" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2 18l1.2-4.2A7.8 7.8 0 1 1 6.2 16.9L2 18Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.1 6.2c.3-.3.8-.3 1 .1l.6 1.2c.1.3.1.6-.1.8l-.5.6c.6 1.2 1.5 2.1 2.7 2.7l.6-.6c.2-.2.5-.2.8-.1l1.2.6c.4.2.5.7.2 1-.6.7-1.4 1-2.2.8-2.7-.7-4.6-2.6-5.2-5.1-.2-.8.2-1.5.9-2Z" fill="currentColor"/></svg>WhatsApp</a></div>
+        <div class="apps hero-cta" id="start" role="group" aria-label="Start free"><a class="btn btn-primary" href="sms:+16283175794&amp;body=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><span class="ico ico-im" aria-hidden="true"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 2.6c-4.7 0-8.4 3-8.4 6.8 0 2.3 1.3 4.2 3.4 5.5-.1 1-.6 1.9-1.4 2.6 1.6-.1 2.9-.6 3.9-1.5.8.2 1.6.3 2.5.3 4.7 0 8.4-3.1 8.4-6.9S14.7 2.6 10 2.6Z"/></svg></span>iMessage</a><a class="btn btn-primary" href="https://wa.me/15672352765?text=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><span class="ico ico-wa" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M2 18l1.2-4.2A7.8 7.8 0 1 1 6.2 16.9L2 18Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.1 6.2c.3-.3.8-.3 1 .1l.6 1.2c.1.3.1.6-.1.8l-.5.6c.6 1.2 1.5 2.1 2.7 2.7l.6-.6c.2-.2.5-.2.8-.1l1.2.6c.4.2.5.7.2 1-.6.7-1.4 1-2.2.8-2.7-.7-4.6-2.6-5.2-5.1-.2-.8.2-1.5.9-2Z" fill="currentColor"/></svg></span>WhatsApp</a></div>
         <div class="scan">
           <div class="scan-code"><svg role="img" aria-label="QR code that opens this page on your phone" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 27 27" shape-rendering="crispEdges"><path fill="#0f1f1a" d="M1 1h7v1h-7zM9 1h2v1h-2zM12 1h1v1h-1zM14 1h2v1h-2zM19 1h7v1h-7zM1 2h1v1h-1zM7 2h1v1h-1zM9 2h6v1h-6zM19 2h1v1h-1zM25 2h1v1h-1zM1 3h1v1h-1zM3 3h3v1h-3zM7 3h1v1h-1zM9 3h3v1h-3zM13 3h3v1h-3zM19 3h1v1h-1zM21 3h3v1h-3zM25 3h1v1h-1zM1 4h1v1h-1zM3 4h3v1h-3zM7 4h1v1h-1zM10 4h1v1h-1zM12 4h4v1h-4zM17 4h1v1h-1zM19 4h1v1h-1zM21 4h3v1h-3zM25 4h1v1h-1zM1 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h3v1h-3zM14 5h2v1h-2zM17 5h1v1h-1zM19 5h1v1h-1zM21 5h3v1h-3zM25 5h1v1h-1zM1 6h1v1h-1zM7 6h1v1h-1zM11 6h1v1h-1zM13 6h3v1h-3zM19 6h1v1h-1zM25 6h1v1h-1zM1 7h7v1h-7zM9 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM19 7h7v1h-7zM12 8h1v1h-1zM14 8h1v1h-1zM1 9h1v1h-1zM4 9h6v1h-6zM12 9h1v1h-1zM15 9h1v1h-1zM17 9h2v1h-2zM21 9h1v1h-1zM23 9h3v1h-3zM1 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM10 10h2v1h-2zM13 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h5v1h-5zM1 11h5v1h-5zM7 11h1v1h-1zM9 11h3v1h-3zM16 11h1v1h-1zM18 11h1v1h-1zM20 11h3v1h-3zM25 11h1v1h-1zM1 12h1v1h-1zM3 12h1v1h-1zM5 12h2v1h-2zM9 12h1v1h-1zM11 12h2v1h-2zM15 12h1v1h-1zM19 12h7v1h-7zM2 13h2v1h-2zM5 13h1v1h-1zM7 13h1v1h-1zM11 13h1v1h-1zM13 13h1v1h-1zM17 13h1v1h-1zM19 13h2v1h-2zM25 13h1v1h-1zM1 14h1v1h-1zM4 14h2v1h-2zM9 14h1v1h-1zM14 14h1v1h-1zM16 14h2v1h-2zM21 14h1v1h-1zM24 14h1v1h-1zM1 15h7v1h-7zM10 15h1v1h-1zM12 15h2v1h-2zM16 15h2v1h-2zM19 15h1v1h-1zM21 15h5v1h-5zM1 16h1v1h-1zM5 16h2v1h-2zM10 16h3v1h-3zM16 16h1v1h-1zM20 16h1v1h-1zM22 16h2v1h-2zM25 16h1v1h-1zM1 17h1v1h-1zM4 17h1v1h-1zM7 17h2v1h-2zM15 17h1v1h-1zM17 17h5v1h-5zM23 17h2v1h-2zM9 18h1v1h-1zM11 18h4v1h-4zM17 18h1v1h-1zM21 18h1v1h-1zM23 18h2v1h-2zM1 19h7v1h-7zM9 19h4v1h-4zM17 19h1v1h-1zM19 19h1v1h-1zM21 19h1v1h-1zM25 19h1v1h-1zM1 20h1v1h-1zM7 20h1v1h-1zM9 20h1v1h-1zM13 20h1v1h-1zM15 20h1v1h-1zM17 20h1v1h-1zM21 20h1v1h-1zM24 20h2v1h-2zM1 21h1v1h-1zM3 21h3v1h-3zM7 21h1v1h-1zM9 21h2v1h-2zM13 21h9v1h-9zM24 21h2v1h-2zM1 22h1v1h-1zM3 22h3v1h-3zM7 22h1v1h-1zM9 22h1v1h-1zM11 22h1v1h-1zM15 22h1v1h-1zM17 22h3v1h-3zM24 22h2v1h-2zM1 23h1v1h-1zM3 23h3v1h-3zM7 23h1v1h-1zM13 23h1v1h-1zM15 23h1v1h-1zM21 23h5v1h-5zM1 24h1v1h-1zM7 24h1v1h-1zM10 24h2v1h-2zM15 24h1v1h-1zM19 24h3v1h-3zM23 24h3v1h-3zM1 25h7v1h-7zM9 25h2v1h-2zM14 25h2v1h-2zM17 25h1v1h-1zM19 25h1v1h-1zM22 25h1v1h-1zM25 25h1v1h-1z"/></svg>
 </div>
@@ -782,120 +873,99 @@
         </div>
       </div>
 
-      <!-- Stands where the new film will go. -->
-      <div class="chat" id="chat" role="img" aria-label="A sample chat. A photo of a lunch bowl comes back as around 660 calories and 23g of protein. A photo of a fridge comes back as an idea for dinner. In the evening Bud says the day is short on protein and how to fix it.">
-        <div class="chat-top" aria-hidden="true">
-          <span class="chat-ava"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 29V14.5" stroke="#0f1f1a" stroke-width="2.6" stroke-linecap="round"/><path d="M16 17c0-5.6-3.4-9.7-9.8-10.6C5.3 13 8.5 17 16 17Z" fill="#25705c"/><path d="M16 14.6c.6-4.7 3.8-8 9.4-8C25.4 13 22.1 14.6 16 14.6Z" fill="#25705c" fill-opacity="0.6"/></svg></span>
-          <div><b>Bud</b><small>online</small></div>
-        </div>
-        <div class="chat-body" aria-hidden="true">
-          <div class="chat-roll">
-            <div class="msg me pic"><picture><source type="image/webp" srcset="/img/feat-track.webp"><img src="/img/feat-track.jpg" alt="" width="1300" height="860"></picture><p>lunch today</p></div>
-            <div class="msg bud"><p>Chickpea and sweet potato bowl. Around 660 calories, 23g protein.</p><p><b>Your day so far</b></p><ul><li>Calories: 980 / 2,000</li><li>Protein: 52 / 110g</li></ul></div>
-            <div class="msg me pic"><picture><source type="image/webp" srcset="/img/us-fridge.webp"><img src="/img/us-fridge.jpg" alt="" width="1200" height="800"></picture><p>dinner ideas?</p></div>
-            <div class="msg bud"><p>Spinach and pepper omelet with 3 eggs, and an orange after. Around 420 calories, 24g protein, 10 minutes.</p></div>
-            <div class="msg bud"><p><b>Heads up</b></p><p>You’ll end today 34g short on protein. Greek yogurt with almonds tonight covers most of it.</p></div>
-            <div class="msg me"><p>on it 💪</p></div>
-            <div class="msg bud typing"><i></i><i></i><i></i></div>
-          </div>
-        </div>
+      <!-- The film (see "the film" in the script). iMessage carries a lab report as a photo, not a file. -->
+      <div class="phone" id="film" role="img" aria-label="A day with Bud on iMessage. Someone sends a photo of their lab report. Bud says 36 of 38 results are in range, explains that LDL cholesterol is high and vitamin D is low, and names the study behind its advice. A photo of lunch comes back as 660 calories, 23g of protein and 24g of fiber. Later Bud has noticed that they sleep about 45 minutes less after dinners past 8pm, and suggests an earlier dinner that is good for their LDL too.">
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="desk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9c8ab"/><stop offset=".55" stop-color="#b99f78"/><stop offset="1" stop-color="#8f7650"/></linearGradient><linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".6" stop-color="#6a5636" stop-opacity=".05"/><stop offset="1" stop-color="#3c2f1a" stop-opacity=".22"/></linearGradient><symbol id="labpaper" viewBox="0 0 440 515" preserveAspectRatio="xMidYMid slice"><rect width="440" height="515" fill="url(#desk)"/><path d="M0 92c120-14 300 12 440-10M0 236c150 16 310-14 440 4M0 402c140-12 300 14 440-6" stroke="#7c6540" stroke-opacity=".18" stroke-width="2" fill="none"/><use href="#labsheet" width="440" height="600"/><rect width="440" height="515" fill="url(#sheen)"/></symbol><symbol id="labsheet" viewBox="0 0 440 600" overflow="visible"><g transform="rotate(-3.2 220 258) translate(34 30)"><rect x="7" y="12" width="370" height="520" rx="3" fill="#3c2f1a" opacity=".26"/><rect width="370" height="520" rx="3" fill="#fdfcf9"/><g font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#23221f"><rect x="26" y="26" width="26" height="26" rx="13" fill="#2b5f8f"/><text x="62" y="38" font-size="15" font-weight="700">Lab report</text><text x="62" y="53" fill="#6c6a64" font-size="10.5">Collected Dec 28, 2026</text><rect x="26" y="70" width="318" height="54" rx="3" fill="#f2f0ea"/><text x="38" y="91" fill="#6c6a64" font-size="10.5">PATIENT</text><text x="38" y="109" font-weight="700">SARAH M.</text><text x="190" y="91" fill="#6c6a64" font-size="10.5">FASTING</text><text x="190" y="109" font-weight="700">YES</text><text x="34" y="156" font-size="10" fill="#6c6a64">TEST</text><text x="206" y="156" font-size="10" fill="#6c6a64">RESULT</text><text x="336" y="156" font-size="10" fill="#6c6a64" text-anchor="end">RANGE</text><line x1="26" x2="344" y1="165" y2="165" stroke="#cfccc3"/><g transform="translate(0 188)"><text x="34" y="0">GLUCOSE</text><text x="206" y="0" font-weight="700">88</text><text x="250" y="0" font-weight="700" fill="#b4561a"></text><text x="336" y="0" text-anchor="end" fill="#6c6a64">65-99</text></g><g transform="translate(0 213)"><text x="34" y="0">HEMOGLOBIN A1c</text><text x="206" y="0" font-weight="700">5.3</text><text x="250" y="0" font-weight="700" fill="#b4561a"></text><text x="336" y="0" text-anchor="end" fill="#6c6a64"><5.7</text></g><g transform="translate(0 238)"><text x="34" y="0">CHOLESTEROL, TOTAL</text><text x="206" y="0" font-weight="700">187</text><text x="250" y="0" font-weight="700" fill="#b4561a"></text><text x="336" y="0" text-anchor="end" fill="#6c6a64"><200</text></g><g transform="translate(0 263)"><text x="34" y="0">HDL CHOLESTEROL</text><text x="206" y="0" font-weight="700">58</text><text x="250" y="0" font-weight="700" fill="#b4561a"></text><text x="336" y="0" text-anchor="end" fill="#6c6a64">>50</text></g><g transform="translate(0 288)"><rect x="26" y="-15" width="318" height="21" rx="3" fill="#f7e3c8"/><text x="34" y="0">LDL CHOLESTEROL</text><text x="206" y="0" font-weight="700">110</text><text x="250" y="0" font-weight="700" fill="#b4561a">HIGH</text><text x="336" y="0" text-anchor="end" fill="#6c6a64"><100</text></g><g transform="translate(0 313)"><text x="34" y="0">TRIGLYCERIDES</text><text x="206" y="0" font-weight="700">96</text><text x="250" y="0" font-weight="700" fill="#b4561a"></text><text x="336" y="0" text-anchor="end" fill="#6c6a64"><150</text></g><g transform="translate(0 338)"><rect x="26" y="-15" width="318" height="21" rx="3" fill="#f7e3c8"/><text x="34" y="0">VITAMIN D, 25-OH</text><text x="206" y="0" font-weight="700">24</text><text x="250" y="0" font-weight="700" fill="#b4561a">LOW</text><text x="336" y="0" text-anchor="end" fill="#6c6a64">30-100</text></g><g transform="translate(0 363)"><text x="34" y="0">VITAMIN B12</text><text x="206" y="0" font-weight="700">512</text><text x="250" y="0" font-weight="700" fill="#b4561a"></text><text x="336" y="0" text-anchor="end" fill="#6c6a64">200-1100</text></g><g transform="translate(0 388)"><text x="34" y="0">FERRITIN</text><text x="206" y="0" font-weight="700">61</text><text x="250" y="0" font-weight="700" fill="#b4561a"></text><text x="336" y="0" text-anchor="end" fill="#6c6a64">16-154</text></g><g transform="translate(0 413)"><text x="34" y="0">TSH</text><text x="206" y="0" font-weight="700">1.9</text><text x="250" y="0" font-weight="700" fill="#b4561a"></text><text x="336" y="0" text-anchor="end" fill="#6c6a64">0.4-4.5</text></g><g transform="translate(0 438)"><text x="34" y="0">CREATININE</text><text x="206" y="0" font-weight="700">0.82</text><text x="250" y="0" font-weight="700" fill="#b4561a"></text><text x="336" y="0" text-anchor="end" fill="#6c6a64">0.5-0.97</text></g><g transform="translate(0 463)"><text x="34" y="0">HEMOGLOBIN</text><text x="206" y="0" font-weight="700">13.4</text><text x="250" y="0" font-weight="700" fill="#b4561a"></text><text x="336" y="0" text-anchor="end" fill="#6c6a64">11.7-15.5</text></g></g></g></symbol></defs></svg>
+        <div class="phone-screen" aria-hidden="true"><div class="phone-in">
+          <div class="ph-status"><b>9:41</b><i></i><svg viewBox="0 0 78 13" fill="#0b0b0c"><rect x="0" y="8" width="3.200" height="5" rx="1"/><rect x="5" y="5.500" width="3.200" height="7.500" rx="1"/><rect x="10" y="3" width="3.200" height="10" rx="1"/><rect x="15" y="0" width="3.200" height="13" rx="1"/><path d="M32 2.600c2.800 0 5.400 1.100 7.300 3l1.300-1.400A12.300 12.300 0 0 0 32 .700c-3.300 0-6.400 1.300-8.600 3.500l1.300 1.400c1.900-1.900 4.500-3 7.300-3Zm0 4.300c1.700 0 3.200.6 4.300 1.700l1.300-1.400a8 8 0 0 0-11.200 0l1.300 1.400c1.100-1.100 2.600-1.700 4.300-1.700Zm0 4.100-2.400 0L32 13l2.400-2Z"/><rect x="48.500" y=".500" width="24" height="12" rx="3.600" fill="none" stroke="#0b0b0c" stroke-opacity=".4"/><rect x="50.200" y="2.200" width="18" height="8.600" rx="2.200"/><path d="M74.200 4.500v4c.9-.3 1.500-1.100 1.500-2s-.6-1.700-1.500-2Z" opacity=".45"/></svg></div>
+          <div class="ph-head"><svg class="ph-back" viewBox="0 0 13 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2 2 11l9 9"/></svg><span class="ph-ava"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 29V14.5" stroke="#0f1f1a" stroke-width="2.6" stroke-linecap="round"/><path d="M16 17c0-5.6-3.4-9.7-9.8-10.6C5.3 13 8.5 17 16 17Z" fill="#25705c"/><path d="M16 14.6c.6-4.7 3.8-8 9.4-8C25.4 13 22.1 14.6 16 14.6Z" fill="#25705c" fill-opacity="0.6"/></svg></span><b>Bud <svg viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><path d="m1 1 4 4-4 4"/></svg></b><svg class="ph-cam" viewBox="0 0 29 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="1.200" y="1.200" width="18.500" height="17.600" rx="4.500"/><path d="m19.700 8 7.800-4.600v13.200L19.700 12Z"/></svg></div>
+          <div class="ph-body"><div class="ph-roll">
+            <div class="it when" data-at="-1">iMessage<br><b>Today</b> 9:41 AM</div>
+            <div class="it me" data-at="-1"><span class="ph-pic"><svg viewBox="0 0 440 515"><use href="#labpaper"/></svg></span></div>
+            <div class="it me near" data-at="1.35"><div class="bb tail"><span>my labs came back</span></div><div class="seen" data-fx="fade" data-s=".5">Delivered</div></div>
+            <div class="it bud " data-at="3.1" data-typ="2.0"><div class="bb tail"><span>I read your report. 36 of 38 results are in range. Two aren’t:</span></div></div>
+            <div class="it bud near" data-at="3.9"><div class="card"><div class="card-top">Blood test, Dec 28<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 29V14.5" stroke="#0f1f1a" stroke-width="2.6" stroke-linecap="round"/><path d="M16 17c0-5.6-3.4-9.7-9.8-10.6C5.3 13 8.5 17 16 17Z" fill="#25705c"/><path d="M16 14.6c.6-4.7 3.8-8 9.4-8C25.4 13 22.1 14.6 16 14.6Z" fill="#25705c" fill-opacity="0.6"/></svg></div><h4>Two to go over</h4><div class="labs-in"><div class="lab"><div>LDL cholesterol <em>High</em><span>110 <small>mg/dL</small></span></div><div class="rng" style="--a:0%;--b:50%;--at:55%"><i data-fx="slide" data-s=".25" data-d=".8"></i></div><small>Range on your report: under 100</small></div><div class="lab"><div>Vitamin D <em>Low</em><span>24 <small>ng/mL</small></span></div><div class="rng" style="--a:25%;--b:75%;--at:21%"><i data-fx="slide" data-s=".45" data-d=".8"></i></div><small>Range on your report: 30 to 100</small></div></div><div class="card-foot" data-fx="fade" data-s="1.1">36 others in range</div></div></div>
+            <div class="it bud " data-at="7.7" data-typ="6.5"><div class="bb tail"><span>Go over both with your doctor. For LDL, food helps: ¾ cup of beans a day lowered it by around 5%, across 26 trials.</span><span class="src"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 1.700h5.200L11 4.500v7.800H3Z"/><path d="M5.200 6.800h3.600M5.200 9.300h3.600"/></svg><span>Canadian Medical Association Journal, 2014</span></span></div></div>
+            <div class="it when" data-at="11.3"><b>Today</b> 12:24 PM</div>
+            <div class="it me" data-at="11.5"><span class="ph-pic"><picture><source type="image/webp" srcset="/img/feat-track.webp"><img src="/img/feat-track.jpg" alt="" width="1300" height="860"></picture></span></div>
+            <div class="it bud " data-at="13.5" data-typ="12.4"><div class="bb tail"><span>Chickpeas, nice. 660 calories, 23g protein, 24g fiber. That’s today’s beans done.</span></div></div>
+            <div class="it when" data-at="16.5"><b>Today</b> 1:30 PM</div>
+            <div class="it bud " data-at="17.7" data-typ="16.8"><div class="bb tail"><span>I noticed something in your last 14 nights.</span></div></div>
+            <div class="it bud near" data-at="18.4"><div class="card"><div class="card-top">Your last 14 nights<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 29V14.5" stroke="#0f1f1a" stroke-width="2.6" stroke-linecap="round"/><path d="M16 17c0-5.6-3.4-9.7-9.8-10.6C5.3 13 8.5 17 16 17Z" fill="#25705c"/><path d="M16 14.6c.6-4.7 3.8-8 9.4-8C25.4 13 22.1 14.6 16 14.6Z" fill="#25705c" fill-opacity="0.6"/></svg></div><h4>45 minutes less sleep</h4><p>after dinners past 8pm</p><svg class="plot" viewBox="0 0 258 126"><line x1="28" x2="258" y1="40.8" y2="40.8" stroke="#0f1f1a" stroke-opacity=".09"/><line x1="28" x2="258" y1="98.3" y2="98.3" stroke="#0f1f1a" stroke-opacity=".09"/><text x="0" y="44.8">7h</text><text x="0" y="102.3">6h</text><line x1="143.0" x2="143.0" y1="0" y2="106" stroke="#0f1f1a" stroke-opacity=".3" stroke-dasharray="2 4"/><circle data-fx="dot" data-s="0.50" data-d=".3" cx="46.9" cy="29.3" r="3.6" fill="#3f9479"/><circle data-fx="dot" data-s="0.57" data-d=".3" cx="63.9" cy="40.8" r="3.6" fill="#3f9479"/><circle data-fx="dot" data-s="0.64" data-d=".3" cx="75.2" cy="23.5" r="3.6" fill="#3f9479"/><circle data-fx="dot" data-s="0.71" data-d=".3" cx="86.5" cy="52.3" r="3.6" fill="#3f9479"/><circle data-fx="dot" data-s="0.78" data-d=".3" cx="92.1" cy="26.4" r="3.6" fill="#3f9479"/><circle data-fx="dot" data-s="0.85" data-d=".3" cx="103.4" cy="40.8" r="3.6" fill="#3f9479"/><circle data-fx="dot" data-s="0.92" data-d=".3" cx="109.1" cy="32.1" r="3.6" fill="#3f9479"/><circle data-fx="dot" data-s="0.99" data-d=".3" cx="120.4" cy="46.5" r="3.6" fill="#3f9479"/><circle data-fx="dot" data-s="1.06" data-d=".3" cx="131.7" cy="32.1" r="3.6" fill="#3f9479"/><circle data-fx="dot" data-s="1.13" data-d=".3" cx="157.1" cy="69.5" r="3.6" fill="#d9822b"/><circle data-fx="dot" data-s="1.20" data-d=".3" cx="176.9" cy="86.8" r="3.6" fill="#d9822b"/><circle data-fx="dot" data-s="1.27" data-d=".3" cx="193.9" cy="72.4" r="3.6" fill="#d9822b"/><circle data-fx="dot" data-s="1.34" data-d=".3" cx="216.5" cy="81.0" r="3.6" fill="#d9822b"/><circle data-fx="dot" data-s="1.41" data-d=".3" cx="233.4" cy="86.8" r="3.6" fill="#d9822b"/><line data-fx="line" data-s="1.5" data-d=".5" pathLength="1" stroke-dasharray="1" x1="35.6" x2="137.4" y1="36.0" y2="36.0" stroke="#25705c" stroke-width="2"/><line data-fx="line" data-s="1.8" data-d=".5" pathLength="1" stroke-dasharray="1" x1="148.6" x2="250.4" y1="79.3" y2="79.3" stroke="#d9822b" stroke-width="2"/><text data-fx="fade" data-s="1.9" class="t" x="35.6" y="11.0" style="fill:#25705c">7h 5m</text><text data-fx="fade" data-s="2.2" class="t" x="250.4" y="64.3" text-anchor="end" style="fill:#b4651a">6h 20m</text><text x="30.0" y="123">6pm</text><text x="143.0" y="123" text-anchor="middle" class="t" style="fill:#0f1f1a">Dinner at 8</text><text x="256.0" y="123" text-anchor="end">10pm</text></svg><div class="card-foot">From your meals and your watch</div></div></div>
+            <div class="it bud " data-at="22.2" data-typ="21.2"><div class="bb tail"><span>Salmon, lentils and greens by 7:30 tonight? Early enough for your sleep, and good for your LDL.</span></div><span class="heart" data-fx="pop" data-s="3.0"><svg viewBox="0 0 16 16" fill="#fff"><path d="M8 14S1.700 10.300 1.700 5.900C1.700 3.900 3.200 2.500 5 2.500c1.300 0 2.400.7 3 1.800.6-1.100 1.700-1.800 3-1.800 1.800 0 3.300 1.400 3.300 3.400C14.300 10.300 8 14 8 14Z"/></svg></span></div>
+            <div class="it me" data-at="26.7"><div class="bb tail"><span>love it, remind me</span></div></div>
+            <div class="it bud " data-at="28.2" data-typ="27.3"><div class="bb tail"><span>Done. I’ll text you at 6:30.</span></div></div>
+            <div class="ph-type"><i></i><i></i><i></i></div>
+          </div></div>
+          <div class="ph-input"><span class="ph-plus"><svg viewBox="0 0 15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7.500 1.500v12M1.500 7.500h12"/></svg></span><div class="ph-field"><span>iMessage</span><u></u><i class="ph-send"><svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M6.500 11.500v-10M2 6l4.500-4.500L11 6"/></svg></i></div></div>
+          <div class="ph-bar"></div>
+        </div></div>
       </div>
     </div>
   </header>
 
   <main>
-    <section class="does" aria-labelledby="does-title">
-      <div class="section-head reveal">
-        <div>
-          <span class="eyebrow">What Bud does</span>
-          <h2 id="does-title">Your health, <em>in one chat.</em></h2>
-        </div>
-      </div>
-      <div class="does-grid">
-        <article class="do do-log photo reveal">
-          <picture><source type="image/webp" srcset="/img/feat-track.webp"><img src="/img/feat-track.jpg" alt="A bowl of chickpeas, avocado, sweet potato and quinoa" width="1300" height="860" loading="lazy" decoding="async"></picture>
-          <div class="do-text">
-            <h3>Log a meal any way you like</h3>
-            <p>A photo, a voice note or a few words. Bud works out the calories and protein in seconds.</p>
-          </div>
-        </article>
-        <article class="do do-fridge photo reveal" style="--d:1">
-          <picture><source type="image/webp" srcset="/img/us-fridge.webp"><img src="/img/us-fridge.jpg" alt="An open fridge with spinach, lettuce, eggs, peppers and oranges" width="1200" height="800" loading="lazy" decoding="async"></picture>
-          <div class="do-text">
-            <h3>Show Bud your fridge</h3>
-            <p>Take a picture of what’s inside and Bud tells you what to eat.</p>
-          </div>
-        </article>
-        <article class="do do-sync photo reveal">
-          <picture><source type="image/webp" srcset="/img/goal-weight.webp"><img src="/img/goal-weight.jpg" alt="A woman out for a walk on a sunlit path" width="900" height="1125" loading="lazy" decoding="async"></picture>
-          <div class="do-text">
-            <h3>Wearables, connected</h3>
-            <p>Sleep, activity and recovery flow in on their own.</p>
-            <div class="brands">Oura, Garmin, Ultrahuman, Strava and Nike&nbsp;Run&nbsp;Club</div>
-          </div>
-        </article>
-        <article class="do do-blood reveal" style="--d:1">
-          <div class="labs" aria-hidden="true">
-            <div><span>Vitamin D</span><span>41 ng/mL</span><i style="--a:30%;--b:86%;--at:48%"></i></div>
-            <div><span>ApoB</span><span>78 mg/dL</span><i style="--a:0%;--b:60%;--at:44%"></i></div>
-            <div><span>HbA1c</span><span>5.3%</span><i style="--a:0%;--b:58%;--at:50%"></i></div>
-          </div>
-          <div class="do-text">
-            <h3>Upload your bloodwork</h3>
-            <p>Your lab results in plain English, and every marker followed over time.</p>
-          </div>
-        </article>
-        <article class="do do-day photo reveal" style="--d:2">
-          <picture><source type="image/webp" srcset="/img/goal-energy.webp"><img src="/img/goal-energy.jpg" alt="A woman with a cup of tea at her laptop in the morning" width="900" height="1125" loading="lazy" decoding="async"></picture>
-          <div class="do-text">
-            <h3>Insights before you ask</h3>
-            <p>A plan each morning, a nudge when your day drifts and a recap each night.</p>
-          </div>
-        </article>
-        <article class="do do-friends photo reveal">
-          <picture><source type="image/webp" srcset="/img/us-friends.webp"><img src="/img/us-friends.jpg" alt="Three friends out for a run together" width="1400" height="933" loading="lazy" decoding="async"></picture>
-          <div class="do-text">
-            <h3>Better with friends</h3>
-            <p>Take on the 21-day challenge together and keep each other going.</p>
-          </div>
-        </article>
-      </div>
-    </section>
-
     <section class="think" id="how" aria-labelledby="how-title">
       <div class="think-inner">
         <div class="section-head reveal">
           <div>
             <span class="eyebrow">How it works</span>
-            <h2 id="how-title">It learns you. <em>Then it thinks ahead.</em></h2>
+            <h2 id="how-title">A companion in your pocket <em>that knows all about you.</em></h2>
           </div>
         </div>
         <div class="t-steps" id="steps">
           <div class="t-step on">
             <button type="button" class="t-tab" aria-expanded="true" aria-controls="stage-1">
-              <b><span>1</span>Say hi</b>
-              <span class="t-say"><span>Tell Bud your goal, how you eat and what to keep off your plate. It remembers every word, so you only say it once.</span></span>
+              <b><span>1</span>Knows you inside out</b>
+              <span class="t-say"><span>Your goal, your allergies, your training, your last blood test, how you slept. Say it once, and Bud keeps all of it in mind, every time.</span></span>
             </button>
             <div class="t-stage mapped" id="stage-1">
-              <div class="map" role="img" aria-label="What Bud knows about one person: their goal, training time, allergy, usual milk, height and weight, supplement and dislikes.">
+              <div class="map" role="img" aria-label="What Bud knows about one person: their goal, allergy, training time, last blood test, sleep, usual milk and dislikes.">
                 <svg aria-hidden="true"></svg>
                 <div class="core" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 29V14.5" stroke="#0f1f1a" stroke-width="2.6" stroke-linecap="round"/><path d="M16 17c0-5.6-3.4-9.7-9.8-10.6C5.3 13 8.5 17 16 17Z" fill="#25705c"/><path d="M16 14.6c.6-4.7 3.8-8 9.4-8C25.4 13 22.1 14.6 16 14.6Z" fill="#25705c" fill-opacity="0.6"/></svg></div>
                 <div class="nd up" style="--i:0;--x:19%;--y:25%;--mx:23%;--my:19%"><b>Lose 10 lb, keep muscle</b><small>Your goal</small></div>
                 <div class="nd up" style="--i:1;--x:51%;--y:16%;--mx:64%;--my:15%"><b>No peanuts</b><small>Allergy</small></div>
                 <div class="nd up" style="--i:2;--x:82%;--y:27%;--mx:81%;--my:38%"><b>Gym at 6:30 am</b><small>Monday to Thursday</small></div>
-                <div class="nd" style="--i:3;--x:85%;--y:56%;--mx:80%;--my:59%"><b>Oat milk, always</b><small>In every coffee</small></div>
-                <div class="nd" style="--i:4;--x:69%;--y:82%;--mx:69%;--my:82%"><b>5′6″, 148 lb</b><small>Sets your targets</small></div>
-                <div class="nd" style="--i:5;--x:34%;--y:83%;--mx:24%;--my:78%"><b>Vitamin D</b><small>Every morning</small></div>
+                <div class="nd" style="--i:3;--x:85%;--y:56%;--mx:80%;--my:59%"><b>LDL 110, a little high</b><small>Your last blood test</small></div>
+                <div class="nd" style="--i:4;--x:69%;--y:82%;--mx:69%;--my:82%"><b>6h 18m a night</b><small>Your watch, this week</small></div>
+                <div class="nd" style="--i:5;--x:34%;--y:83%;--mx:24%;--my:78%"><b>Oat milk, always</b><small>In every coffee</small></div>
                 <div class="nd" style="--i:6;--x:14%;--y:57%;--mx:18%;--my:50%"><b>Hates cilantro</b><small>Noted</small></div>
               </div>
             </div>
           </div>
           <div class="t-step">
             <button type="button" class="t-tab" aria-expanded="false" aria-controls="stage-2">
-              <b><span>2</span>Send your day as it happens</b>
-              <span class="t-say"><span>One photo is enough. Bud works out what’s on the plate, and how much of it.</span></span>
+              <b><span>2</span>Starts with your goal</b>
+              <span class="t-say"><span>Tired by 3 pm? Sleeping badly? Tell Bud what’s bothering you. It shows where you stand, what the research says and the one thing to try first.</span></span>
             </button>
-            <div class="t-stage tall" id="stage-2">
+            <div class="t-stage goaled" id="stage-2">
+              <div class="goal" role="img" aria-label="Someone picks Sleep and Stress. Bud shows their own number, 6 hours 18 minutes a night over the last 7 nights, and a finding from JAMA Internal Medicine.">
+                <div aria-hidden="true"><p class="goal-q">What would you most like to improve?</p><ul><li style="--i:0"><span>Energy &amp; Focus</span></li><li class=pick style="--i:1"><span>Sleep &amp; Stress</span></li><li style="--i:2"><span>Gut &amp; Digestion</span></li><li style="--i:3"><span>Weight &amp; Metabolism</span></li><li style="--i:4"><span>Strength &amp; Recovery</span></li><li style="--i:5"><span>Healthy Aging</span></li><li style="--i:6"><span>Overall Health</span></li></ul></div>
+                <div class="goal-two" aria-hidden="true">
+                  <div class="goal-you"><small>Where you are</small><strong>6h 18m <i>a night</i></strong><div class="nights"><i style="--i:0;--h:76.2%"></i><i style="--i:1;--h:82.5%"></i><i style="--i:2;--h:73.8%"></i><i class=ok style="--i:3;--h:88.8%"></i><i style="--i:4;--h:75.0%"></i><i style="--i:5;--h:71.2%"></i><i style="--i:6;--h:83.8%"></i></div><p>1 of your last 7 nights reached 7 hours</p></div>
+                  <div class="goal-fact"><small>Why it matters for you</small><blockquote>When people who slept too little got about an hour more, they ate around 270 fewer calories a day.</blockquote><cite>JAMA Internal Medicine, 2022</cite><p><b>Try tonight</b>Lights out 30 minutes earlier</p></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="t-step">
+            <button type="button" class="t-tab" aria-expanded="false" aria-controls="stage-3">
+              <b><span>3</span>Reads your bloodwork</b>
+              <span class="t-say"><span>Send your lab report. Bud puts it in plain English, shows what changed since the last one and turns it into what to eat.</span></span>
+            </button>
+            <div class="t-stage tall" id="stage-3">
+              <div class="blood" role="img" aria-label="Bud reading a lab report and comparing it with the last one: vitamin D went from 24 to 34 and is now in range, LDL cholesterol from 110 to 102.">
+                <div class="blood-pic" aria-hidden="true"><svg viewBox="8 -66 424 724" preserveAspectRatio="xMidYMid slice"><use href="#labsheet" width="440" height="600"/></svg><span class="beam"></span></div>
+                <div class="blood-in" aria-hidden="true"><small>Since your last report, three months ago</small><div class="mk" style="--i:0"><div>Vitamin D<span>24 &rarr;</span><b>34</b><small style="font-weight:500;color:rgba(255,255,255,.5)">ng/mL</small></div><span class="rng2" style="--a:25%;--b:75%;--from:21%;--to:28%"><i class="was"></i><i></i></span><p class="ok">Now in range</p></div><div class="mk" style="--i:1"><div>LDL cholesterol<span>110 &rarr;</span><b>102</b><small style="font-weight:500;color:rgba(255,255,255,.5)">mg/dL</small></div><span class="rng2" style="--a:0%;--b:50%;--from:55%;--to:51%"><i class="was"></i><i></i></span><p class="hi">Nearly there. The range is under 100.</p></div><div class="mk" style="--i:2"><div>HbA1c<span>5.3 &rarr;</span><b>5.3</b><small style="font-weight:500;color:rgba(255,255,255,.5)">%</small></div><span class="rng2" style="--a:0%;--b:50%;--from:46%;--to:46%"><i class="was"></i><i></i></span><p class="">In range, as before</p></div><p class="blood-do"><b>Next:</b> keep the beans going, and swap butter for olive oil.</p></div>
+              </div>
+            </div>
+          </div>
+          <div class="t-step">
+            <button type="button" class="t-tab" aria-expanded="false" aria-controls="stage-4">
+              <b><span>4</span>Tracks what you eat</b>
+              <span class="t-say"><span>A photo, a voice note or a few words. Bud works out what’s on the plate, and how much of it, in seconds.</span></span>
+            </button>
+            <div class="t-stage tall" id="stage-4">
               <div class="read" role="img" aria-label="Bud reading a photo of a bowl: chickpeas, sweet potato, quinoa, avocado and tahini, 660 calories and 23g of protein in total.">
                 <div class="read-pic" aria-hidden="true">
                   <div>
@@ -918,24 +988,40 @@
                     <li style="--i:4"><span>Tahini<small>1 tbsp</small></span><span>90</span></li>
                     <li style="--i:5"><span>Cauliflower, greens<small>1 cup</small></span><span>50</span></li>
                   </ol>
-                  <div class="read-sum"><strong>660 <small>calories</small></strong><span>23g protein</span></div>
+                  <div class="read-sum"><strong>660 <small>calories</small></strong><span>23g protein, 24g fiber</span></div>
                 </div>
               </div>
             </div>
           </div>
           <div class="t-step">
-            <button type="button" class="t-tab" aria-expanded="false" aria-controls="stage-3">
-              <b><span>3</span>Bud sees what’s coming</b>
-              <span class="t-say"><span>It knows where your day is heading before you do, and tells you the one thing that changes it.</span></span>
+            <button type="button" class="t-tab" aria-expanded="false" aria-controls="stage-5">
+              <b><span>5</span>Puts it all in one view</b>
+              <span class="t-say"><span>Sleep, steps and workouts from your wearable, next to every meal. So Bud sees where your day is heading, and the one thing that changes it.</span></span>
             </button>
-            <div class="t-stage" id="stage-3">
-              <div class="ahead" role="img" aria-label="Protein through one day. At 1:30 pm the day was heading for 78g against a goal of 110g. Bud suggests Greek yogurt and salmon, and the day ends at 110g.">
+            <div class="t-stage dayed" id="stage-5">
+              <div class="ahead" role="img" aria-label="One day in one view. Sleep, 5 hours 42 minutes. Gym for 48 minutes. Protein heading for 78g against a goal of 110g at 1:30 pm. Bud suggests Greek yogurt and salmon, and the day ends at 110g.">
                 <svg aria-hidden="true"></svg>
-                <div class="note note-a" aria-hidden="true"><small>1:30 pm</small>You’re heading for 78g of protein today, 32g short. Greek yogurt this afternoon and salmon tonight gets you there.</div>
+                <div class="note note-a" aria-hidden="true"><small>1:30 pm</small>Short night, hard workout, and you’re heading for 78g of protein, 32g short. Greek yogurt at 4 and salmon by 7:30 gets you there.</div>
               </div>
             </div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="sci" id="science" aria-labelledby="sci-title">
+      <div class="sci-side reveal">
+        <span class="eyebrow">Science-backed</span>
+        <h2 id="sci-title">Go on, ask it <em>“says who?”</em></h2>
+        <p>When Bud tells you a health fact, it names the study or agency behind it. When it spots a pattern, that comes from your own days.</p>
+        <a class="sci-all" href="/us/science">See every source <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+      </div>
+      <div class="says reveal" style="--d:1">
+        <div class="b">You don’t need 10,000 steps. 7,000 a day is linked to a 47% lower risk of dying early than 2,000.</div>
+        <div class="m">says who?</div>
+        <div class="b">The Lancet Public Health, 2025. Here’s the study:</div>
+        <div class="b link"><a href="https://pubmed.ncbi.nlm.nih.gov/40713949/" rel="noopener" target="_blank"><b>Daily steps and health outcomes in adults</b><small>pubmed.ncbi.nlm.nih.gov</small></a></div>
+        <div class="m">ok, walking now 😅</div>
       </div>
     </section>
 
@@ -981,12 +1067,13 @@
       </div>
       <div class="plan reveal">
         <div class="plan-buy">
-          <h3>Everything in Bud</h3>
-          <div class="price-now"><strong>$9.99</strong><span>a month</span></div>
-          <p class="price-day">About 33 cents a day</p>
+          <h3 class="plan-name">Everything in Bud</h3>
+          <div class="per" role="group" aria-label="Pay monthly or annually"><button type="button" aria-pressed="true" data-set="month">Monthly</button><button type="button" aria-pressed="false" data-set="year">Annual <em>Save 17%</em></button></div>
+          <div class="price-now"><strong data-per="month">$9.99</strong><span data-per="month">a month</span><s data-per="year" aria-label="Was $119.88">$119.88</s><strong data-per="year">$99</strong><span data-per="year">a year</span></div>
+          <p class="price-day"><span data-per="month">About 33 cents a day</span><span data-per="year">That’s $8.25 a month</span></p>
           <p class="price-free">Start for free. No card needed.</p>
-          <div class="apps" role="group" aria-label="Get started"><a class="btn btn-onphoto" href="sms:+16283175794&amp;body=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><svg class="app" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2.6c-4.7 0-8.4 3-8.4 6.8 0 2.3 1.3 4.2 3.4 5.5-.1 1-.6 1.9-1.4 2.6 1.6-.1 2.9-.6 3.9-1.5.8.2 1.6.3 2.5.3 4.7 0 8.4-3.1 8.4-6.9S14.7 2.6 10 2.6Z"/></svg>iMessage</a><a class="btn btn-onphoto" href="https://wa.me/15672352765?text=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><svg class="app" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2 18l1.2-4.2A7.8 7.8 0 1 1 6.2 16.9L2 18Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.1 6.2c.3-.3.8-.3 1 .1l.6 1.2c.1.3.1.6-.1.8l-.5.6c.6 1.2 1.5 2.1 2.7 2.7l.6-.6c.2-.2.5-.2.8-.1l1.2.6c.4.2.5.7.2 1-.6.7-1.4 1-2.2.8-2.7-.7-4.6-2.6-5.2-5.1-.2-.8.2-1.5.9-2Z" fill="currentColor"/></svg>WhatsApp</a></div>
-          <p class="price-fine">Renews each month. Cancel anytime.</p>
+          <div class="apps" role="group" aria-label="Get started"><a class="btn btn-onphoto" href="sms:+16283175794&amp;body=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><span class="ico ico-im" aria-hidden="true"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 2.6c-4.7 0-8.4 3-8.4 6.8 0 2.3 1.3 4.2 3.4 5.5-.1 1-.6 1.9-1.4 2.6 1.6-.1 2.9-.6 3.9-1.5.8.2 1.6.3 2.5.3 4.7 0 8.4-3.1 8.4-6.9S14.7 2.6 10 2.6Z"/></svg></span>iMessage</a><a class="btn btn-onphoto" href="https://wa.me/15672352765?text=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><span class="ico ico-wa" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M2 18l1.2-4.2A7.8 7.8 0 1 1 6.2 16.9L2 18Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.1 6.2c.3-.3.8-.3 1 .1l.6 1.2c.1.3.1.6-.1.8l-.5.6c.6 1.2 1.5 2.1 2.7 2.7l.6-.6c.2-.2.5-.2.8-.1l1.2.6c.4.2.5.7.2 1-.6.7-1.4 1-2.2.8-2.7-.7-4.6-2.6-5.2-5.1-.2-.8.2-1.5.9-2Z" fill="currentColor"/></svg></span>WhatsApp</a></div>
+          <p class="price-fine"><span data-per="month">Renews each month. Cancel anytime.</span><span data-per="year">Renews each year. Cancel anytime.</span></p>
         </div>
         <ul class="plan-in">
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.500s6 6.200 6 10.500a6 6 0 0 1-12 0C6 9.700 12 3.500 12 3.500Z"/><path d="M9.300 14.500a2.700 2.700 0 0 0 2.700 2.600"/></svg><b>Bloodwork, made clear</b><span class="d">Send your lab report and see what changed since the last one.</span></li>
@@ -1022,7 +1109,7 @@
         </details>
         <details>
           <summary>What does it cost?<span class="faq-ico" aria-hidden="true"></span></summary>
-          <p>Your first 6 hours are free and you don’t need a card. After that, Bud is $9.99 a month. It renews each month until you cancel, and you can cancel anytime.</p>
+          <p>Your first 6 hours are free and you don’t need a card. After that, Bud is $9.99 a month, or $99 for the year. It renews until you cancel, and you can cancel anytime.</p>
         </details>
         <details>
           <summary>Do I need to download an app?<span class="faq-ico" aria-hidden="true"></span></summary>
@@ -1062,8 +1149,7 @@
     <section class="cta-band" aria-labelledby="cta-title">
       <div class="cta-inner reveal">
         <h2 id="cta-title">Say hi. <em>Bud takes it from there.</em></h2>
-        <p class="start-on">Start free on</p>
-        <div class="apps" role="group" aria-label="Start free"><a class="btn btn-onphoto" href="sms:+16283175794&amp;body=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><svg class="app" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2.6c-4.7 0-8.4 3-8.4 6.8 0 2.3 1.3 4.2 3.4 5.5-.1 1-.6 1.9-1.4 2.6 1.6-.1 2.9-.6 3.9-1.5.8.2 1.6.3 2.5.3 4.7 0 8.4-3.1 8.4-6.9S14.7 2.6 10 2.6Z"/></svg>iMessage</a><a class="btn btn-onphoto" href="https://wa.me/15672352765?text=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><svg class="app" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2 18l1.2-4.2A7.8 7.8 0 1 1 6.2 16.9L2 18Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.1 6.2c.3-.3.8-.3 1 .1l.6 1.2c.1.3.1.6-.1.8l-.5.6c.6 1.2 1.5 2.1 2.7 2.7l.6-.6c.2-.2.5-.2.8-.1l1.2.6c.4.2.5.7.2 1-.6.7-1.4 1-2.2.8-2.7-.7-4.6-2.6-5.2-5.1-.2-.8.2-1.5.9-2Z" fill="currentColor"/></svg>WhatsApp</a></div>
+        <div class="apps" role="group" aria-label="Start free"><a class="btn btn-onphoto" href="sms:+16283175794&amp;body=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><span class="ico ico-im" aria-hidden="true"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 2.6c-4.7 0-8.4 3-8.4 6.8 0 2.3 1.3 4.2 3.4 5.5-.1 1-.6 1.9-1.4 2.6 1.6-.1 2.9-.6 3.9-1.5.8.2 1.6.3 2.5.3 4.7 0 8.4-3.1 8.4-6.9S14.7 2.6 10 2.6Z"/></svg></span>iMessage</a><a class="btn btn-onphoto" href="https://wa.me/15672352765?text=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><span class="ico ico-wa" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M2 18l1.2-4.2A7.8 7.8 0 1 1 6.2 16.9L2 18Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.1 6.2c.3-.3.8-.3 1 .1l.6 1.2c.1.3.1.6-.1.8l-.5.6c.6 1.2 1.5 2.1 2.7 2.7l.6-.6c.2-.2.5-.2.8-.1l1.2.6c.4.2.5.7.2 1-.6.7-1.4 1-2.2.8-2.7-.7-4.6-2.6-5.2-5.1-.2-.8.2-1.5.9-2Z" fill="currentColor"/></svg></span>WhatsApp</a></div>
       </div>
     </section>
   </main>
@@ -1140,67 +1226,112 @@
     items.forEach(function (el) { io.observe(el); });
   }
 
-  // ---------- the sample chat, on a loop ----------
+  // ---------- the film: a day with Bud on iMessage ----------
+  // One clock, in seconds. draw(t) works out the whole picture for any moment, so it
+  // plays the same everywhere and can be turned into a video frame by frame.
   (function () {
-    var chat = document.getElementById('chat'), body = chat.querySelector('.chat-body'), roll = chat.querySelector('.chat-roll');
-    var typing = roll.querySelector('.typing');
-    var msgs = Array.prototype.filter.call(roll.children, function (m) { return m !== typing; });
-    var GAP = 1100, TYPE = 850, READ = 2600, END = 3200;
-    var clock = null, on = false, at = 0;
-    function later(f, ms) { clearTimeout(clock); clock = setTimeout(f, ms); }
-    // The newest line sits at the bottom; anything older slides up.
-    function follow() {
-      var over = roll.scrollHeight - body.clientHeight;
-      roll.style.transform = over > 0 ? 'translateY(' + -over + 'px)' : 'none';
+    var phone = document.getElementById('film'), screen = phone.querySelector('.phone-screen'), inner = phone.querySelector('.phone-in');
+    var body = phone.querySelector('.ph-body'), roll = phone.querySelector('.ph-roll'), dots = phone.querySelector('.ph-type');
+    var field = phone.querySelector('.ph-field span'), caret = phone.querySelector('.ph-field u'), send = phone.querySelector('.ph-send');
+    var clock = phone.querySelector('.ph-status b');
+    var items = Array.prototype.map.call(roll.querySelectorAll('.it'), function (el) {
+      return { el: el, at: +el.dataset.at, typ: el.dataset.typ ? +el.dataset.typ : null, fx: Array.prototype.slice.call(el.querySelectorAll('[data-fx]')) };
+    });
+    var LENGTH = 31.4, SHOW = 24.2;
+    var TYPED = [[0.35, 1.1, 'my labs came back'], [25.4, 26.5, 'love it, remind me']];
+    var CLOCKS = [[0, '9:41'], [11.3, '12:24'], [16.5, '1:30']];
+    function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+    function ease(x) { x = clamp(x); return 1 - Math.pow(1 - x, 3); }
+    function spring(x) { x = clamp(x); return x === 1 ? 1 : 1 - Math.pow(2, -9 * x) * Math.cos(x * 7.5); }
+    var tops = [], ends = [], view = 0;
+    function measure() {
+      var w = screen.clientWidth, s = w / 390;
+      inner.style.height = screen.clientHeight / s + 'px';
+      inner.style.transform = 'scale(' + s + ')';
+      view = body.clientHeight;
+      items.forEach(function (m, i) { tops[i] = m.el.offsetTop; ends[i] = m.el.offsetTop + m.el.offsetHeight; });
     }
-    function say() {
-      if (!on) return;
-      if (at >= msgs.length) { later(again, END); return; }
-      var m = msgs[at], bud = m.classList.contains('bud');
-      if (bud && typing.style.display !== 'flex') {
-        typing.style.display = 'flex'; follow(); later(say, TYPE); return;
+    function draw(t) {
+      var last = 10, typing = null;
+      items.forEach(function (m, i) {
+        var p = (t - m.at) / 0.42, me = m.el.classList.contains('me'), when = m.el.classList.contains('when');
+        m.el.style.opacity = t < m.at ? 0 : clamp(p * 3);
+        m.el.style.transform = when || p >= 1 ? 'none' : 'translateY(' + (me ? 26 * (1 - ease(p)) : 0) + 'px) scale(' + (0.86 + 0.14 * spring(p)) + ')';
+        if (t >= m.at) last += (ends[i] + 12 - last) * ease(p);
+        else if (m.typ !== null && t >= m.typ) {
+          typing = { top: tops[i], p: (t - m.typ) / 0.3, left: m.at - t };
+          last += (tops[i] + 46 + 12 - last) * ease(typing.p);
+        }
+        m.fx.forEach(function (f) {
+          var q = ease((t - m.at - +f.dataset.s) / +(f.dataset.d || 0.5)), kind = f.dataset.fx;
+          if (kind === 'fade') f.style.opacity = q;
+          else if (kind === 'line') f.style.strokeDashoffset = 1 - q;
+          else if (kind === 'slide') f.style.left = 'calc(50% + (var(--at) - 50%) * ' + q + ')';
+          else if (kind === 'pop') { var k = spring((t - m.at - +f.dataset.s) / 0.5); f.style.transform = 'scale(' + (t < m.at + +f.dataset.s ? 0 : k) + ')'; }
+          else if (kind === 'dot') { f.style.opacity = q; f.setAttribute('r', 3.6 + 4 * (1 - q)); }
+        });
+      });
+      dots.style.opacity = typing ? clamp(typing.p * 2) : 0;
+      if (typing) {
+        dots.style.top = typing.top + 'px';
+        dots.style.transform = 'scale(' + (0.7 + 0.3 * ease(typing.p)) + ')';
+        Array.prototype.forEach.call(dots.children, function (d, i) { d.style.opacity = 0.4 + 0.6 * Math.max(0, Math.sin(t * 7 - i * 0.9)); });
       }
-      typing.style.display = 'none';
-      m.classList.add('shown'); follow();
-      at++;
-      later(say, bud ? READ : GAP);
+      var up = Math.max(0, last - view), fade = t > LENGTH - 0.55 ? clamp((LENGTH - 0.1 - t) / 0.4) : clamp(t / 0.35 + (t === 0 ? 1 : 0));
+      roll.style.transform = 'translateY(' + -up + 'px)';
+      roll.style.opacity = fade;
+      var said = '';
+      TYPED.forEach(function (w) { if (t >= w[0] && t < w[1] + 0.22) said = w[2].slice(0, Math.ceil(w[2].length * clamp((t - w[0]) / (w[1] - w[0])))); });
+      if (field.textContent !== (said || 'iMessage')) field.textContent = said || 'iMessage';
+      field.style.color = said ? '#0b0b0c' : '#b6b6bc';
+      caret.style.display = said ? 'block' : 'none';
+      send.style.opacity = said ? 1 : 0;
+      var now = CLOCKS[0][1];
+      CLOCKS.forEach(function (c) { if (t >= c[0]) now = c[1]; });
+      if (clock.textContent !== now) clock.textContent = now;
     }
-    function again() {
-      body.classList.add('out');
-      later(function () {
-        msgs.forEach(function (m) { m.classList.remove('shown'); m.style.animation = ''; });
-        at = 0; roll.style.transition = 'none'; follow(); void roll.offsetWidth; roll.style.transition = '';
-        body.classList.remove('out');
-        say();
-      }, 380);
+    var t = 0, on = false, was = 0, visible = false;
+    function frame(ms) {
+      if (!on) return;
+      t = (t + Math.min(0.1, (ms - was) / 1000)) % LENGTH;
+      was = ms;
+      draw(t);
+      requestAnimationFrame(frame);
     }
-    typing.style.display = 'none';
-    roll.appendChild(typing);
-    if (still.matches || !('IntersectionObserver' in window)) {
-      msgs.slice(0, 2).forEach(function (m) { m.classList.add('shown'); });
-      follow();
-      return;
-    }
-    // The first photo is there from the start, so the chat is never empty.
-    msgs[0].style.animation = 'none'; msgs[0].classList.add('shown'); at = 1; follow();
-    // Only while it is on screen and the tab is open.
-    var visible = false;
-    function sync() {
-      var go = visible && !document.hidden;
+    function play(go) {
       if (go === on) return;
       on = go;
-      if (on) { body.classList.remove('out'); say(); } else clearTimeout(clock);
+      if (on) requestAnimationFrame(function (ms) { was = ms; frame(ms); });
     }
-    new IntersectionObserver(function (es) { visible = es[0].isIntersecting; sync(); }, { threshold: 0.2 }).observe(chat);
+    function sync() { play(visible && !document.hidden && !phone.dataset.held); }
+    window.budFilm = { length: LENGTH, seek: function (x) { phone.dataset.held = '1'; play(false); t = x; measure(); draw(x); } };
+    measure(); draw(0);
+    function again() { measure(); draw(t); }
+    window.addEventListener('resize', again);
+    if ('ResizeObserver' in window) new ResizeObserver(again).observe(screen);
+    roll.querySelectorAll('img').forEach(function (i) { if (!i.complete) i.addEventListener('load', again); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
+    // No motion asked for: the moment that says the most, standing still.
+    if (still.matches || !('IntersectionObserver' in window)) { t = SHOW; draw(t); return; }
+    new IntersectionObserver(function (es) { visible = es[0].isIntersecting; sync(); }, { threshold: 0.15 }).observe(phone);
     document.addEventListener('visibilitychange', sync);
-    window.addEventListener('resize', follow);
-    roll.querySelectorAll('img').forEach(function (i) { if (!i.complete) i.addEventListener('load', follow); });
+  })();
+
+  // ---------- monthly or annual ----------
+  (function () {
+    var plan = document.querySelector('.plan');
+    plan.querySelectorAll('.per button').forEach(function (b, i, all) {
+      b.addEventListener('click', function () {
+        plan.classList.toggle('year', b.dataset.set === 'year');
+        all.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      });
+    });
   })();
 
   // ---------- how it works ----------
   var box = document.getElementById('steps');
   var steps = Array.prototype.slice.call(box.querySelectorAll('.t-step'));
-  var HOLD = [3800, 3600, 4800];
+  var HOLD = [4200, 5600, 5600, 3800, 5600];
   var stacked = window.matchMedia('(max-width: 1040px)');
   var now = 0, timer = null, seen = false, taken = false;
 
@@ -1226,8 +1357,9 @@
     var host = box.querySelector('.ahead'), svg = host.querySelector('svg');
     var w = host.clientWidth, h = host.clientHeight;
     if (!w || !h) return;
-    var small = w < 560, L = small ? 18 : 40, Rr = small ? 18 : 40, bottom = h - 58, top = small ? h * 0.42 : h * 0.19;
-    function X(hour) { return L + (hour - 7) / 15 * (w - L - Rr); }
+    var small = w < 560, L = small ? 18 : 40, Rr = small ? 18 : 40, bottom = h - (small ? 172 : 46);
+    var sleepY = small ? 44 : 52, moveY = small ? 112 : 130, top = small ? 196 : 214;
+    function X(hour) { return L + hour / 24 * (w - L - Rr); }
     function Y(g) { return bottom - g / 110 * (bottom - top); }
     function curve(pts) {
       var d = 'M' + X(pts[0][0]).toFixed(1) + ' ' + Y(pts[0][1]).toFixed(1);
@@ -1237,25 +1369,32 @@
       }
       return d;
     }
-    var fix = [[13.5, 52], [16, 67], [19.5, 110], [22, 110]];
-    var miss = [[13.5, 52], [19.5, 78], [22, 78]];
+    var fix = [[13.5, 52], [16, 67], [19.5, 110], [23, 110]];
+    var miss = [[13.5, 52], [19.5, 78], [23, 78]];
     function t(x, y, words, cls, anchor) { return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" class="' + (cls || '') + '" text-anchor="' + (anchor || 'start') + '">' + words + '</text>'; }
     function dot(hour, g, fill, cls) { return '<circle class="' + (cls || '') + '" cx="' + X(hour).toFixed(1) + '" cy="' + Y(g).toFixed(1) + '" r="5.5" fill="' + fill + '" stroke="#06211a" stroke-width="3"/>'; }
+    function rule(y) { return '<line x1="' + L + '" x2="' + (w - Rr) + '" y1="' + y + '" y2="' + y + '" stroke="rgba(255,255,255,.1)"/>'; }
+    // last night, in its stages: 12:20 to 6:02, 5h 42m
+    var night = [[0.33, .5, 'light'], [.83, .8, 'deep'], [1.63, .7, 'light'], [2.33, .4, 'rem'], [2.73, .75, 'deep'], [3.48, .9, 'light'], [4.38, .72, 'rem'], [5.1, .93, 'light']];
+    var sleep = night.map(function (n, i) { return '<rect class="l0 ' + n[2] + '" style="--i:' + i + '" x="' + X(n[0]).toFixed(1) + '" y="' + (sleepY + 10) + '" width="' + (X(n[0] + n[1]) - X(n[0]) - 1.5).toFixed(1) + '" height="14" rx="3"/>'; }).join('');
+    // moving, by the half hour; the gym is the part in amber
+    var steps = [[6.5, 26, 1], [7, 30, 1], [7.5, 12], [8, 9], [8.5, 16], [9, 5], [10, 4], [10.5, 7], [11.5, 5], [12, 17], [12.5, 13], [13, 8]];
+    var move = steps.map(function (s, i) { return '<rect class="l0 ' + (s[2] ? 'gym' : 'mv') + '" style="--i:' + (i + 8) + '" x="' + (X(s[0]) + 1).toFixed(1) + '" y="' + (moveY + 34 - s[1]) + '" width="' + Math.max(4, X(.5) - X(0) - 3).toFixed(1) + '" height="' + s[1] + '" rx="2.5"/>'; }).join('');
     svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
     svg.innerHTML =
       '<defs><linearGradient id="fixfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a6dcc7" stop-opacity=".34"/><stop offset="1" stop-color="#a6dcc7" stop-opacity="0"/></linearGradient></defs>' +
+      t(L, sleepY - 8, 'Sleep', 'lane') + t(w - Rr, sleepY - 8, '5h 42m', 'val', 'end') + sleep + rule(sleepY + 40) +
+      t(L, moveY - 8 + (small ? 0 : 2), 'Activity', 'lane') + t(w - Rr, moveY - 8 + (small ? 0 : 2), small ? 'Gym, 48 min' : 'Gym, 48 min and 4,120 steps', 'val', 'end') + move + rule(moveY + 50) +
+      t(L, top - 12, 'Protein', 'lane') +
       '<line x1="' + L + '" x2="' + (w - Rr) + '" y1="' + bottom + '" y2="' + bottom + '" stroke="rgba(255,255,255,.16)"/>' +
       '<line class="goal" x1="' + L + '" x2="' + (w - Rr) + '" y1="' + top + '" y2="' + top + '"/>' +
-      t(L, top - 13, small ? 'Goal: 110g' : 'Your protein goal: 110g', 'big') +
-      '<path class="area" d="' + curve(fix) + 'L' + X(22).toFixed(1) + ' ' + bottom + 'L' + X(13.5).toFixed(1) + ' ' + bottom + 'Z"/>' +
-      '<path class="ate" pathLength="1" d="' + curve([[7, 0], [8, 29], [12.4, 29], [13.5, 52]]) + '"/>' +
+      '<path class="area" d="' + curve(fix) + 'L' + X(23).toFixed(1) + ' ' + bottom + 'L' + X(13.5).toFixed(1) + ' ' + bottom + 'Z"/>' +
+      '<path class="ate" pathLength="1" d="' + curve([[6.5, 0], [8, 29], [12.4, 29], [13.5, 52]]) + '"/>' +
       '<path class="miss" d="' + curve(miss) + '"/>' +
       '<path class="fix" pathLength="1" d="' + curve(fix) + '"/>' +
       dot(8.2, 29, '#fff') + dot(13.5, 52, '#fff') + dot(16, 67, '#a6dcc7', 'l l2') + dot(19.5, 110, '#a6dcc7', 'l l2') +
-      t(w - Rr, Y(78) + (small ? 38 : 24), small ? 'Heading for 78g' : 'Where today was heading: 78g', 'l l1 big warn', 'end') +
-      t(w - Rr, top - 13, 'Goal met', 'l l2 big good', 'end') +
-      t(X(8), bottom + 26, '8 am', '', 'middle') + t(X(13.5), bottom + 26, '1:30 pm', '', 'middle') + t(X(19.5), bottom + 26, '7:30 pm', '', 'middle') +
-      (small ? '' : t(X(16), bottom + 26, '4 pm', '', 'middle'));
+      t(w - Rr, top - 12, small ? 'Goal met: 110g' : 'Goal met, 110g', 'l l2 big good', 'end') +
+      t(X(0), bottom + 24, '12 am') + t(X(8), bottom + 24, '8 am', '', 'middle') + t(X(13.5), bottom + 24, '1:30 pm', '', 'middle') + t(X(19.5), bottom + 24, '7:30 pm', '', 'middle');
   }
   function draw() { drawMap(); drawAhead(); }
 

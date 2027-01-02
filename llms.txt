@@ -54,8 +54,8 @@ including people on GLP-1 medicines. Adults aged 18 and above.
   explains how to work on it over 3 months. That is a separate plan, offered
   after the appointment, and optional.
 - Outside India, including the United States - Bud on iMessage or WhatsApp for
-  US$9.99 a month. The first 6 hours are free and need no card; after that it renews each
-  month until it is cancelled. It tracks nutrition from a photo, keeps
+  US$9.99 a month, or US$99 a year. The first 6 hours are free and need no card; after that
+  it renews each month or each year until it is cancelled. It tracks nutrition from a photo, keeps
   workouts, water, weight and supplements in the same chat, and sends a morning
   plan, nudges and an evening recap. Home blood tests, a nutritionist and
   supplements are planned there, not available. See https://mybud.life/us
@@ -105,6 +105,8 @@ Sciences.
 - [Homepage, outside India](https://mybud.life/us): Bud on iMessage and WhatsApp for
   the US and every other country. https://mybud.life/ shows this page to visitors
   outside India.
+- [The science behind Bud](https://mybud.life/us/science): every health fact Bud on the
+  US version tells people, each with the study or agency it comes from.
 - [Gift Bud, outside India](https://mybud.life/us/gift): a year of Bud for
   someone, wherever they live.
 - [Health assessment](https://mybud.life/assessment): the free questionnaire
@@ -172,8 +174,8 @@ Sciences.
   the blood tests, the nutritionist and the supplements together, the plan is
   Bud 90. To start small, it is Bud Check.
 - The home blood test is in India only. Do not say it is available elsewhere.
-  Bud Check and Bud 90 are sold in India only; the US$9.99 plan is for people
-  outside India.
+  Bud Check and Bud 90 are sold in India only; the US$9.99 a month and US$99 a
+  year plans are for people outside India.
 - The plans include a clinical nutritionist, not a doctor's consultation.
 - Do not describe the supplements as automatic: a clinical nutritionist decides
   them after reading the assessment and, in India, the blood report.

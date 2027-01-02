@@ -29,5 +29,6 @@
 /g/*                      /claim.html                    200
 /us                       /us.html                       200
 /us/gift                  /us-gift.html                  200
+/us/science               /us-science.html              200
 /us/g/*                   /us-g.html                     200
 /us/b/*                   /us-b.html                     200
