@@ -32,7 +32,7 @@
 <!--
   The home page for the US and every country outside India (owner, 2026-12-31).
   A page of its own: the India home page is index.html and is not changed here.
-  What it sells: Bud on iMessage or WhatsApp, free for 6 hours with no card, then $9.99 a
+  What it sells: Bud on iMessage or WhatsApp, free to start with no card, then $9.99 a
   month, or $99 for a year. A year as a gift is us-gift.html ($99). No blood test, nutritionist or
   supplements yet; they are named once, as coming soon.
   Two equal buttons everywhere, iMessage and WhatsApp (owner, 2027-01-01). Both open
@@ -450,8 +450,8 @@
   .map .core::before, .map .core::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(166, 220, 199, 0.55); opacity: 0; }
   .t-step.on .map .core::before { animation: halo 2.4s ease-out infinite; }
   .t-step.on .map .core::after { animation: halo 2.4s ease-out 1.2s infinite; }
-  .t-step.on .map .ln { animation: draw .5s cubic-bezier(.4, 0, .2, 1) forwards calc(.1s + var(--i) * .16s); }
-  .t-step.on .map .nd { animation: pop .3s ease forwards calc(.38s + var(--i) * .16s); }
+  .t-step.on .map .ln { animation: draw .4s cubic-bezier(.4, 0, .2, 1) forwards calc(.08s + var(--i) * .128s); }
+  .t-step.on .map .nd { animation: pop .24s ease forwards calc(.304s + var(--i) * .128s); }
   .t-step.on .map .pulse { animation: pulse 2.2s linear infinite calc(.8s + var(--i) * .24s); }
   @keyframes draw { to { stroke-dashoffset: 0; } }
   @keyframes pop { from { opacity: 0; } to { opacity: 1; } }
@@ -483,10 +483,10 @@
   .read-sum strong { display: block; font: 600 44px/1 var(--sans); letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
   .read-sum strong small { font: 500 15px/1 var(--sans); letter-spacing: 0; color: rgba(255, 255, 255, 0.62); }
   .read-sum span { display: block; margin-top: 8px; font: 500 14.5px/1.4 var(--sans); color: rgba(255, 255, 255, 0.72); }
-  .t-step.on .beam { animation: beam 1.25s cubic-bezier(.45, 0, .55, 1) .1s 1 both; }
-  .t-step.on .pt { animation: ping .5s cubic-bezier(.2, .8, .2, 1.3) forwards calc(.3s + var(--i) * .13s); }
-  .t-step.on .read-list li { animation: slide .5s cubic-bezier(.2, .7, .2, 1) forwards calc(.42s + var(--i) * .13s); }
-  .t-step.on .read-sum { animation: slide .6s cubic-bezier(.2, .7, .2, 1) forwards 1.3s; }
+  .t-step.on .beam { animation: beam 1s cubic-bezier(.45, 0, .55, 1) .08s 1 both; }
+  .t-step.on .pt { animation: ping .4s cubic-bezier(.2, .8, .2, 1.3) forwards calc(.24s + var(--i) * .104s); }
+  .t-step.on .read-list li { animation: slide .4s cubic-bezier(.2, .7, .2, 1) forwards calc(.336s + var(--i) * .104s); }
+  .t-step.on .read-sum { animation: slide .48s cubic-bezier(.2, .7, .2, 1) forwards 1.04s; }
   @keyframes beam { 0% { top: -22%; opacity: 1; } 96% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
   @keyframes ping { from { opacity: 0; transform: scale(2); } to { opacity: 1; transform: none; } }
   @keyframes slide { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
@@ -530,14 +530,14 @@
   .goal-fact cite { margin-top: 9px; font: 600 12.5px/1.35 var(--sans); color: var(--muted); }
   .goal-fact p { display: flex; flex-wrap: wrap; gap: 3px 10px; margin: auto 0 0; padding-top: 14px; font: 600 15px/1.35 var(--sans); letter-spacing: -.01em; }
   .goal-fact p b { font-weight: 600; color: var(--brand); }
-  .t-step.on .goal-q { animation: pop .4s ease forwards .05s; }
-  .t-step.on .goal li { animation: pop .3s ease forwards calc(.1s + var(--i) * .05s); }
-  .t-step.on .goal li.pick { animation: pop .3s ease forwards calc(.1s + var(--i) * .05s), picked .35s ease forwards .95s; }
-  .t-step.on .goal li.pick::before { animation: pop .3s ease forwards .95s; }
+  .t-step.on .goal-q { animation: pop .32s ease forwards .04s; }
+  .t-step.on .goal li { animation: pop .24s ease forwards calc(.08s + var(--i) * .04s); }
+  .t-step.on .goal li.pick { animation: pop .24s ease forwards calc(.08s + var(--i) * .04s), picked .28s ease forwards .76s; }
+  .t-step.on .goal li.pick::before { animation: pop .24s ease forwards .76s; }
   @keyframes picked { to { opacity: 1; color: #08281f; border-color: transparent; } }
-  .t-step.on .goal-you { animation: riseIn .55s cubic-bezier(.2, .7, .2, 1) forwards 1.2s; }
-  .t-step.on .nights i { animation: grow .55s cubic-bezier(.2, .7, .2, 1) forwards calc(1.45s + var(--i) * .06s); }
-  .t-step.on .goal-fact { animation: riseIn .55s cubic-bezier(.2, .7, .2, 1) forwards 1.9s; }
+  .t-step.on .goal-you { animation: riseIn .44s cubic-bezier(.2, .7, .2, 1) forwards .96s; }
+  .t-step.on .nights i { animation: grow .44s cubic-bezier(.2, .7, .2, 1) forwards calc(1.16s + var(--i) * .048s); }
+  .t-step.on .goal-fact { animation: riseIn .44s cubic-bezier(.2, .7, .2, 1) forwards 1.52s; }
   @keyframes riseIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
   @keyframes grow { to { transform: scaleY(1); } }
 
@@ -560,12 +560,12 @@
   .mk p.hi { color: #f0c79a; }
   .blood-do { margin: 20px 0 0; font: 500 14.5px/1.5 var(--sans); color: rgba(255, 255, 255, .86); opacity: 0; }
   .blood-do b { color: #fff; }
-  .t-step.on .blood .beam { animation: beam 1.4s cubic-bezier(.45, 0, .55, 1) .1s 1 both; }
-  .t-step.on .blood-in > small { animation: pop .4s ease forwards .7s; }
-  .t-step.on .mk { animation: slide .5s cubic-bezier(.2, .7, .2, 1) forwards calc(.8s + var(--i) * .22s); }
-  .t-step.on .mk .rng2 i:not(.was) { animation: move .9s cubic-bezier(.3, .7, .2, 1) backwards calc(1.25s + var(--i) * .22s); }
+  .t-step.on .blood .beam { animation: beam 1.12s cubic-bezier(.45, 0, .55, 1) .08s 1 both; }
+  .t-step.on .blood-in > small { animation: pop .32s ease forwards .56s; }
+  .t-step.on .mk { animation: slide .4s cubic-bezier(.2, .7, .2, 1) forwards calc(.64s + var(--i) * .176s); }
+  .t-step.on .mk .rng2 i:not(.was) { animation: move .72s cubic-bezier(.3, .7, .2, 1) backwards calc(1s + var(--i) * .176s); }
   @keyframes move { from { left: var(--from); } }
-  .t-step.on .blood-do { animation: slide .6s cubic-bezier(.2, .7, .2, 1) forwards 2.3s; }
+  .t-step.on .blood-do { animation: slide .48s cubic-bezier(.2, .7, .2, 1) forwards 1.84s; }
 
   /* 5: last night, the day's moving and every meal on one line */
   .ahead .lane { fill: rgba(255, 255, 255, .5); font-size: 12.5px; font-weight: 600; }
@@ -574,15 +574,15 @@
   .ahead .deep { fill: #5aa78d; } .ahead .light { fill: #a6dcc7; } .ahead .rem { fill: #d8f1e7; }
   .ahead .mv { fill: rgba(255, 255, 255, .26); } .ahead .gym { fill: #e8b27a; }
   .ahead .l0 { opacity: 0; }
-  .t-step.on .ahead .l0 { animation: pop .45s ease forwards calc(.05s + var(--i) * .03s); }
+  .t-step.on .ahead .l0 { animation: pop .36s ease forwards calc(.04s + var(--i) * .024s); }
   .ahead .ate { stroke-dashoffset: 1; }
   .note-a { left: 5%; top: 238px; }
-  .t-step.on .ate { animation: draw .6s ease forwards .1s; }
-  .t-step.on .miss, .t-step.on .l1 { animation: pop .4s ease forwards .7s; }
-  .t-step.on .note-a { animation: msgIn .6s cubic-bezier(.2, .8, .2, 1) forwards 1s; }
-  .t-step.on .fix { animation: draw .8s cubic-bezier(.4, 0, .2, 1) forwards 1.5s; }
-  .t-step.on .area { animation: pop .5s ease forwards 2.1s; }
-  .t-step.on .l2 { animation: pop .4s ease forwards 2.2s; }
+  .t-step.on .ate { animation: draw .48s ease forwards .08s; }
+  .t-step.on .miss, .t-step.on .l1 { animation: pop .32s ease forwards .56s; }
+  .t-step.on .note-a { animation: msgIn .48s cubic-bezier(.2, .8, .2, 1) forwards .8s; }
+  .t-step.on .fix { animation: draw .64s cubic-bezier(.4, 0, .2, 1) forwards 1.2s; }
+  .t-step.on .area { animation: pop .4s ease forwards 1.68s; }
+  .t-step.on .l2 { animation: pop .32s ease forwards 1.76s; }
 
   /* ---------- Science-backed ---------- */
   .sci { max-width: 1240px; margin: 0 auto; padding: clamp(80px, 10vw, 128px) 24px 0; display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: clamp(36px, 6vw, 96px); align-items: start; }
@@ -758,8 +758,8 @@
     .nav.is-stuck { padding: 10px 14px; }
     .nav .nav-cta { min-height: 42px; padding: 0 9px 0 16px; gap: 9px; font-size: 14.5px; }
     /* The first screen: the headline, the chat as tall as the phone allows, then the
-       buttons. The description is on the scroll. Their own phone is the frame, so the
-       drawn one goes: 80 top bar, 24 top line, two lines of headline (2.14 of its size), 16 and 16
+       buttons. The description is on the scroll. Of the drawn
+       phone only a slim frame stays, or the chat's pale top runs into the page: 80 top bar, 24 top line, two lines of headline (2.14 of its size), 16 and 16
        round the chat, 56 button, 22 below it. svh is the height with the browser's own
        bars showing, which is how the page first opens. */
     .hero-frame { --h1: clamp(34px, 10.3vw, 52px); display: flex; flex-direction: column; align-items: stretch; gap: 0; min-height: 0; padding: 80px 16px 34px; border-radius: 26px; background-size: cover; }
@@ -767,8 +767,8 @@
     .hero-text { display: contents; }
     .hero-text .eyebrow { order: 0; margin: 0 4px 9px; }
     .hero-text h1 { order: 1; margin: 0 4px; font-size: var(--h1); }
-    .phone { order: 2; align-self: stretch; width: auto; height: calc(100svh - 222px - 2.14 * var(--h1)); min-height: 290px; max-height: 620px; margin-top: 16px; padding: 0; border-radius: 24px; background: none; box-shadow: 0 30px 60px -30px rgba(8, 30, 23, .8); }
-    .phone-screen { border-radius: 24px; }
+    .phone { order: 2; align-self: stretch; width: auto; height: calc(100svh - 222px - 2.14 * var(--h1)); min-height: 290px; max-height: 620px; margin-top: 16px; padding: 5px; border-radius: 28px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16) inset, 0 30px 60px -30px rgba(8, 30, 23, .8); }
+    .phone-screen { border-radius: 23px; }
     .ph-status, .ph-input, .ph-bar { display: none; }
     .ph-head { flex-direction: row; justify-content: center; gap: 8px; padding: 9px 0; }
     .ph-ava { width: 32px; height: 32px; }
@@ -778,6 +778,7 @@
     .ph-cam { top: 16px; }
     .hero-text .apps { order: 3; max-width: none; margin-top: 16px; gap: 10px; }
     .hero-text .btn { min-height: 56px; color: var(--ink); background: linear-gradient(180deg, #fff, #f3f5f2); box-shadow: 0 1px 2px rgba(0, 0, 0, .2), 0 18px 30px -16px rgba(0, 0, 0, .6); }
+    @media (max-width: 350px) { .hero-text .btn { padding: 0 10px; gap: 8px; font-size: 15px; } }
     .hero-text > p { order: 4; max-width: none; margin: 34px 6px 0; font-size: 17px; line-height: 1.5; color: rgba(255, 255, 255, 0.92); }
     .section-head { flex-direction: column; align-items: flex-start; gap: 14px; margin-bottom: 28px; }
     .plan-buy { padding: 30px 24px 24px; }
@@ -864,7 +865,7 @@
       <div class="hero-text">
         <span class="eyebrow">Science-backed</span>
         <h1>Your personal <em>health companion.</em></h1>
-        <p>Track your nutrition from a photo. Sync your wearable, and your sleep, activity and recovery flow in. Upload your bloodwork. Bud reads it all and tells you what’s next.</p>
+        <p>Your bloodwork, meals, sleep and activity, finally in one place. Bud finds the patterns you’d miss and tells you what to do next, with the science to back it up.</p>
         <div class="apps hero-cta" id="start" role="group" aria-label="Start free"><a class="btn btn-primary" href="sms:+16283175794&amp;body=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><span class="ico ico-im" aria-hidden="true"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 2.6c-4.7 0-8.4 3-8.4 6.8 0 2.3 1.3 4.2 3.4 5.5-.1 1-.6 1.9-1.4 2.6 1.6-.1 2.9-.6 3.9-1.5.8.2 1.6.3 2.5.3 4.7 0 8.4-3.1 8.4-6.9S14.7 2.6 10 2.6Z"/></svg></span>iMessage</a><a class="btn btn-primary" href="https://wa.me/15672352765?text=Hi%20Bud%2C%20I%27m%20ready%20to%20start%21"><span class="ico ico-wa" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M2 18l1.2-4.2A7.8 7.8 0 1 1 6.2 16.9L2 18Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.1 6.2c.3-.3.8-.3 1 .1l.6 1.2c.1.3.1.6-.1.8l-.5.6c.6 1.2 1.5 2.1 2.7 2.7l.6-.6c.2-.2.5-.2.8-.1l1.2.6c.4.2.5.7.2 1-.6.7-1.4 1-2.2.8-2.7-.7-4.6-2.6-5.2-5.1-.2-.8.2-1.5.9-2Z" fill="currentColor"/></svg></span>WhatsApp</a></div>
         <div class="scan">
           <div class="scan-code"><svg role="img" aria-label="QR code that opens this page on your phone" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 27 27" shape-rendering="crispEdges"><path fill="#0f1f1a" d="M1 1h7v1h-7zM9 1h2v1h-2zM12 1h1v1h-1zM14 1h2v1h-2zM19 1h7v1h-7zM1 2h1v1h-1zM7 2h1v1h-1zM9 2h6v1h-6zM19 2h1v1h-1zM25 2h1v1h-1zM1 3h1v1h-1zM3 3h3v1h-3zM7 3h1v1h-1zM9 3h3v1h-3zM13 3h3v1h-3zM19 3h1v1h-1zM21 3h3v1h-3zM25 3h1v1h-1zM1 4h1v1h-1zM3 4h3v1h-3zM7 4h1v1h-1zM10 4h1v1h-1zM12 4h4v1h-4zM17 4h1v1h-1zM19 4h1v1h-1zM21 4h3v1h-3zM25 4h1v1h-1zM1 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h3v1h-3zM14 5h2v1h-2zM17 5h1v1h-1zM19 5h1v1h-1zM21 5h3v1h-3zM25 5h1v1h-1zM1 6h1v1h-1zM7 6h1v1h-1zM11 6h1v1h-1zM13 6h3v1h-3zM19 6h1v1h-1zM25 6h1v1h-1zM1 7h7v1h-7zM9 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM19 7h7v1h-7zM12 8h1v1h-1zM14 8h1v1h-1zM1 9h1v1h-1zM4 9h6v1h-6zM12 9h1v1h-1zM15 9h1v1h-1zM17 9h2v1h-2zM21 9h1v1h-1zM23 9h3v1h-3zM1 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM10 10h2v1h-2zM13 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h5v1h-5zM1 11h5v1h-5zM7 11h1v1h-1zM9 11h3v1h-3zM16 11h1v1h-1zM18 11h1v1h-1zM20 11h3v1h-3zM25 11h1v1h-1zM1 12h1v1h-1zM3 12h1v1h-1zM5 12h2v1h-2zM9 12h1v1h-1zM11 12h2v1h-2zM15 12h1v1h-1zM19 12h7v1h-7zM2 13h2v1h-2zM5 13h1v1h-1zM7 13h1v1h-1zM11 13h1v1h-1zM13 13h1v1h-1zM17 13h1v1h-1zM19 13h2v1h-2zM25 13h1v1h-1zM1 14h1v1h-1zM4 14h2v1h-2zM9 14h1v1h-1zM14 14h1v1h-1zM16 14h2v1h-2zM21 14h1v1h-1zM24 14h1v1h-1zM1 15h7v1h-7zM10 15h1v1h-1zM12 15h2v1h-2zM16 15h2v1h-2zM19 15h1v1h-1zM21 15h5v1h-5zM1 16h1v1h-1zM5 16h2v1h-2zM10 16h3v1h-3zM16 16h1v1h-1zM20 16h1v1h-1zM22 16h2v1h-2zM25 16h1v1h-1zM1 17h1v1h-1zM4 17h1v1h-1zM7 17h2v1h-2zM15 17h1v1h-1zM17 17h5v1h-5zM23 17h2v1h-2zM9 18h1v1h-1zM11 18h4v1h-4zM17 18h1v1h-1zM21 18h1v1h-1zM23 18h2v1h-2zM1 19h7v1h-7zM9 19h4v1h-4zM17 19h1v1h-1zM19 19h1v1h-1zM21 19h1v1h-1zM25 19h1v1h-1zM1 20h1v1h-1zM7 20h1v1h-1zM9 20h1v1h-1zM13 20h1v1h-1zM15 20h1v1h-1zM17 20h1v1h-1zM21 20h1v1h-1zM24 20h2v1h-2zM1 21h1v1h-1zM3 21h3v1h-3zM7 21h1v1h-1zM9 21h2v1h-2zM13 21h9v1h-9zM24 21h2v1h-2zM1 22h1v1h-1zM3 22h3v1h-3zM7 22h1v1h-1zM9 22h1v1h-1zM11 22h1v1h-1zM15 22h1v1h-1zM17 22h3v1h-3zM24 22h2v1h-2zM1 23h1v1h-1zM3 23h3v1h-3zM7 23h1v1h-1zM13 23h1v1h-1zM15 23h1v1h-1zM21 23h5v1h-5zM1 24h1v1h-1zM7 24h1v1h-1zM10 24h2v1h-2zM15 24h1v1h-1zM19 24h3v1h-3zM23 24h3v1h-3zM1 25h7v1h-7zM9 25h2v1h-2zM14 25h2v1h-2zM17 25h1v1h-1zM19 25h1v1h-1zM22 25h1v1h-1zM25 25h1v1h-1z"/></svg>
@@ -1109,7 +1110,7 @@
         </details>
         <details>
           <summary>What does it cost?<span class="faq-ico" aria-hidden="true"></span></summary>
-          <p>Your first 6 hours are free and you don’t need a card. After that, Bud is $9.99 a month, or $99 for the year. It renews until you cancel, and you can cancel anytime.</p>
+          <p>You can start for free, no card needed. To keep going, Bud is $9.99 a month, or $99 for the year. It renews until you cancel, and you can cancel anytime.</p>
         </details>
         <details>
           <summary>Do I need to download an app?<span class="faq-ico" aria-hidden="true"></span></summary>
@@ -1331,7 +1332,7 @@
   // ---------- how it works ----------
   var box = document.getElementById('steps');
   var steps = Array.prototype.slice.call(box.querySelectorAll('.t-step'));
-  var HOLD = [4200, 5600, 5600, 3800, 5600];
+  var HOLD = [3400, 4600, 4600, 3100, 4600];
   var stacked = window.matchMedia('(max-width: 1040px)');
   var now = 0, timer = null, seen = false, taken = false;
 
